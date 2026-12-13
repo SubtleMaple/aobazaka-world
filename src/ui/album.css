@@ -134,8 +134,13 @@
 #forecasts {margin:15px 0;gap:7px}
 #forecasts button {border:1px solid #285c5142; border-radius:3px; height:44px;flex:1;gap:6px}
 #forecasts .ico {width:22px}
+#score {border-top:1px solid var(--edge);padding:10px 0}
+#score>div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#score small {display:block; margin-bottom:4px; color:#40665b;font-size:13px}
+#score output {font-size:13px;color:var(--red);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+#score input {cursor:pointer;accent-color:var(--red);flex:1;min-width:0;margin:5px 0;height:19px;touch-action:none}
 #switches {margin-bottom:17px}
-#switches label {display:flex;align-items:center;justify-content:space-between;cursor:pointer;position:relative;border-top:1px solid var(--edge);padding:10px 0}
+#switches label {display:flex;align-items:center;justify-content:space-between;cursor:pointer;position:relative;border-top:1px solid var(--edge);padding:8px 0}
 #switches label small {margin-top:2px;color:#55766b}
 #switches input {position:absolute;opacity:0}
 #switches i {position:relative;background:#87674a48; border-radius:20px;width:38px;height:21px;transition:background .23s}
