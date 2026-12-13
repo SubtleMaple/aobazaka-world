@@ -1,0 +1,636 @@
+{
+  "log": [
+    {
+      "id": "seven",
+      "point": [
+        -0.052,
+        1.585,
+        -0.052,
+        0.694,
+        0.489
+      ],
+      "fit": true,
+      "action": "umbrella",
+      "location": [
+        -0.052,
+        0,
+        1.585
+      ],
+      "stamp": true
+    },
+    {
+      "id": "yamada",
+      "point": [
+        -33.611,
+        1.44,
+        -34.525,
+        2.492,
+        0.861,
+        0.18
+      ],
+      "fit": true,
+      "action": "cat",
+      "location": [
+        -33.611,
+        0.18,
+        1.44
+      ],
+      "stamp": true
+    },
+    {
+      "id": "seven",
+      "point": 0,
+      "fit": true,
+      "location": [
+        1.62,
+        0.006,
+        -1.73
+      ],
+      "stamp": true
+    },
+    {
+      "id": "yamada",
+      "point": 0,
+      "fit": true,
+      "action": "cat",
+      "location": [
+        -33.81,
+        0.18,
+        1.45
+      ],
+      "stamp": true
+    },
+    {
+      "id": "yamada",
+      "point": 2,
+      "fit": true,
+      "action": "till",
+      "location": [
+        -37.304,
+        0.285,
+        2.569
+      ],
+      "stamp": true
+    },
+    {
+      "id": "glass",
+      "point": 0,
+      "fit": true,
+      "location": [
+        -23.658,
+        0.218,
+        -23.767
+      ],
+      "stamp": true
+    },
+    {
+      "id": "hill",
+      "point": 0,
+      "fit": true,
+      "location": [
+        21.219,
+        0.589,
+        -45.465
+      ],
+      "stamp": true
+    },
+    {
+      "id": "hill",
+      "point": 1,
+      "fit": true,
+      "action": "record",
+      "location": [
+        22.642,
+        3.315,
+        -47.959
+      ],
+      "stamp": true
+    },
+    {
+      "id": "metro",
+      "point": 0,
+      "fit": true,
+      "location": [
+        3.211,
+        -7.260000000000001,
+        32.51
+      ],
+      "stamp": true
+    },
+    {
+      "id": "market",
+      "point": 0,
+      "fit": true,
+      "location": [
+        -59.275,
+        0.061,
+        -4.79
+      ],
+      "stamp": true
+    },
+    {
+      "id": "ramen",
+      "point": 0,
+      "fit": true,
+      "location": [
+        -44.356,
+        0.127,
+        0.942
+      ],
+      "stamp": true
+    },
+    {
+      "id": "sento",
+      "point": 0,
+      "fit": true,
+      "location": [
+        -59.275,
+        0.242,
+        -29.673
+      ],
+      "stamp": true
+    },
+    {
+      "id": "laundry",
+      "point": 0,
+      "fit": true,
+      "location": [
+        -48.132,
+        0.133,
+        17.666
+      ],
+      "stamp": true
+    },
+    {
+      "id": "post",
+      "point": 0,
+      "fit": true,
+      "action": "post",
+      "location": [
+        -36.273,
+        0,
+        13.38
+      ],
+      "stamp": true
+    },
+    {
+      "id": "park",
+      "point": 0,
+      "fit": true,
+      "location": [
+        -16.331,
+        0,
+        39.716
+      ],
+      "stamp": true
+    },
+    {
+      "id": "park",
+      "point": 2,
+      "fit": true,
+      "action": "tap",
+      "location": [
+        -6.807,
+        0,
+        41.57
+      ],
+      "stamp": true
+    },
+    {
+      "id": "river",
+      "point": 0,
+      "fit": true,
+      "location": [
+        39.25,
+        -2.44,
+        7.741
+      ],
+      "stamp": true
+    },
+    {
+      "id": "shrine",
+      "point": 0,
+      "fit": true,
+      "action": "bell",
+      "location": [
+        61,
+        2.612,
+        -29.184
+      ],
+      "stamp": true
+    },
+    {
+      "id": "tea",
+      "point": 0,
+      "fit": true,
+      "location": [
+        65.592,
+        0.601,
+        23.528
+      ],
+      "stamp": true
+    },
+    {
+      "id": "tea",
+      "point": 1,
+      "fit": true,
+      "action": "fish",
+      "location": [
+        59.176,
+        0.40138100725566117,
+        23.528
+      ],
+      "stamp": true
+    },
+    {
+      "id": "bus",
+      "point": 0,
+      "fit": true,
+      "action": "bus",
+      "location": [
+        69.073,
+        0.36,
+        11.557
+      ],
+      "stamp": true
+    },
+    {
+      "id": "records",
+      "point": 0,
+      "fit": true,
+      "action": "vinyl",
+      "location": [
+        -18.791,
+        0.119,
+        21.707
+      ],
+      "stamp": true
+    },
+    {
+      "id": "lookout",
+      "point": 0,
+      "fit": true,
+      "location": [
+        130.334,
+        0.124,
+        -0.971
+      ],
+      "stamp": true
+    },
+    {
+      "id": "lookout",
+      "point": 2,
+      "fit": true,
+      "action": "scope",
+      "location": [
+        132.06,
+        0.124,
+        -1.29
+      ],
+      "stamp": true
+    },
+    {
+      "id": "tram",
+      "point": 0,
+      "fit": true,
+      "action": "tram",
+      "location": [
+        136.493,
+        5.292,
+        31.771
+      ],
+      "stamp": true
+    },
+    {
+      "id": "coffee",
+      "point": 0,
+      "fit": true,
+      "action": "brew",
+      "location": [
+        182.481,
+        0.148,
+        17.248
+      ],
+      "stamp": true
+    },
+    {
+      "id": "beach",
+      "point": 0,
+      "fit": true,
+      "location": [
+        189.494,
+        -2.849855514733853,
+        -19.334
+      ],
+      "stamp": true
+    },
+    {
+      "id": "coast",
+      "point": 0,
+      "fit": true,
+      "location": [
+        218,
+        0,
+        7.237
+      ],
+      "stamp": true
+    },
+    {
+      "id": "ichiba",
+      "point": 0,
+      "fit": true,
+      "location": [
+        236.427,
+        0.081,
+        13.43
+      ],
+      "stamp": true
+    },
+    {
+      "id": "port",
+      "point": 0,
+      "fit": true,
+      "location": [
+        229.35,
+        -1.917,
+        -9.448
+      ],
+      "stamp": true
+    },
+    {
+      "id": "beacon",
+      "point": 0,
+      "fit": true,
+      "location": [
+        242.094,
+        10.652000000000001,
+        -41.751
+      ],
+      "stamp": true
+    },
+    {
+      "id": "metro",
+      "point": [
+        -0.526,
+        19.717,
+        -0.524,
+        1.6,
+        20.49,
+        0.128
+      ],
+      "fit": true,
+      "action": "map",
+      "location": [
+        -0.526,
+        0.128,
+        19.717
+      ],
+      "stamp": true
+    },
+    {
+      "id": "coast",
+      "point": [
+        221.778,
+        12.578,
+        223.316,
+        1.713,
+        12.971
+      ],
+      "fit": true,
+      "action": "map",
+      "location": [
+        221.778,
+        0,
+        12.578
+      ],
+      "stamp": true
+    }
+  ],
+  "bad": [],
+  "visited": [
+    "seven",
+    "yamada",
+    "glass",
+    "hill",
+    "metro",
+    "market",
+    "ramen",
+    "sento",
+    "laundry",
+    "post",
+    "park",
+    "river",
+    "shrine",
+    "tea",
+    "bus",
+    "records",
+    "lookout",
+    "tram",
+    "coffee",
+    "beach",
+    "coast",
+    "ichiba",
+    "port",
+    "beacon"
+  ],
+  "audio": {
+    "size": 8467200,
+    "times": [
+      [
+        -30.9,
+        -17
+      ],
+      [
+        -29.2,
+        -15.2
+      ],
+      [
+        -28.4,
+        -16.4
+      ],
+      [
+        -28.2,
+        -16.3
+      ],
+      [
+        -28.6,
+        -16.5
+      ],
+      [
+        -28.6,
+        -16.7
+      ],
+      [
+        -28.7,
+        -16.2
+      ],
+      [
+        -28.6,
+        -16.4
+      ],
+      [
+        -28.7,
+        -16.8
+      ],
+      [
+        -29.6,
+        -16.3
+      ],
+      [
+        -29.6,
+        -16.9
+      ],
+      [
+        -28.4,
+        -15.7
+      ],
+      [
+        -35,
+        -21.3
+      ],
+      [
+        -34.5,
+        -21.2
+      ],
+      [
+        -38,
+        -22
+      ],
+      [
+        -25.8,
+        -11.6
+      ],
+      [
+        -28.8,
+        -14
+      ],
+      [
+        -31.2,
+        -17.7
+      ],
+      [
+        -36.5,
+        -22.1
+      ],
+      [
+        -31.2,
+        -17.2
+      ],
+      [
+        -29.2,
+        -16.4
+      ],
+      [
+        -28.8,
+        -16.5
+      ],
+      [
+        -28.6,
+        -16.6
+      ],
+      [
+        -26.5,
+        -13.9
+      ],
+      [
+        -27.4,
+        -10.3
+      ],
+      [
+        -23.6,
+        -11.6
+      ],
+      [
+        -27.3,
+        -13.7
+      ],
+      [
+        -26,
+        -13.7
+      ],
+      [
+        -31.1,
+        -15.6
+      ],
+      [
+        -35.5,
+        -21.9
+      ],
+      [
+        -30.9,
+        -16.6
+      ],
+      [
+        -26.8,
+        -13.2
+      ],
+      [
+        -24.7,
+        -11.2
+      ],
+      [
+        -25.1,
+        -13.4
+      ],
+      [
+        -28.6,
+        -14.2
+      ],
+      [
+        -32.6,
+        -20.1
+      ],
+      [
+        -39.3,
+        -25.1
+      ],
+      [
+        -25.9,
+        -9.8
+      ],
+      [
+        -25.6,
+        -11.8
+      ],
+      [
+        -27.4,
+        -12.3
+      ],
+      [
+        -25.7,
+        -11.6
+      ],
+      [
+        -30.2,
+        -16.8
+      ],
+      [
+        -28.5,
+        -14.3
+      ],
+      [
+        -29.8,
+        -14.7
+      ],
+      [
+        -92.9,
+        -71.1
+      ],
+      [
+        -160,
+        -160
+      ],
+      [
+        -160,
+        -160
+      ],
+      [
+        -160,
+        -160
+      ]
+    ],
+    "rate": 44100
+  },
+  "errors": [],
+  "network": []
+}

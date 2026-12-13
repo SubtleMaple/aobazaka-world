@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#494054;background:#e6e1e8}
+body{margin:0;overflow:hidden}
+#stage{position:fixed;inset:0;user-select:none;-webkit-user-select:none;--bar:rgba(255,252,250,.89);--border:#bcb4c4;--hover:#eee8ed;--shadow:#69537921}
+#stage.dark{color:#f1eafa;--bar:#2c2e48;--border:#585674;--hover:#494360;--shadow:#0003}
+canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab;image-rendering:pixelated}
+canvas:active{cursor:grabbing}
+nav{position:absolute;display:flex;align-items:center;bottom:max(17px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--bar);border:1px solid var(--border);box-shadow:0 3px 0 var(--shadow);border-radius:13px;padding:4px;gap:1px}
+button{position:relative;display:grid;place-items:center;appearance:none;cursor:pointer;border:none;color:inherit;background:none;width:40px;height:36px;padding:0;border-radius:9px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid #e27a47}
+button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button:active svg{transform:translateY(1px)}
+button[aria-pressed="true"] .off,button[aria-pressed="false"] .on{display:none}
+button[aria-pressed="true"]{color:#b83d35}
+.dark button[aria-pressed="true"]{color:#ffd582}
+.divider{margin:0 4px;width:1px;height:21px;background:var(--border);opacity:.74}
+@media(hover:hover){
+  button:hover{background:var(--hover)}
+  button[data-tip]:hover:after{content:attr(data-tip);position:absolute;bottom:calc(100% + 13px);left:50%;transform:translateX(-50%);white-space:nowrap;font:12px/1.5 system-ui,sans-serif;background:#302942;color:white;padding:5px 9px;border-radius:6px;pointer-events:none;animation:hint .35s ease-in}
+}
+@keyframes hint{0%,70%{opacity:0}100%{opacity:1}}
+@media(pointer:coarse){button{width:44px;height:41px}}
+@media(max-height:500px){nav{bottom:6px;padding:2px}button{width:34px;height:30px}button svg{width:18px;height:18px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#error{position:absolute;top:40%;width:100%;text-align:center;padding:24px}
+

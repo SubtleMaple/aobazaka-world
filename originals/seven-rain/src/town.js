@@ -1,0 +1,431 @@
+import * as T from 'three'
+import {random,group,box,cyl,rod,cable,paint,mesh,lamp} from './kit.js'
+import {streetArt,foliage} from './townArt.js'
+
+const half=Math.PI/2
+const ink='#282638',lead='#495164',trim='#8a8c96',pearl='#cccbc4'
+const gray='#85818c',rust='#a34d49',wood='#6c4542'
+
+// Tiled brick, sprayed concrete, and ceramic cladding. Surface UVs are in
+// world metres, so they continue around piers and storeys without stretching.
+function frontageMaterials(){
+  const rand=random(1066)
+  const masonry=(base,tw,th,stagger)=>{
+    const tex=paint(512,512,c=>{
+      c.fillStyle=base;c.fillRect(0,0,512,512)
+      for(let j=0;j<512/th;j++)for(let i=-1;i<512/tw;i++){
+        const y=j*th,x=i*tw+(stagger&&j%2?tw*.5:0)
+        c.fillStyle='rgba(21,21,34,'+rand()*.15+')'
+        c.fillRect(x,y,tw,th)
+        c.fillStyle='#07061332';c.fillRect(x,y,tw,1.6);c.fillRect(x,y,1.6,th)
+        c.fillStyle='#fffaf928';c.fillRect(x,y+th-1,tw,1)
+      }
+      for(let j=0;j<7800;j++){
+        c.fillStyle=rand()>.5?'#12121817':'#fff8f81c'
+        c.fillRect(rand()*512,rand()*512,.4+rand()*2,.5+rand()*1.3)
+      }
+      for(let j=0;j<400;j++){
+        c.fillStyle='#16152a09';c.fillRect(rand()*512,rand()*512,2+rand()*12,4+rand()*102)
+      }
+    })
+    tex.wrapS=tex.wrapT=T.RepeatWrapping
+    const mat=new T.MeshStandardMaterial({map:tex})
+    mat.userData.period=[2.4,2.4]
+    return mat
+  }
+  return [masonry('#a17e78',64,16,true),masonry('#b4b5b0',128,128,false),
+          masonry('#8a8497',32,32,false),masonry('#d3c2ab',32,16,false),masonry('#6b7681',256,64,false)]
+}
+
+export function town(p,block){
+  const rand=random(3506),art=streetArt(),leaf=foliage()
+  const facades=frontageMaterials()
+  const root=group(p)
+  root.name='青葉坂二丁目'
+  const choose=n=>Math.floor(rand()*n)
+  const warm=lamp('#ffbd78',.8),ice=lamp('#b4e5ef',.68),red=lamp('#ec4041',1.2)
+  const curtains=new Map()
+  for(const [k,label] of [[0,'やきとり'],[6,'中華そば']]){
+    const t=paint(1024,128,c=>{
+      c.fillStyle=k===0?'#8a3339':'#42303b';c.fillRect(0,0,1024,128)
+      c.fillStyle='#c29171';c.fillRect(0,108,1024,3);c.fillRect(0,115,1024,1)
+      c.font='bold 65px "Yu Mincho",serif';c.textAlign='center'
+      c.fillStyle='#efc491'
+      for(let i=0;i<4;i++)c.fillText(label[i],128+i*256,82)
+      for(let x=0;x<1024;x+=18){
+        c.fillStyle='#19223a30';c.fillRect(x,0,8,128)
+        c.fillStyle='#f4a89413';c.fillRect(x+1,0,2,128)
+      }
+    })
+    curtains.set(k,new T.MeshBasicMaterial({map:t}))
+  }
+
+  // Register local axis-aligned extents transformed by the building's rotation.
+  function occupy(g,x,z,w,d){
+    const v=g.localToWorld(new T.Vector3(x,0,z))
+    const m=g.matrixWorld.elements
+    block(v.x,v.z,Math.abs(m[0])*w+Math.abs(m[8])*d,Math.abs(m[2])*w+Math.abs(m[10])*d)
+  }
+  function pot(g,x,z,scale=1){
+    const h=.37*scale
+    const basket=rand()<.6?rust:pearl
+    cyl(g,h*.54,h,x,h*.5,z,basket,8)
+    cyl(g,h*.64,h*.12,x,h*.93,z,basket,8)
+    cyl(g,h*.53,.012,x,h,z,ink,8)
+    leaf(g,x,h*1.57,z,h*2,h*1.8)
+    occupy(g,x,z,h*1.3,h*1.3)
+  }
+  function tree(x,z,h){
+    const a=group(root,x,0,z)
+    occupy(a,0,0,1.15,1.15)
+    box(a,1.18,.38,1.18,0,.19,0,gray)
+    box(a,1.22,.07,1.22,0,.38,0,trim)
+    box(a,1.05,.04,1.05,0,.42,0,ink)
+    for(let i=0;i<6;i++){
+      const u=i*1.047
+      leaf(a,.37*Math.cos(u),.6,.37*Math.sin(u),.61,.57)
+    }
+    mesh(a,new T.CylinderGeometry(.063,.13,h*.73,8),0,h*.365,0,ink)
+    for(let i=0;i<9;i++){
+      const u=i*2.4,t=i/10.5
+      const y=h*(.51+.46*t),x=Math.cos(u)*h*.21*(1-t),z=Math.sin(u)*h*.21*(1-t)
+      rod(a,[0,y*.69,0],[x*.91,y,z*.91],.042,ink,5)
+      leaf(a,x,y,z,h*(.41-.13*t),h*.32)
+    }
+  }
+
+  function aircon(g,x,y,detail=false){
+    const a=group(g,x,y,.23)
+    box(a,.9,.58,.37,0,0,0,pearl)
+    box(a,.92,.035,.4,0,.294,0,trim)
+    box(a,.018,.56,.012,.169,0,.187,gray)
+    art(a,16,.505,.505,-.134,0,.192)
+    box(a,.17,.046,.008,.307,.184,.19,'#496995')
+    for(const v of [-1,1]){
+      box(a,.062,.052,.43,v*.3,-.316,0,lead)
+      box(a,.06,.13,.06,v*.3,-.382,-.19,trim)
+    }
+    if(detail){
+      for(let i=0;i<7;i++)box(a,.165,.008,.015,.31,-.08-i*.02,.191,lead)
+      cable(a,[[.45,-.08,-.08],[.57,-.13,-.05],[.65,-.07,-.015],[.64,.46,-.02],[.65,.69,-.24]],.025,trim,10)
+      for(const v of [-1,1])box(a,.08,.124,.284,v*.3,-.399,-.013,trim)
+    }
+  }
+  function entrance(g,x){
+    const a=group(g,x,0,.05)
+    box(a,1.16,2.3,.116,0,1.15,0,ink)
+    art(a,18,1.04,2.13,0,1.16,.062)
+    box(a,.04,.29,.07,.35,1.025,.11,pearl)
+    box(a,1.46,.095,.46,0,.05,.14,trim)
+    box(a,1.53,.103,.73,0,2.43,.27,lead)
+    box(a,.73,.045,.135,.1,2.367,.233,ice)
+    box(a,.285,.41,.17,.813,1.17,.03,lead)
+    box(a,.225,.033,.024,.813,1.25,.12,ink)
+    box(a,.09,.044,.02,.87,1.09,.12,gray)
+    box(a,.05,.015,.01,.74,1.1,.12,red)
+  }
+  function pipe(g,x,h){
+    cyl(g,.056,h,x,h/2,.084,lead,8)
+    for(let i=.57;i<h;i+=2.84)cyl(g,.069,.048,x,i,.084,trim,8)
+  }
+
+  // Shaded shopfronts with a projecting shingle and, at the eateries,
+  // individually hung paper lanterns and split noren below the eaves.
+  function shop(g,w,k){
+    const hasDoor=w>7.35
+    const sw=w-(hasDoor?2.98:1.03)
+    const dx=hasDoor?-.99:0
+    const a=group(g,dx,0,.084)
+    const traditional=k===0||k===6
+    const tone=[rust,'#3c6867','#4b6488','#5896bf','#985b63','#3c8572','#813638',wood][k]
+    box(a,sw+.21,3.1,.18,0,1.55,0,ink)
+    art(a,24+k,sw,2.86,0,1.56,.095)
+    for(const s of [-1,1])box(a,.11,3.07,.24,s*(sw/2+.059),1.55,.066,traditional?wood:lead)
+    box(a,sw+.33,.105,.51,0,3.1,.126,ink)
+    box(a,sw+.34,.11,.28,0,.061,.091,gray)
+    box(a,sw+.21,.091,.73,0,2.215,.428,tone).rotation.x=.252
+    box(a,sw+.21,.117,.06,0,2.077,.775,tone)
+    box(a,sw+.21,.021,.06,0,2.015,.775,pearl)
+    for(let i=0;i<4;i++){
+      const x=sw*(i-1.5)*.25
+      box(a,.034,2.03,.052,x+sw*.125,1.148,.117,traditional?wood:lead)
+      if(traditional){
+        const f=group(a,x,1.831,.68)
+        f.rotation.z=(rand()-.5)*.05
+        box(f,sw*.243,.461,.021,0,0,0,tone)
+        const cloth=new T.PlaneGeometry(sw*.243,.461)
+        const uv=cloth.attributes.uv
+        for(let v=0;v<4;v++)uv.setX(v,(uv.getX(v)+i)*.25)
+        mesh(f,cloth,0,0,.014,curtains.get(k))
+      }
+    }
+    box(a,.046,.35,.083,sw*.233,1.07,.147,pearl)
+    box(a,.045,.36,.079,sw*.262,1.07,.14,trim)
+    if(traditional){
+      for(let i=-8;i<=8;i++){
+        box(a,.041,.474,.072,i*sw/17,.359,.121,wood)
+      }
+      box(a,sw,.082,.12,0,.615,.144,wood)
+      for(let i=-2;i<=2;i++)box(a,.03,.08,.22,i*sw/5,2.957,.187,ink)
+    }
+    if(hasDoor)entrance(g,w/2-1.58)
+    if(traditional){
+      for(const x of [-sw*.49,sw*.49]){
+        const b=group(a,x,1.736,.874)
+        box(b,.036,.041,.267,0,.311,-.08,ink)
+        cyl(b,.016,.31,0,.319,0,ink,6)
+        mesh(b,new T.SphereGeometry(.131,12,9),0,0,0,lamp('#ff7740',1.27)).scale.y=1.55
+        for(const s of [-1,1])cyl(b,.078,.043,0,s*.19,0,ink,10)
+        for(let i=-4;i<=4;i++)cyl(b,.136*Math.sqrt(1-(i/5)**2),.008,0,i*.04,0,wood,12)
+      }
+    }
+    pot(a,-sw*.5+.17,.49,1.13)
+    if(k===1||k===4||k===0)pot(a,-sw*.5+.64,.48,.72)
+    if(k===4)for(let j=0;j<5;j++)pot(a,sw/2-j*.51,.53,.78+rand()*.44)
+    const side=sw/2+.042
+    for(const y of [3.39,4.93])box(a,.075,.081,1.04,side,y,.51,lead)
+    box(a,.173,1.95,.649,side,4.165,1.306,ink)
+    for(const s of [-1,1]){
+      art(a,32+k,.584,1.86,side+.09*s,4.165,1.306,s*half)
+    }
+    box(a,.111,1.86,.02,side,4.165,1.635,k===3?ice:warm)
+  }
+  function garage(g,w){
+    const sw=Math.min(w-3.7,5.86),x=-w*.5+sw*.5+.42
+    art(g,17,sw,2.57,x,1.31,.021)
+    for(const s of [-1,1])box(g,.075,2.59,.157,x+s*sw*.5,1.3,.081,lead)
+    box(g,sw+.32,.18,.327,x,2.66,.121,gray)
+    box(g,.78,.064,.107,x,2.55,.203,ice)
+    entrance(g,w/2-1.62)
+    if(w>10.75){
+      aircon(g,1.42,.47,true)
+      occupy(g,1.42,.225,.92,.45)
+    }
+  }
+  function balcony(g,w,y,material,detail){
+    const bw=w-.57
+    box(g,bw,.135,.91,0,y+.02,.411,trim)
+    box(g,bw,.071,.93,0,y-.056,.411,lead)
+    box(g,bw,.51,.108,0,y+.31,.803,material)
+    box(g,bw,.053,.085,0,y+1.051,.82,lead)
+    box(g,bw,.044,.12,0,y+.55,.803,trim)
+    const n=Math.floor(bw/(detail?.29:.72))
+    for(let i=0;i<=n;i++){
+      box(g,.022,.49,.031,(i/n-.5)*(bw-.05),y+.796,.812,lead)
+    }
+    for(const s of [-1,1])box(g,.124,1.02,.833,(bw*.5-.062)*s,y+.53,.383,material)
+    if(detail&&y<=6.13){
+      const x=-bw*.23
+      box(g,1.03,.29,.31,x,y+.541,.569,wood)
+      box(g,1.07,.044,.34,x,y+.68,.568,trim)
+      for(let i=0;i<4;i++)leaf(g,x-.369+i*.248,y+.84,.57,.41,.45+i*.044)
+    }
+  }
+  function windows(g,w,n,style,detail,side=false){
+    const modern=style===2||style===4
+    const count=Math.max(2,Math.floor(w/(modern?2.48:2.91)))
+    const pitch=(w-.67)/count
+    for(let j=1;j<n;j++){
+      const y=3.26+(j-1)*2.84
+      const bal=!side&&(style===3||style===0||style===1)
+      const ht=bal?2.06:1.44
+      for(let i=0;i<count;i++){
+        const x=(i-(count-1)*.5)*pitch,cy=y+(bal?1.2:1.49)
+        const wid=Math.min(pitch*(side?.53:modern?.81:.68),2.35)
+        const idx=rand()>(side?.76:.63)?8+choose(8):choose(8)
+        if(detail||!side)box(g,wid+.094,ht+.11,.047,x,cy,.025,ink)
+        art(g,idx,wid,ht,x,cy,.061)
+        if(detail&&!bal)box(g,wid+.21,.081,.185,x,cy-ht/2-.02,.072,trim)
+        if(detail&&i===count-1&&bal&&j%2===1){
+          aircon(g,x+wid*.29,y+.467)
+        }
+      }
+      if(bal)balcony(g,w,y,facades[style],detail)
+      else if(!side)box(g,w+.015,.067,.156,0,y+.05,.067,lead)
+    }
+  }
+  function rooftop(g,w,d,h,k,detail){
+    const x=(k%2?1:-1)*w*.254
+    box(g,w+.28,.161,d+.28,0,h,-d/2,ink)
+    box(g,w+.35,.089,d+.35,0,h+.112,-d/2,trim)
+    if(h<7&&detail){
+      const rise=1.31
+      const shape=new T.Shape()
+      shape.moveTo(0,0);shape.lineTo(d,0);shape.lineTo(d*.5,rise);shape.closePath()
+      const roof=new T.ExtrudeGeometry(shape,{depth:w,bevelEnabled:false})
+      mesh(g,roof,-w/2,h+.147,0,facades[k]).rotation.y=half
+      const angle=Math.atan2(rise,d*.5),span=Math.hypot(rise,d*.5)
+      for(const s of [-1,1]){
+        const b=group(g,0,h+.18+rise*.5,-d/2+s*d*.25)
+        b.rotation.x=s*angle
+        box(b,w+.75,.143,span+.35,0,0,0,lead)
+        for(let x=-w/2-.25;x<w/2+.32;x+=.28)box(b,.094,.076,span+.39,x,.083,0,ink)
+        box(b,w+.81,.137,.13,0,0,s*(span*.5+.185),ink)
+      }
+      box(g,w+.82,.25,.19,0,h+rise+.25,-d/2,ink)
+    }else if(k===0||k===2){
+      const z=-d*.47
+      box(g,w*.4,1.73,d*.43,x,h+.965,z,facades[k])
+      box(g,w*.42,.133,d*.47,x,h+1.88,z,lead)
+      if(detail&&h>10){
+        cyl(g,.927,1.43,-x,h+1.72,z,gray,14)
+        for(const q of [1.021,1.74,2.447])cyl(g,.948,.08,-x,h+q,z,lead,14)
+        for(const s of [-1,1])for(const t of [-1,1])box(g,.12,1,.12,-x+s*.56,h+.622,z+t*.56,ink)
+      }
+    }
+    if(!detail)return
+    const z=-1.93,xx=-w*.217
+    cyl(g,.025,2.87,xx,h+1.57,z,lead,6)
+    rod(g,[xx,h+2.8,z-1.06],[xx,h+2.8,z+.81],.019,ink,5)
+    for(let i=0;i<6;i++){
+      const zz=z-.93+i*.32
+      box(g,1.27-i*.094,.024,.023,xx,h+2.8,zz,ink)
+    }
+    rod(g,[xx+.65,h+.141,z],[xx,h+1.62,z],.009,ink,5)
+    rod(g,[xx-.65,h+.141,z],[xx,h+1.62,z],.009,ink,5)
+    if(h>13)cyl(g,.068,.092,xx,h+3.051,z,red,6)
+  }
+
+  // The corner lots have fully modelled return walls. Unseen secondary
+  // elevations farther down each road use the same window sheet without sills.
+  function lot(x,z,rot,w,d,n,style,k=-1,side=0,detail=true){
+    const a=group(root,x,0,z);a.rotation.y=rot*half
+    const h=3.32+(n-1)*2.84
+    const wall=facades[style]
+    box(a,w,h,d,0,h/2,-d/2,wall)
+    box(a,w+.027,.28,d+.027,0,.14,-d/2,lead)
+    box(a,w+.096,.113,d+.096,0,3.219,-d/2,trim)
+    occupy(a,0,.108-d/2,w+.045,d+.28)
+    if(k>=0)shop(a,w,k)
+    else garage(a,w)
+    if(detail)pipe(a,-w/2+.147,h)
+    windows(a,w,n,style,detail)
+    rooftop(a,w,d,h,style,detail)
+    if(side!==0){
+      const b=group(a,w*side/2,0,-d/2)
+      b.rotation.y=side*half
+      windows(b,d,n,style,detail,true)
+      if(detail){
+        const edge=d*.5-.331
+        pipe(b,edge,h)
+        pipe(b,-edge,h)
+        entrance(b,-d*.186)
+        for(let i=0;i<2;i++){
+          const u=-edge+1+i*1.115
+          aircon(b,u,.504,true);occupy(b,u,.244,1.04,.48)
+        }
+        const sx=d*.27
+        art(b,7,1.41,.75,sx,1.79,.019)
+        box(b,1.53,.068,.16,sx,1.38,.062,lead)
+        for(let i=-4;i<=4;i++)box(b,.031,.808,.036,sx+i*.164,1.79,.114,ink)
+        for(let i=0;i<5;i++)box(b,.41,.372,.185,.21+i*.526,2.607,.071,trim)
+        for(let i=0;i<5;i++){
+          box(b,.295,.175,.19,.21+i*.526,2.64,.08,lead)
+          box(b,.126,.064,.198,.21+i*.526,2.661,.081,gray)
+        }
+        for(let j=0;j<2;j++){
+          const y=2.952-j*.072
+          cable(b,[[-edge,y,.14],[-.37*edge,y-.085,.16],[0,y,.17],[edge*.53,y-.087,.18],[edge,y,.15]],.016,ink,17)
+        }
+        art(b,19,.31,.406,edge-.37,2.153,.021)
+      }
+    }
+    return a
+  }
+
+  // West alley, the block behind the convenience store, and the two
+  // opposite pavements. Width, depth, number of floors, cladding, shop.
+  lot(-13.59,2.6,0,7.18,10.84,2,0,0,1)
+  lot(-22.32,2.27,0,9.12,9.9,4,2,2,1)
+  lot(-33.53,2.8,0,12.25,8.53,3,4,-1,1,false)
+  lot(-44.28,2.36,0,8.54,8.68,5,1,7,1,false)
+  lot(-10.26,-13.037,1,8.57,10.2,4,3,-1,1)
+  lot(-10.12,-24.08,1,12.23,9.95,5,2,-1,1,false)
+  lot(-4.85,-14.65,0,9.1,9.38,3,1,-1,-1)
+  lot(4.65,-14.89,0,8.436,10.22,5,2,-1,1)
+  lot(8.76,-30.065,1,8.68,10.79,2,0,7,1,false)
+  lot(8.72,-40.3,1,10.63,12.32,4,3,-1,1,false)
+
+  lot(4.1,16.4,2,9.72,10.91,3,1,3,-1)
+  lot(-5.5,16.26,2,8.42,9.5,2,0,1,-1)
+  lot(-16.65,16.37,2,12.61,11,5,2,-1,-1,false)
+  lot(-28.62,16.78,2,10.2,9,3,3,5,-1,false)
+  lot(-39.33,16.6,2,9.79,10.6,4,4,-1,-1,false)
+  lot(8.94,32.39,1,9.16,10.19,4,4,-1,1,false)
+  lot(8.41,42.4,1,10.2,10.98,2,1,2,1,false)
+
+  lot(20.1,20.7,-1,8.8,10.31,3,0,6,-1)
+  lot(35.9,16.67,2,10,10.23,4,3,-1,-1,false)
+  lot(46.8,16.28,2,10,10,2,2,4,-1,false)
+  lot(20.2,31.32,-1,11.21,10.3,4,4,-1,-1,false)
+  lot(20.87,42.5,-1,10.2,9.81,3,2,1,-1,false)
+
+  lot(20.5,-.99,-1,8.7,9.65,2,3,4,1)
+  lot(20.23,-11.73,-1,11.83,11.28,4,2,5,1)
+  lot(20.4,-23.61,-1,10.56,10.9,3,1,-1,1,false)
+  lot(20.37,-34.8,-1,10.76,10.1,6,4,-1,1,false)
+  lot(20.4,-45.28,-1,9.29,10.2,3,0,2,1,false)
+  lot(36.53,3.02,0,10.68,10.73,3,4,-1,-1,false)
+  lot(47.64,2.83,0,10.79,10,5,2,3,-1,false)
+
+  tree(-17.47,3.22,4.65)
+  tree(-7.44,-13.761,4.88)
+  tree(8.21,-13.9,3.98)
+  tree(-.72,15.13,4.5)
+  tree(8.18,15.1,4.02)
+  tree(19.38,15.55,5.7)
+  tree(19.18,-5.25,4.86)
+  tree(19.49,3.173,4.06)
+  tree(8.88,-25.6,4.2)
+  tree(-22.64,15.273,5.07)
+  tree(-27.12,3.07,5.21)
+
+  // Offset distant silhouettes beyond each end of the intersection.
+  for(const [x,z,r] of [[-68,9.5,1],[71,9.5,-1],[14,-68,0],[14,69,2]]){
+    const row=group(root,x,0,z);row.rotation.y=half*r
+    // Low shops and diminishing pools of light beyond the last utility pole
+    // keep the pavement corner readable before the towers vanish in the fog.
+    for(const s of [-1,1]){
+      for(let i=0;i<2;i++){
+        const a=group(row,s*(6.35+rand()*.73),0,8.5+i*9.9)
+        a.rotation.y=-s*half
+        const h=6.79+rand()*5.5
+        box(a,9.72,h,8,0,h/2,-4,gray)
+        box(a,9.91,.157,8.19,0,h,-4,lead)
+        box(a,9.77,.15,.59,0,3.17,.24,ink)
+        art(a,24+choose(8),6.49,2.78,.9,1.54,.032)
+        art(a,18,1.26,2.31,-3.79,1.155,.032)
+        for(let j=0;j<3;j++){
+          for(let y=4.98;y<h-1;y+=2.742)art(a,choose(16),2.21,1.52,(j-1)*3.02,y,.045)
+        }
+        box(a,.161,1.86,.51,3.871,4.25,.41,ink)
+        art(a,32+choose(8),.462,1.8,3.871+.084*s,4.25,.41,s*half)
+        const z=9.31+i*10.91
+        box(row,.093,5.069,.096,s*4.68,2.535,z,lead)
+        box(row,.913,.126,.278,s*4.29,5.016,z,ink)
+        box(row,.675,.064,.231,s*4.26,4.933,z,i===1?ice:warm)
+      }
+    }
+    for(let i=-2;i<=2;i++){
+      const h=6+rand()*9
+      const dz=rand()*6
+      box(row,9.76,h,7,i*10,h/2,dz-3.5,lead)
+      art(row,20+choose(4),9.71,h-3.45,i*10,(h+3.2)*.5,dz+.042)
+      art(row,24+choose(8),7.38,2.98,i*10+.74,1.54,dz+.042)
+      box(row,9.78,.23,.51,i*10,3.16,dz+.25,ink)
+      box(row,.21,2.36,.24,i*10-3,2.9,dz+.28,i%2?ice:warm)
+    }
+  }
+  for(let i=0;i<40;i++){
+    const t=i*.15708,a=56+rand()*20
+    const x=Math.cos(t)*a,z=Math.sin(t)*a
+    if(Math.abs(x-14)<12||Math.abs(z-9)<12)continue
+    const w=7+rand()*10,h=12+rand()*24,d=7+rand()*10
+    const g=group(root,x,0,z)
+    box(g,w,h,d,0,h/2,0,lead)
+    box(g,w*.31,1.87,d*.3,w*.1,h+.912,0,ink)
+    art(g,20+choose(4),w,h*.978,0,h*.489,Math.sign(-z)*(d/2+.062),z>0?Math.PI:0)
+    art(g,20+choose(4),d,h*.978,Math.sign(-x)*(w/2+.062),h*.489,0,x>0?-half:half)
+    if(h>24)cyl(g,.097,.192,w*.1,h+1.94,0,red,5)
+  }
+}

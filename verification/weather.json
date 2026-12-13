@@ -1,0 +1,605 @@
+{
+  "roofs": [
+    {
+      "key": "seven0",
+      "title": "店内",
+      "kind": "store",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "seven1",
+      "title": "收银台",
+      "kind": "store",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "seven2",
+      "title": "冷柜区",
+      "kind": "store",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "yamada0",
+      "title": "自动售货机",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "yamada1",
+      "title": "街角",
+      "kind": "open",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "yamada2",
+      "title": "店内柜台",
+      "kind": "liquor",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "glass0",
+      "title": "玻璃花房",
+      "kind": "flowers",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "glass1",
+      "title": "二层和室",
+      "kind": "home",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "hill0",
+      "title": "围炉",
+      "kind": "house",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "hill1",
+      "title": "二楼唱机",
+      "kind": "house",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "hill2",
+      "title": "屋前",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "metro0",
+      "title": "地下站台",
+      "kind": "underground",
+      "exposed": true,
+      "beneath": true
+    },
+    {
+      "key": "metro1",
+      "title": "A1 站前",
+      "kind": "eave",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "metro2",
+      "title": "A2 河边",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "metro3",
+      "title": "闸机",
+      "kind": "underground",
+      "exposed": false,
+      "beneath": true
+    },
+    {
+      "key": "market0",
+      "title": "灯笼巷",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "market1",
+      "title": "古书店",
+      "kind": "eave",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "ramen0",
+      "title": "吧台",
+      "kind": "noodles",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "ramen1",
+      "title": "售票机",
+      "kind": "noodles",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "sento0",
+      "title": "足汤",
+      "kind": "bath",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "sento1",
+      "title": "更衣间",
+      "kind": "bath",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "laundry0",
+      "title": "洗衣房",
+      "kind": "laundry",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "post0",
+      "title": "红邮筒",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "park0",
+      "title": "公园入口",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "park1",
+      "title": "章鱼山",
+      "kind": "eave",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "park2",
+      "title": "饮水台",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "river0",
+      "title": "桥下步道",
+      "kind": "underbridge",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "river1",
+      "title": "宵之桥",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "river2",
+      "title": "木桥",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "shrine0",
+      "title": "拜殿",
+      "kind": "shrine",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "shrine1",
+      "title": "手水舍",
+      "kind": "eave",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "shrine2",
+      "title": "鸟居",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "tea0",
+      "title": "茶室",
+      "kind": "tea",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "tea1",
+      "title": "锦鲤池",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "bus0",
+      "title": "小巴车厢",
+      "kind": "bus",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "bus1",
+      "title": "站牌",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "records0",
+      "title": "试听台",
+      "kind": "records",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "records1",
+      "title": "唱片架",
+      "kind": "records",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "lookout0",
+      "title": "观景台",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "lookout1",
+      "title": "八幡隧道",
+      "kind": "open",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "lookout2",
+      "title": "望远镜",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "tram0",
+      "title": "旧电车驾驶台",
+      "kind": "tram",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "tram1",
+      "title": "看海长椅旁",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "tram2",
+      "title": "紫阳花石阶",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "coffee0",
+      "title": "虹吸吧台",
+      "kind": "cafe",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "coffee1",
+      "title": "临海窗边",
+      "kind": "cafe",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "coffee2",
+      "title": "甜点柜",
+      "kind": "cafe",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "beach0",
+      "title": "海上鸟居",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "beach1",
+      "title": "西浜口",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "beach2",
+      "title": "东浜口",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "coast0",
+      "title": "B1 海岸通",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "coast1",
+      "title": "地下站台",
+      "kind": "underground",
+      "exposed": true,
+      "beneath": true
+    },
+    {
+      "key": "coast2",
+      "title": "站前锚碑",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "ichiba0",
+      "title": "市场通道",
+      "kind": "arcade",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "ichiba1",
+      "title": "鲜鱼摊",
+      "kind": "arcade",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "ichiba2",
+      "title": "海鲜烧",
+      "kind": "arcade",
+      "exposed": false,
+      "beneath": false
+    },
+    {
+      "key": "port0",
+      "title": "栈桥",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "port1",
+      "title": "渔船",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "port2",
+      "title": "码头尽头",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "beacon0",
+      "title": "展望回廊",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "beacon1",
+      "title": "海堤",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    },
+    {
+      "key": "beacon2",
+      "title": "塔门",
+      "kind": "open",
+      "exposed": true,
+      "beneath": false
+    }
+  ],
+  "exposed": 27,
+  "samples": [
+    {
+      "hour": 20.25,
+      "weather": 2,
+      "day": 0,
+      "lamps": 1,
+      "sites": {
+        "first": 83.95,
+        "yamada": 75.06,
+        "glass": 82.83,
+        "hill": 57.88,
+        "metro": 112.83,
+        "shrine": 65.01,
+        "canal": 41.57,
+        "seaStation": 119.57,
+        "seaMetro": 120.18,
+        "waveRock": 52.34,
+        "dock": 85.01,
+        "tramSide": 61.2
+      }
+    },
+    {
+      "hour": 7.35,
+      "weather": 1,
+      "day": 1,
+      "lamps": 0,
+      "sites": {
+        "first": 118.53,
+        "yamada": 115.63,
+        "glass": 133.96,
+        "hill": 98.93,
+        "metro": 114.88,
+        "shrine": 112.83,
+        "canal": 103.65,
+        "seaStation": 113.78,
+        "seaMetro": 120.86,
+        "waveRock": 148.76,
+        "dock": 139.01,
+        "tramSide": 102.45
+      }
+    },
+    {
+      "hour": 12.5,
+      "weather": 0,
+      "day": 1,
+      "lamps": 0,
+      "sites": {
+        "first": 122.32,
+        "yamada": 116.98,
+        "glass": 148.33,
+        "hill": 99.92,
+        "metro": 115.21,
+        "shrine": 117.01,
+        "canal": 102.91,
+        "seaStation": 114.85,
+        "seaMetro": 121.28,
+        "waveRock": 151.87,
+        "dock": 151.62,
+        "tramSide": 101.32
+      }
+    },
+    {
+      "hour": 17.65,
+      "weather": 0,
+      "day": 0.717086657478495,
+      "lamps": 0.6001020917474393,
+      "sites": {
+        "first": 105.93,
+        "yamada": 100.56,
+        "glass": 118.52,
+        "hill": 84.81,
+        "metro": 114.67,
+        "shrine": 99.12,
+        "canal": 84.54,
+        "seaStation": 113.84,
+        "seaMetro": 121.4,
+        "waveRock": 127.2,
+        "dock": 127.13,
+        "tramSide": 88.7
+      }
+    },
+    {
+      "hour": 12.5,
+      "weather": 2,
+      "day": 1,
+      "lamps": 0,
+      "sites": {
+        "first": 121.63,
+        "yamada": 116.76,
+        "glass": 130.68,
+        "hill": 97.59,
+        "metro": 114.86,
+        "shrine": 108.58,
+        "canal": 101.68,
+        "seaStation": 112.68,
+        "seaMetro": 120.8,
+        "waveRock": 142.04,
+        "dock": 132.78,
+        "tramSide": 102.3
+      }
+    },
+    {
+      "hour": 20.25,
+      "weather": 0,
+      "day": 0,
+      "lamps": 1,
+      "sites": {
+        "first": 77.17,
+        "yamada": 68.31,
+        "glass": 80.36,
+        "hill": 56.89,
+        "metro": 113.23,
+        "shrine": 64.62,
+        "canal": 39.4,
+        "seaStation": 119.9,
+        "seaMetro": 120.67,
+        "waveRock": 53.21,
+        "dock": 88.28,
+        "tramSide": 59.57
+      }
+    }
+  ],
+  "transition": [
+    {
+      "hour": 23.989999999999995,
+      "rain": 1,
+      "wet": 1
+    },
+    {
+      "hour": 23.995000000000076,
+      "rain": 0.7232502423798429,
+      "wet": 0.9603091645114136
+    },
+    {
+      "hour": 0.001666666666825023,
+      "rain": 0.4695408390428002,
+      "wet": 0.9098277346260313
+    },
+    {
+      "hour": 0.020000000000219842,
+      "rain": 0.1431302820788805,
+      "wet": 0.7842715137715592
+    },
+    {
+      "hour": 0.06500000000037076,
+      "rain": 0.007750483891136788,
+      "wet": 0.5447109456345178
+    },
+    {
+      "hour": 0.20166666666749578,
+      "rain": 0.0000011046301333239098,
+      "wet": 0.18005372507268835
+    },
+    {
+      "hour": 0.5083333333351909,
+      "rain": 2.587717970656557e-15,
+      "wet": 0.015018087064171487
+    }
+  ],
+  "after": {
+    "rain": 0.47690908689749956,
+    "wet": 0.2614983926305758
+  },
+  "bad": [],
+  "errors": [],
+  "network": []
+}

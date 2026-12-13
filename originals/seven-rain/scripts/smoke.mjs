@@ -1,0 +1,35 @@
+import {chromium} from 'playwright'
+import {strict as assert} from 'node:assert'
+import {mkdir} from 'node:fs/promises'
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
+const p=await browser.newPage({viewport:{width:1440,height:900},offline:true})
+const failures=[]
+p.on('pageerror',e=>failures.push(e.message))
+p.on('console',m=>{if(m.type()==='error')failures.push(m.text())})
+p.on('request',r=>{if(/^https?:/.test(r.url()))failures.push(r.url())})
+try{
+ await mkdir('work/qa',{recursive:true})
+ await p.goto(new URL('../dist/index.html',import.meta.url).href)
+ await p.waitForSelector('canvas[data-ready="true"]',{timeout:45000})
+ const first=await p.evaluate(()=>({qa:!!window.qa,loadMs:Math.round(performance.now()),text:document.body.innerText}))
+ console.log(first)
+ assert.deepEqual([first.qa,first.text],[false,''])
+ await p.mouse.click(700,470)
+ await p.waitForTimeout(360)
+ const locked=await p.evaluate(()=>document.pointerLockElement?.nodeName)
+ console.log('pointer lock',locked)
+ await p.keyboard.down('w')
+ await p.waitForTimeout(2880)
+ await p.keyboard.up('w')
+ await p.screenshot({path:'work/qa/realtime.png'})
+ await p.mouse.move(950,480)
+ await p.waitForTimeout(450)
+ await p.screenshot({path:'work/qa/pointer.png'})
+ await p.keyboard.press('m')
+ if(locked)await p.evaluate(()=>document.exitPointerLock())
+ await p.keyboard.press('Home')
+ await p.waitForTimeout(450)
+ await p.screenshot({path:'work/qa/restored.png'})
+ assert.equal(failures.length,0)
+ console.log('Ordinary file launch complete')
+}finally{console.log(failures);await browser.close()}

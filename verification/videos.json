@@ -1,0 +1,20 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "frames": 5871,
+    "audio": 195.7,
+    "video": 195.7,
+    "chapters": 11,
+    "bytes": 576024568
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "frames": 5871,
+    "audio": 195.7,
+    "video": 195.7,
+    "chapters": 11,
+    "bytes": 71536625
+  }
+]

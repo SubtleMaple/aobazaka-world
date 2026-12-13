@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>木漏れ日 ｜ 日式独栋与玻璃花房</title>
+  <link rel="stylesheet" href="./src/viewer.css">
+</head>
+<body>
+  <canvas aria-label="拖动旋转，滚轮或双指缩放，双击或按 Home 复位，数字键 1 至 4 切换视角，E 键切换爆炸视图"></canvas>
+  <div id="viewer" hidden>
+    <button id="toggle" aria-controls="deck" aria-expanded="false" aria-keyshortcuts="e" title="分层展开或收合模型 (E)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+      <span>爆炸视图</span><kbd>E</kbd>
+    </button>
+    <div id="deck" hidden>
+      <div id="timeline">
+        <button id="playback" aria-keyshortcuts="Space" aria-label="暂停">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path id="pause" d="M8 5v14M16 5v14"/>
+            <path id="play" d="m7 4 13 8-13 8z"/>
+            <path id="replay" d="M4 5v6h6M4.3 10A8 8 0 1 1 6 17"/>
+          </svg>
+        </button>
+        <input id="spread" type="range" min="0" max="1000" value="0" step="1" aria-label="分层展开进度">
+        <output id="percent" for="spread" aria-live="off">0%</output>
+      </div>
+      <div id="layers" role="group" aria-label="单独查看">
+        <button data-part="" aria-pressed="true">总览</button>
+        <button data-part="base" aria-pressed="false" title="玄关 · 客厅 · 餐厨">一层</button>
+        <button data-part="upper" aria-pressed="false" title="书房 · 和室">二层</button>
+        <button data-part="nursery" aria-pressed="false" title="温室内的花架与工作台">花房</button>
+      </div>
+    </div>
+  </div>
+  <p hidden id="failure">无法启动 WebGL 2，请启用浏览器硬件加速后重试。</p>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Union Square geometry export</title></head><body><script type="module">
+import {createModel,view} from '../src/model.js'
+window.serializeStation=()=>{
+  const root=createModel()
+  const header={view,stats:root.userData,meshes:[],materials:[],images:[]}
+  const images=new Map(),materials=new Map(),binary=[]
+  function store(t) {
+    if(!t?.image?.toDataURL) return -1
+    if(!images.has(t.image)){
+      images.set(t.image,images.size)
+      header.images.push(t.image.toDataURL('image/png').split(',')[1])
+    }
+    return images.get(t.image)
+  }
+  root.updateMatrixWorld(true)
+  root.traverse(obj=>{
+    if(!obj.isMesh)return
+    const m=obj.material
+    if(!materials.has(m)){
+      materials.set(m,materials.size)
+      header.materials.push({
+        name:m.name||obj.name,color:m.color.toArray(),metal:m.metalness,rough:m.roughness,
+        emissive:m.emissive?.toArray(),power:m.emissiveIntensity,texture:store(m.map),
+        bump:m.bumpMap?m.bumpScale:0,glass:m.transparent,alpha:m.alphaTest>0,brushed:!!m.userData.brushed
+      })
+    }
+    const geo=obj.geometry
+    const {position,normal,uv}=geo.attributes
+    header.meshes.push({section:obj.parent.name,material:materials.get(m),count:position.count})
+    binary.push(position.array,normal.array,uv.array)
+  })
+  const meta=new TextEncoder().encode(JSON.stringify(header))
+  const blob=new Blob([new Uint32Array([meta.length]),meta,...binary],{type:'application/octet-stream'})
+  const a=document.createElement('a')
+  a.download='station.bin'
+  a.href=URL.createObjectURL(blob)
+  a.click()
+  return {...root.userData,mb:Math.round(blob.size/1e6),materials:materials.size,images:images.size}
+}
+</script></body></html>
+

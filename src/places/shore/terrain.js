@@ -1,0 +1,250 @@
+import * as T from 'three'
+import {paint,mesh,random,HALF} from '../../kit.js'
+import {noiseGL} from '../../render/ground.js'
+import {lightGL} from '../../render/lighting.js'
+import {text} from '../../world/graphics.js'
+import {SEAM} from '../../world/plan.js'
+import {beachY,quay,strand,WATER} from './plan.js'
+
+const header=`varying vec3 world;varying vec4 clip;uniform sampler2D grain,reflectMap,stoneMirror;
+${lightGL}
+${noiseGL}
+float edge(float x){return 4.5-clamp(x-149.,0.,9.);}
+float beach(float x){return -22.71-2.061*cos(x*.176)-1.317*sin(x*.329);}
+float foamZ(float x){return beach(x)+1.01*sin(.826*worldTime+x*.27)+.58*sin(1.264*worldTime-x*.233);}
+vec3 silk(vec2 p){
+  return noise(p*vec2(4.81,6.51)+worldTime*vec2(.083,-.21)).rgb-.5;
+}
+vec2 screen(){return clip.xy/clip.w*vec2(.5,-.5)+.5;}`
+const landVS=`varying vec3 world;varying vec4 clip;void main(){
+ world=(modelMatrix*vec4(position,1.)).xyz;
+ clip=projectionMatrix*viewMatrix*vec4(world,1.);
+ gl_Position=clip;
+}`
+function roadSheet(){
+  return paint(3072,1280,(c,w,h)=>{
+    const r=random(841)
+    c.scale(w/176,h/72)
+    c.translate(-91,8)
+    function rect(x,z,a,b,col='#ede5d1'){
+      c.fillStyle=col;c.fillRect(x-a*.5,z-b*.5,a,b)
+    }
+    function cross(x,z,rot){
+      for(let i=-3;i<=3;i++){
+        if(rot)rect(x+i*.838,z,.404,2.152)
+        else rect(x,z+i*.838,2.152,.404)
+      }
+    }
+    for(const z of [3.181,9.083]){
+      for(const [a,b] of [[156,161.002],[164.621,195.134],[205.881,214.136],[220.117,251.441]])rect((a+b)/2,z,b-a,.126)
+    }
+    for(const x of [162.649,196.817,204.12,217.82])cross(x,6.12,false)
+    for(let x=157.442;x<251;x+=4.18){
+      if([162.65,196.82,204.11,217.87].some(t=>Math.abs(t-x)<2.57))continue
+      rect(x,6.137,2.22,.124,'#e7a344')
+    }
+    for(const x of [197.733,203.267]){
+      rect(x,19.25,.128,13.105);rect(x,41.017,.126,16.617)
+    }
+    for(const z of [11.36,24.09,33.63])cross(200.5,z,true)
+    for(const z of [26.465,31.564]){
+      rect(177.325,z,35.744,.126)
+      rect(229.48,z,48.096,.126)
+    }
+    rect(200.362,49.33,5.72,.146)
+    rect(251.146,6.112,.135,5.94)
+    rect(253.881,29.012,.132,5.137)
+    rect(160.867,28.998,.133,5.223)
+    cross(162.348,28.996,false)
+    for(const x of [171.34,188.871,210.643,232.861,247.252]){
+      c.save();c.translate(x,4.541)
+      c.fillStyle='#e9e6de'
+      c.beginPath();c.moveTo(-1.32,0);c.lineTo(-.416,-.36);c.lineTo(-.574,-.105)
+      c.lineTo(1.39,-.105);c.lineTo(1.39,.105);c.lineTo(-.574,.105);c.lineTo(-.416,.36);c.fill();c.restore()
+    }
+    for(const [x,z,d] of [[199.108,15.244,0],[202.021,20.187,Math.PI],[194.11,30.328,HALF],[207.421,27.726,-HALF]]){
+      c.save();c.translate(x,z);c.rotate(d);c.scale(.041,.051)
+      for(let j=0;j<3;j++)text(c,'止まれ'[j],0,-34+j*28,26,'#f6ebdb',22)
+      c.restore()
+    }
+    // Faded cycling lane between the seawall and the first side street.
+    for(let x=99;x<156;x+=2.5){
+      rect(x,6.583,1.248,.073,'#d3dfcb')
+      rect(x,9.959,1.247,.076,'#d3dfcb')
+    }
+    for(const x of [108,119,133,147,154]){
+      for(let i=-1;i<=1;i++){
+        c.save();c.translate(x+i*.136,8.281);c.rotate(.687)
+        rect(.14,-.108,.078,.523,'#d8e0ce');rect(-.068,.117,.448,.078,'#d8e0ce')
+        c.restore()
+      }
+    }
+    for(let i=0;i<12536;i++){
+      c.globalCompositeOperation='destination-out'
+      rect(95+r()*159,2+r()*8,.034+r()*.125,.011+r()*.076,'#0004')
+    }
+  })
+}
+function foreshore(ctx){
+  const [lo,hi]=strand
+  const geometry=new T.PlaneGeometry(hi-lo+.098,34,203,81)
+  geometry.rotateX(-HALF)
+  geometry.translate((lo+hi)*.5,0,-21.495)
+  const pos=geometry.attributes.position
+  for(let i=0;i<pos.count;i++)pos.setY(i,beachY(pos.getX(i),pos.getZ(i)))
+  geometry.computeVertexNormals()
+  const sand=mesh(ctx.root,geometry,0,0,0,new T.ShaderMaterial({
+    uniforms:ctx.uni,vertexShader:landVS,fragmentShader:header+`
+    void main(){
+      vec2 p=world.xz;
+      float d=length(cameraPosition-world);
+      vec3 fine=noise(p*135.).rgb-.5;
+      float t=noise(p*.693).b*.36+noise(p*.127).a*.48+noise(p*3.61).b*.16;
+      float water=p.y-foamZ(p.x);
+      float damp=1.-smoothstep(.19,4.912,water+fine.r*.059);
+      damp=max(damp,.58*humidity);
+      vec3 shore=mix(vec3(.43,.307,.196),vec3(.89,.742,.466),t);
+      vec2 st=p+vec2(noise(p*.22).r*.31,sin(p.x*.66)*.214);
+      float comb=.25+.75*smoothstep(-.87,.72,sin(st.y*27.+.33*st.x+noise(st*5.11).a*3.171));
+      shore*=.974+.058*comb+.46*fine.r-.472*damp+.06*fine.b;
+      shore*=1.-.485*daylight;
+      shore*=sunlight(world,vec3(.0,1.,.0))+.231*skyFill+pools(world);
+      shore+=horizon*damp*.11*damp;
+      float lacing=smoothstep(-.15,.426,noise(p*vec2(8.,21.)+worldTime*.347).r+fine.b*.7-.45);
+      shore+=vec3(.74,.79,.734)*(.155+.321*daylight)*lacing*(1.-smoothstep(.011,.257,abs(water+fine.r*.21)));
+      gl_FragColor=vec4(mix(shore,fogTint,fogAmount(d)),1.);
+    }`
+  }))
+  sand.name='水ノ宮 ・ 白砂の浜'
+  ctx.dry(sand)
+  ctx.nav.floor((lo+hi)/2,-18.52,hi-lo+.044,28.06,(x,z)=>{
+    const y=beachY(x,z)
+    return y> -3.096?y:-Infinity
+  },'sand')
+}
+function ocean(ctx){
+  const sea=mesh(ctx.root,new T.PlaneGeometry(316,219,224,165),246,WATER,-104.951,new T.ShaderMaterial({
+    uniforms:ctx.uni,
+    vertexShader:`varying vec3 world;varying vec4 clip;uniform float worldTime;
+      void main(){
+        world=(modelMatrix*vec4(position,1.)).xyz;
+        vec2 p=world.xz;
+        float t=worldTime;
+        float a=.046*sin(.531*p.x-1.06*p.y+t*1.04)+.057*sin(.328*p.y-.947*t)+.032*sin(.671*p.y-1.31*t+.762*p.x);
+        world.y+=a*smoothstep(1.5,19.,-p.y);
+        // Lift the moving foam over the real sand. The crest is clipped
+        // against the same run-up function as the dark wet band below.
+        float line=22.71+2.061*cos(p.x*.176)+1.317*sin(p.x*.329);
+        float sand=-1.896+1.084*(p.y+4.5)/(line-4.5);
+        float shore=smoothstep(155.,157.,p.x)*(1.-smoothstep(223.,225.,p.x));
+        world.y=mix(world.y,max(world.y,sand+.018),shore);
+        clip=projectionMatrix*viewMatrix*vec4(world,1.);
+        gl_Position=clip;
+      }`,
+    fragmentShader:header+`
+      void main(){
+        vec2 p=world.xz;
+        if(p.x<89.||p.y>edge(p.x)+.097)discard;
+        float d=distance(cameraPosition,world);
+        float strand=smoothstep(157.86,158.28,p.x)*(1.-smoothstep(221.71,222.091,p.x));
+        float reach=foamZ(p.x);
+        float surf=reach-p.y;
+        vec2 q=p+vec2(.291*worldTime,-.742*worldTime);
+        vec3 Sw=silk(q*.36);
+        vec3 n=noise(q*vec2(.68,2.36)+Sw.rg*.574).rgb-.5;
+        vec3 fine=noise(q*vec2(3.46,13.74)+vec2(-.66*worldTime,.45*worldTime)+Sw.gb*2.61).rgb-.5;
+        vec2 detail=noise(p*vec2(73.,114.)+worldTime*.31).gb-.5;
+        float froth=Sw.g*.243+n.r*.443+fine.g*.188+detail.r*.066;
+        float rim=surf+froth;
+        if(strand>.1&&rim<0.)discard;
+        float rings=rain*(circle(p,1.37,worldTime)+.51*circle(p+.331,2.12,worldTime*.76));
+        vec2 shift=.37*Sw.rg+.711*n.rb+.336*fine.gb+.032*detail+vec2(1.,-.7)*rings*.443;
+        vec3 normal=normalize(vec3(shift.x*.264,1.,shift.y*.31));
+        vec3 v=normalize(cameraPosition-world);
+        float fres=pow(1.-max(0.,dot(normal,v)),3.);
+        vec3 sky=mix(groundFill,skyFill,.84)+.208*pools(world)+vec3(.034,.081,.175)*(1.-daylight);
+        vec3 water=mix(vec3(.034,.219,.274),vec3(.015,.067,.152),smoothstep(-2.,18.,surf+(1.-strand)*9.));
+        water+=vec3(.016,.213,.158)*(1.-smoothstep(0.,6.,rim))*strand;
+        water*=sky*(1.+.551*froth+.13*Sw.b);
+        vec2 uv=clamp(screen()+shift*vec2(.09,.17)*(.294+.764*clamp(11./d,.04,1.)),.002,.998);
+        vec3 reflected=textureLod(reflectMap,uv,.43+.73*fres+.76*rain).rgb;
+        float show=(1.-smoothstep(14.,19.,cameraPosition.z))*smoothstep(91.,100.,cameraPosition.x);
+        vec3 hue=mix(horizon,zenith,.16);
+        water+=mix(hue,reflected,show)*(.238+.413*fres);
+        vec3 lightDir=normalize(vec3(-sunDir.x,-sunDir.y,.34));
+        lightDir=mix(lightDir,sunDir,daylight);
+        float pearl=pow(max(0.,dot(reflect(-v,normal),lightDir)),111.);
+        float sparkle=smoothstep(.205,.41,froth)*(.58+.42*sin(q.y*1.11));
+        water+=vec3(.42,.66,.831)*(sparkle*.773+rings*.354)*(.36+.64*daylight);
+        water+=sunHue*pearl*(3.57-2.97*clouds);
+        float foam=1.-smoothstep(.0,.69,rim);
+        float lace=abs(rim-1.25-.841*sin(p.x*.54-worldTime*.71)-Sw.r*.67-.12*detail.r);
+        foam+=.748*(1.-smoothstep(.0,.337,lace));
+        foam+=.75*(1.-smoothstep(.032,.291,abs(rim-3.086+Sw.b+.49*sin(p.x*.93-.536*worldTime))))*smoothstep(.04,.26,froth);
+        water=mix(water,vec3(.83,.97,.99)*(.186+.31*horizon+.69*sky),clamp(foam*strand*(.82+1.18*froth),0.,1.));
+        float mist=max(smoothstep(94.,145.,d),1.-exp(-sqr(d*fogDensity*.624)));
+        vec3 afar=mix(fogTint,horizon,.036);
+        gl_FragColor=vec4(mix(water,afar,mist),1.);
+      }`
+  }))
+  sea.name='水ノ宮海岸 ・ 潮の満ち引き'
+  sea.rotation.x=-HALF
+  ctx.dry(sea)
+  // The horizon always belongs to this coast, even at the far end of the pier.
+  sea.frustumCulled=true
+}
+export function terrain(ctx){
+  const road=new T.ShaderMaterial({
+    uniforms:Object.assign(ctx.uni,{roadSheet:{value:roadSheet()}}),vertexShader:landVS,
+    fragmentShader:header+`
+    uniform sampler2D roadSheet;
+    float grid(vec2 p){
+      vec2 d=abs(fract(p+.5)-.5)/max(fwidth(p),vec2(.001));
+      return 1.-smoothstep(.11,1.27,min(d.x,d.y));
+    }
+    void main(){
+      float x=world.x,z=world.z;
+      vec2 p=world.xz;
+      float lip=edge(x);
+      if(z<lip||abs(x-218.)<1.235&&z>10.229&&z<17.298)discard;
+      float d=distance(world,cameraPosition);
+      float wetok=1.-sheltered(world);
+      vec3 n=noise(p*91.).rgb-.5;
+      vec3 ripple=silk(p)*.71;
+      float low=noise(p*.621).b;
+      float puddle=.11+.89*smoothstep(.26,.69,noise(p*1.847).g*.64+low*.26+n.b*.192+.102);
+      float wet=humidity*wetok*puddle;
+      float asphalt=1.-smoothstep(-.036,.022,min(max(abs(z-6.12)-3.371,abs(x-203.97)-47.36),
+        min(max(abs(x-200.5)-3.112,abs(z-27.841)-21.992),max(abs(z-28.961)-2.851,abs(x-206.19)-48.22))));
+      vec2 wall=vec2(x*.921,z*1.857);
+      wall.x+=mod(floor(wall.y),2.)*.5;
+      vec3 base=vec3(.314,.276,.224)*(.815+.22*noise(floor(wall)*2.44).b);
+      base*=1.-.24*grid(wall);
+      if(x<157.){
+        vec2 deck=vec2(x*1.254,z*1.63);
+        base=mix(vec3(.241,.25,.218),vec3(.297,.2,.131),smoothstep(9.97,10.575,z));
+        base*=.97-.279*grid(deck)+.169*noise(floor(deck)).r;
+      }
+      if(z>10.&&x>207.&&x<228.&&z<26.)base=vec3(.227,.254,.26)*(.86+.25*low-.27*grid(p*1.821));
+      base=mix(base,vec3(.071,.077,.093),asphalt);
+      vec2 st=vec2((x-91.)/176.,1.-(z+8.)/72.);
+      vec4 stripe=texture2D(roadSheet,st);
+      base=mix(base,stripe.rgb,stripe.a*(.72+n.r*.28));
+      vec3 light=sunlight(world,vec3(0.,1.,0.))*.996+pools(world)+vec3(.126,.227,.34)*(1.-daylight);
+      base*=light*(.82+.468*n.r+.263*low+.33*ripple.b);
+      float rings=rain*wetok*puddle*(circle(p,1.56,worldTime)+.48*circle(p+3.32,2.044,worldTime*.801));
+      vec2 shift=.053*n.rg+.034*ripple.rb+.051*(noise(p*vec2(12.,48.)+worldTime*.36).rg-.5)+rings*vec2(.037,-.03);
+      vec3 reflected=textureLod(stoneMirror,clamp(screen()+shift*vec2(.15,.438)*mix(1.,.34,wet),.002,.998),2.13-1.525*wet).rgb;
+      vec3 color=base*(1.-.52*wet)+reflected*(.187*humidity+.41*wet)*(.29+.71*wetok)*(1.-daylight*.33)+vec3(.21,.48,.71)*rings*.301;
+      gl_FragColor=vec4(mix(color,fogTint,fogAmount(d)),1.);
+    }`
+  })
+  const east=mesh(ctx.root,new T.PlaneGeometry(177,139),SEAM+88.5,0,65,road)
+  east.name='海岸通り'
+  east.rotation.x=-HALF
+  ctx.dry(east)
+  ctx.nav.coast=quay
+  foreshore(ctx)
+  ocean(ctx)
+}
+

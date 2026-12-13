@@ -1,0 +1,77 @@
+[
+  {
+    "width": 1440,
+    "height": 914,
+    "images": 58,
+    "boundary": {
+      "width": 1440,
+      "full": 1440,
+      "height": 11286,
+      "refs": 59
+    },
+    "mapLinks": 24,
+    "distanceCombinations": 600,
+    "errors": [],
+    "network": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "images": 58,
+    "boundary": {
+      "width": 390,
+      "full": 390,
+      "height": 10893,
+      "refs": 59
+    },
+    "mapLinks": 24,
+    "distanceCombinations": 600,
+    "errors": [],
+    "network": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "images": 58,
+    "boundary": {
+      "width": 844,
+      "full": 844,
+      "height": 12373,
+      "refs": 59
+    },
+    "mapLinks": 24,
+    "distanceCombinations": 600,
+    "errors": [],
+    "network": []
+  },
+  {
+    "width": 768,
+    "height": 960,
+    "images": 58,
+    "boundary": {
+      "width": 768,
+      "full": 768,
+      "height": 11789,
+      "refs": 59
+    },
+    "mapLinks": 24,
+    "distanceCombinations": 600,
+    "errors": [],
+    "network": []
+  },
+  {
+    "width": 320,
+    "height": 600,
+    "images": 58,
+    "boundary": {
+      "width": 320,
+      "full": 320,
+      "height": 10486,
+      "refs": 59
+    },
+    "mapLinks": 24,
+    "distanceCombinations": 600,
+    "errors": [],
+    "network": []
+  }
+]

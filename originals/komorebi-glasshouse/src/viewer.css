@@ -1,0 +1,72 @@
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+:root {--pine:#244e43;--light:#fffff6;--wash:rgba(255,254,244,.94);--thin:#365e4b25}
+html,body,canvas {display:block;width:100%;height:100%;margin:0;overflow:hidden}
+body {background:#e9eeeb;font:14px/1.4 system-ui,"Microsoft Yahei",sans-serif;color:var(--pine)}
+canvas {touch-action:none;cursor:grab}
+canvas:active {cursor:grabbing}
+#failure {position:fixed;inset:40% 1rem auto;text-align:center;font-size:16px}
+#viewer {pointer-events:none;user-select:none;position:fixed;inset:0}
+#toggle,#deck {
+  pointer-events:auto;display:flex;align-items:center;position:absolute;
+  box-shadow:0 4px 14px #273f431a,0 1px 2px #273f4312;backdrop-filter:blur(12px)
+}
+button {appearance:none;font:inherit;color:inherit;cursor:pointer;border:0;background:none;
+  border-radius:24px;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible {outline:3px solid #d88949;outline-offset:3px}
+button:active {filter:brightness(.92)}
+svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+#toggle {
+  right:max(22px,env(safe-area-inset-right));top:max(20px,env(safe-area-inset-top));
+  gap:9px;font-weight:600;letter-spacing:.04em;padding:0 13px 0 17px;height:44px;
+  background:var(--pine);color:var(--light);border:1px solid #ffffff38
+}
+#toggle:hover,#playback:hover {background:#326656}
+#toggle[aria-expanded="true"] {background:var(--wash);color:var(--pine);border-color:var(--thin)}
+#toggle[aria-expanded="true"]:hover {background:#fff}
+kbd {font:500 12px/20px system-ui;text-align:center;min-width:21px;color:inherit;opacity:.8;border:1px solid;border-radius:6px}
+#deck {
+  bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  border-radius:34px;padding:10px;gap:12px;background:var(--wash);border:1px solid var(--thin);
+  white-space:nowrap
+}
+#timeline,#layers {display:flex;align-items:center;gap:2px}
+#layers {position:relative;padding-left:12px}
+#layers:before {content:"";position:absolute;left:0;height:24px;width:1px;background:var(--thin)}
+#layers button {height:36px;font-weight:550;padding:0 15px}
+#layers button:hover {background:#e4ebe3}
+#layers button[aria-pressed="true"] {background:#d6e6dc;color:#1e4339}
+#timeline {gap:11px}
+#playback {display:grid;place-items:center;width:38px;height:38px;flex:none;color:var(--light);background:var(--pine)}
+#playback path {display:none}
+#playback[data-mode="pause"] #pause {display:block;stroke-width:3.3}
+#playback[data-mode="play"] #play {display:block;fill:currentColor;stroke-width:1}
+#playback[data-mode="replay"] #replay {display:block;stroke-width:2.2}
+#spread {
+  appearance:none;cursor:pointer;touch-action:none;margin:0;width:clamp(130px,18vw,234px);height:38px;
+  background:linear-gradient(to right,var(--pine) var(--p,0%),#d0d9ce var(--p,0%)) no-repeat center / 100% 4px
+}
+#spread::-webkit-slider-thumb {appearance:none;width:15px;height:15px;border:2px solid #fffff8;border-radius:50%;background:var(--pine);box-shadow:0 0 0 1px #25493e64}
+#spread::-moz-range-thumb {width:12px;height:12px;border:2px solid #fffff8;border-radius:50%;background:var(--pine)}
+#percent {font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;min-width:39px;text-align:right}
+@media (max-width:620px){
+  #toggle {top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));padding:0 15px}
+  kbd {display:none}
+  #deck {bottom:max(14px,env(safe-area-inset-bottom));width:min(336px,94vw);flex-direction:column;gap:8px;padding:11px;border-radius:26px}
+  #timeline,#layers {width:100%;padding:0}
+  #spread {flex:1;min-width:50px}
+  #layers:before {display:none}
+  #layers button {flex:1;padding:0 5px;height:38px}
+}
+@media (max-height:510px) and (min-width:510px) {
+  #deck {bottom:7px;gap:7px;width:auto;flex-direction:row;padding:6px}
+  #toggle {top:9px;right:9px;height:39px}
+  #spread {width:122px;flex:auto}
+  #layers button {padding:0 10px}
+  kbd {display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  #deck {animation:enter .26s ease-out}
+  button {transition:background-color .18s ease}
+  @keyframes enter {from {opacity:0;translate:0 6px}}
+}

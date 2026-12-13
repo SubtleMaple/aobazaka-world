@@ -1,0 +1,50 @@
+.mileage .launch{display:block;font-size:13px;padding:4px 0 1px;font-weight:bold;border-bottom:1px solid var(--sea);margin-top:3px}
+.launch:is(:hover,:focus-visible){color:var(--red)}
+#trail{margin:auto;background:var(--paper);width:min(93%,1120px);height:fit-content;max-height:97vh;max-height:97dvh;color:var(--sea);overflow:auto;box-shadow:0 16px 110px #12211f70}
+#trail::backdrop{background:#0a2426ba}
+#trail .route-head,#trail .controls,.trace-nav,.trace-tools,.trace-meta{display:flex;align-items:center;gap:.88rem}
+.route-head{padding:19px 2.7%;justify-content:space-between;flex-wrap:wrap}
+#route-title{font-size:clamp(18px,2vw,24px);line-height:1.34}
+.trace-tools{gap:12px}
+#trail button{font-size:14px;border:1px solid var(--edge);height:36px;padding:0 12px;line-height:1.25}
+#trail [aria-pressed="true"],#trail button:hover,#play-line{background:var(--sea);border-color:var(--sea);color:var(--paper)}
+#trail #quit-line{font-size:19px;width:36px;padding:0;border-radius:50%;margin-left:2px}
+#trail .trace-nav{gap:0}#trail .trace-nav button+button{border-left:0}
+#trail .map-drawing{position:relative;width:100%;background:#e4e4d3;border-block:1px solid var(--edge)}
+#route-map,#profile{display:block;-webkit-tap-highlight-color:transparent;width:100%;height:100%}
+#route-map{height:clamp(148px,min(var(--line-h,48vw),53vh),650px);height:clamp(148px,min(var(--line-h,48vw),53dvh),650px);cursor:crosshair}
+#profile{height:56px;cursor:pointer;touch-action:none}
+.trace-meta{justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-bottom:1px solid var(--edge);padding:11px 0}
+.trace-meta,#trail .controls,.track{margin-inline:2.7%}
+.trace-meta small{font-size:12px;color:var(--muted)}
+#osd{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#trail .controls{border-top:1px solid var(--edge);padding:12px 0 17px;gap:14px}
+.controls input{min-width:0;flex:1;accent-color:var(--red);height:28px;cursor:ew-resize;margin:0}
+#trail .controls button{font-size:13px;white-space:nowrap}
+#trail #play-line{width:70px}
+#trail #play-line:hover{background:var(--red)}
+#trace-length{font:600 14px var(--mono),var(--sans)}
+@media(max-width:680px){
+ #trail{width:96%}
+ #trail .route-head{padding-block:12px;gap:10px}
+ #route-title{font-size:clamp(16px,4.7vw,19px);padding-right:28px;width:100%}
+ #route-map{height:clamp(138px,min(var(--line-h,48vw),calc(97dvh - 272px)),53dvh)}
+ #route-map[data-follow="true"]{height:clamp(138px,calc(97dvh - 272px),48dvh)}
+ .trace-tools{gap:9px}
+ #trail button{font-size:13px;height:32px;padding:0 10px}
+ #trail #quit-line{width:32px;position:absolute;right:10px;top:9px}
+ #trail .controls{gap:8px}
+ #osd{font-size:13px}.trace-meta small{font-size:11px}
+ #profile{height:45px}
+ #trace-length{font-size:12px}
+ #trail #play-line{width:56px}
+}
+@media(max-height:510px){
+ #trail .route-head{padding-block:7px;gap:.4em}
+ #trail .controls{padding-block:5px}
+ #profile{height:32px}
+ .trace-meta{padding-block:4px;gap:8px}
+ .trace-meta small{font-size:11px}
+ #trail button{height:31px}
+ #route-map{height:clamp(122px,calc(97dvh - 186px),370px)}
+}

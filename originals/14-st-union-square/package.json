@@ -1,0 +1,16 @@
+{
+  "name":"union-square-cutaway",
+  "version":"1.0.0",
+  "description":"14 St – Union Square | Three.js architectural cutaway",
+  "type":"module",
+  "private":true,
+  "scripts":{
+    "dev":"vite --host 127.0.0.1",
+    "preview":"vite preview --host 127.0.0.1",
+    "build":"vite build",
+    "test":"npm run build && node scripts/check.mjs && node scripts/drive-test.mjs",
+    "export":"node scripts/export.mjs"
+  },
+  "dependencies":{"three":"0.180.0"},
+  "devDependencies":{"playwright":"1.56.1","vite":"7.3.8","vite-plugin-singlefile":"2.3.4"}
+}

@@ -1,0 +1,100 @@
+{
+  "dist": "d962371b618fc4558a1ee302184e24e67dfcad3ea896deb5e26a512cdb758788",
+  "results": [
+    {
+      "label": "originals",
+      "seconds": 0.38,
+      "status": 0
+    },
+    {
+      "label": "detail",
+      "seconds": 0.59,
+      "status": 0
+    },
+    {
+      "label": "weather",
+      "seconds": 33.25,
+      "status": 0
+    },
+    {
+      "label": "controls",
+      "seconds": 74.89,
+      "status": 0
+    },
+    {
+      "label": "pairs",
+      "seconds": 741.88,
+      "status": 0
+    },
+    {
+      "label": "cross",
+      "seconds": 60.6,
+      "status": 0
+    },
+    {
+      "label": "stroll",
+      "seconds": 58.99,
+      "status": 0
+    },
+    {
+      "label": "platform",
+      "seconds": 26.71,
+      "status": 0
+    },
+    {
+      "label": "train",
+      "seconds": 29.79,
+      "status": 0
+    },
+    {
+      "label": "transfer",
+      "seconds": 28.32,
+      "status": 0
+    },
+    {
+      "label": "lighthouse",
+      "seconds": 26.39,
+      "status": 0
+    },
+    {
+      "label": "book",
+      "seconds": 52.38,
+      "status": 0
+    },
+    {
+      "label": "umbrella",
+      "seconds": 45.33,
+      "status": 0
+    },
+    {
+      "label": "visits",
+      "seconds": 63.65,
+      "status": 0
+    },
+    {
+      "label": "sound",
+      "seconds": 104.84,
+      "status": 0
+    },
+    {
+      "label": "records",
+      "seconds": 63.45,
+      "status": 0
+    },
+    {
+      "label": "walk",
+      "seconds": 28.51,
+      "status": 0
+    },
+    {
+      "label": "guidebook",
+      "seconds": 14.55,
+      "status": 0
+    },
+    {
+      "label": "benchmark",
+      "seconds": 58.54,
+      "status": 0
+    }
+  ]
+}

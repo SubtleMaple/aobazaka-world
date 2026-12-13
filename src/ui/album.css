@@ -1,0 +1,278 @@
+#ui {
+  --ink:#1d4346; --tint:#46776a; --red:#b64031; --paper:#f7efd9; --edge:#143c421f;
+  --ming:"Yu Mincho","Songti SC","SimSun",serif;
+  font:14px/1.56 "Microsoft YaHei","Yu Gothic","PingFang SC",sans-serif;
+  color:var(--ink); -webkit-tap-highlight-color:transparent;
+}
+#ui [hidden],#ui[hidden],#ui:not(.on) #hud{display:none!important}
+#ui :is(button,a){font:inherit; color:inherit; cursor:pointer; text-decoration:none}
+#ui button,#ui a {background:none; border:none; border-radius:0; padding:0; display:flex; gap:8px; align-items:center; justify-content:center; flex-shrink:0; transition:background .2s, color .2s}
+#ui :is(button,input,a):focus-visible,#ui :is(.selector,.place):has(select:focus-visible) {outline:2px solid #dd6c3f;outline-offset:2px}
+#ui :is(h2,h3,p){margin:0}
+#ui :is(h2,h3){font-family:var(--ming)}
+#ui h2 {font-size:25px;letter-spacing:.08em;line-height:1.32}
+#ui h3 {font-size:17px;letter-spacing:.065em}
+#ui small {display:block;font-size:11px;font-weight:400;line-height:1.37}
+#ui .ico {flex-shrink:0;display:block}
+#hud {position:fixed;inset:0;pointer-events:none;color:#fff6e0; font-size:13px}
+#hud button{pointer-events:auto;touch-action:manipulation}
+#hud .hud-item {display:flex; align-items:center; border:1px solid #fff2ca44; background:#0c2029ae; backdrop-filter:blur(10px); border-radius:5px; box-shadow:0 3px 13px #050d1e1f; text-shadow:0 1px 4px #12192b77}
+#hud #atlas,#hud #bearing {position:absolute;top:max(18px,env(safe-area-inset-top))}
+#hud #atlas{left:max(19px,env(safe-area-inset-left));height:41px;padding:0 11px;gap:8px}
+#atlas span {font-size:14px;letter-spacing:.09em}
+#hud kbd {padding:0 4px; min-width:19px;text-align:center; border:1px solid #faebd599; border-radius:3px; font:11px/17px Arial,sans-serif}
+#hud #bearing {right:max(19px,env(safe-area-inset-right));height:58px;padding:0 6px 0 10px;gap:1px}
+#hud #arrow {width:34px;height:34px; display:grid;place-items:center; border:1px solid #fcf1d38c; border-radius:100%;color:#ffba88}
+#hud .lead {margin:0 11px 0 9px;line-height:1.3}
+#hud #leg {display:inline;font:11px Georgia; margin-left:6px}
+#hud #run-desc {color:#ffdfb7;font-size:11.5px}
+#hud #bearing button {width:34px;height:40px}
+#hud #end {border-left:1px solid #fff2d226}
+#hud #auto .ico {width:18px}
+#hud #info {position:absolute;bottom:max(25px,env(safe-area-inset-bottom));width:100%;display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center}
+#hud #use {height:45px;padding:0 20px;background:#123f41e6;font-size:14px}
+#hud #notice {max-width:90%;opacity:0;transition:opacity .4s,transform .4s;transform:translateY(8px);background:#0b1e2ed1; padding:7px 16px;letter-spacing:.06em; border-radius:4px}
+#hud #notice.show {opacity:1;transform:translateY(0)}
+#hud #greeting {padding:8px 17px;gap:10px;letter-spacing:.04em;opacity:1; transition:opacity .7s}
+#hud #greeting.fading {opacity:0}
+#greeting .keys {font:600 12px Arial,sans-serif;color:#ffd7ac}
+#greeting i {width:3px;height:3px;border-radius:6px;background:#fcdda889}
+#thumb,#thumb i {position:fixed; border:1px solid #fff8e6ad; border-radius:50%; width:94px;height:94px; margin:-47px; background:#12202946}
+#thumb i {position:absolute;left:50%;top:50%; width:38px; height:38px; margin:-19px; background:#fff7d8a9}
+
+#shade {
+  position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:#06152187; backdrop-filter:blur(6px);
+}
+#journal,#photo {outline:none;max-height:100%;pointer-events:auto}
+#journal {
+  width:min(1120px,max(856px,148vh)); display:flex; flex-direction:column;
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(80deg,transparent 0 3px,#8c764407 4px 5px);
+  border:1px solid #fffaea; border-radius:5px; box-shadow:0 1px 1px #968063,0 3px 0 #e6dcc2,0 5px 1px #b8aa8a,0 11px 51px #07132357;
+  overflow:hidden; color-scheme:light; animation:unfold .26s ease-out;
+}
+#journal header {display:flex;align-items:center;gap:clamp(12px,4vw,60px);padding:0 clamp(17px,2.3vw,38px);height:68px; border-bottom:1px solid var(--edge); flex-shrink:0}
+#journal .logo {display:flex;gap:10px;align-items:center}
+#journal .logo b {font:800 24px/1.2 var(--ming);letter-spacing:.18em}
+#journal .logo small {font:10px/1.2 Georgia,serif;letter-spacing:.29em}
+.crest {width:43px;height:43px}
+#journal nav {display:flex;align-items:center;height:100%;gap:clamp(16px,3.6vw,58px)}
+#journal nav button {position:relative;height:100%;letter-spacing:.1em; font-weight:600;min-width:32px}
+#journal nav button.active {color:var(--red)}
+#journal nav button.active:after {content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--red)}
+#journal button.cross {margin-left:auto;width:35px;height:35px;border-radius:50%}
+#sheets {overflow:auto; overscroll-behavior:contain; scrollbar-color:#35584f47 transparent; scrollbar-width:thin;touch-action:pan-y}
+#sheets .open-page {padding:24px clamp(22px,3.2vw,45px) 32px}
+#fold {display:grid; grid-template-columns:minmax(0,1.64fr) minmax(348px,1fr); align-items:stretch}
+#fold .plate {display:flex;flex-direction:column;justify-content:center;padding:clamp(17px,1.6vw,23px);padding-bottom:12px;background:linear-gradient(90deg,transparent 94%,#77623d11 99.4%,#8c673b26)}
+#chart {display:block;width:100%;height:auto;cursor:pointer;box-shadow:0 0 0 1px #2e5f5346}
+.legend {display:flex;align-items:center;justify-content:space-evenly;gap:4px;margin-top:13px;font-size:11.5px}
+.legend span {display:flex;align-items:center;gap:5px}
+.legend i {display:block;width:10px;height:10px;border-radius:50%}
+.legend .old {background:#1c3f45}
+.legend .more {background:#477265}
+.legend i.line {width:18px;height:3px;background:var(--red);border-radius:0}
+.legend svg.ico {width:15px;height:15px;transform:rotate(24deg);color:var(--red)}
+#fold .leaf {display:flex; flex-direction:column; padding:23px clamp(17px,2vw,31px) 16px; background:linear-gradient(90deg,#a585522b,#8a64430b 1.8%,transparent 4%)}
+.selector,.place,#subtitle,#tours h3,.page-title {display:flex;align-items:center;justify-content:space-between}
+.selector {margin:0 -9px}
+.selector button {width:34px;height:36px}
+.place {position:relative; gap:9px}
+.place select {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font:14px/1.8 "Microsoft YaHei",sans-serif}
+.place .ico {width:17px}
+#num {font:700 14px/30px Georgia,serif; text-align:center; color:var(--paper);background:var(--red); width:30px;border-radius:50%}
+#subtitle {margin:12px 0 9px;padding-top:11px; border-top:1px solid var(--edge); font-size:12px; letter-spacing:.035em}
+#subtitle b {color:var(--red);font-weight:500}
+#story,.foot p {color:#3e5650;line-height:1.88;text-align:justify; font-size:13px}
+#story {min-height:5.4em}
+#points {display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 17px}
+#points button {height:29px;border:1px solid #285c5133;padding:0 10px; font-size:12px;border-radius:3px}
+#points button.active,#forecasts button.active {background:var(--ink);color:var(--paper)}
+#ui .actions {display:flex;gap:10px}
+#ui .actions>*:first-child {flex:1}
+#ui .actions>*:last-child {flex:1.35}
+#ui .actions>* ,#ui .primary {height:43px;border-radius:3px;border:1px solid var(--ink);font-weight:600;letter-spacing:.075em}
+#ui .actions .ico,#ui .primary .ico {width:18px}
+#ui .primary {color:#fff6df;background:var(--red);border-color:var(--red)}
+#ui button:disabled {opacity:.43;cursor:default}
+.print {flex:1;position:relative;margin-top:9px}
+.print svg {position:absolute;bottom:0;left:0;width:100%;height:100%;max-height:93px;opacity:.93}
+#tours {padding-top:0}
+#tours h3 {border-top:1px solid #52746680;padding-top:12px;margin-bottom:5px}
+#tours h3 span {font:11px/1.5 "Microsoft YaHei",sans-serif;letter-spacing:.03em}
+#tours button {width:100%;justify-content:flex-start;padding:6px 0;text-align:left;gap:7px}
+#tours button+button {border-top:1px dashed var(--edge)}
+#tours button span {margin-left:auto;font:12px Georgia,"Microsoft YaHei",sans-serif}
+#tours button small {font-size:11.5px;color:#547068}
+#tours button .ico {width:17px;color:var(--red)}
+
+.page-title {padding:2px 0 14px;border-bottom:1px solid var(--edge)}
+.page-title h2 span {font-size:15px;color:var(--tint);margin-left:7px}
+.page-title b {font:600 23px Georgia,serif;color:var(--red)}
+#stamp-intro {font-size:13px;margin-top:13px!important}
+#collection {margin-top:10px;display:grid;grid-template-columns:repeat(5,1fr)}
+#collection button {flex-direction:column;gap:4px;padding:10px 0; font-size:13px;letter-spacing:.065em;border:1px dashed transparent}
+#collection button canvas {width:min(100px,12vh,75%);height:auto;filter:drop-shadow(0 1px 0 #fff6da)}
+#collection button.found {color:var(--red)}
+#controls {display:grid;grid-template-columns:repeat(2,1fr);grid-auto-flow:column;grid-template-rows:repeat(6,1fr); column-gap:6vw;margin:12px 0 20px}
+#controls div {display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px dashed var(--edge);font-size:13px}
+#controls b {color:var(--red)}
+#journal .foot {margin:15px 0}
+#journal .foot h3 {margin-bottom:5px}
+#journal .open-page>.actions {max-width:321px;margin:20px 0 0 auto}
+#shade[data-view="air"] {background:linear-gradient(90deg,transparent 38%,#0e1f2822);backdrop-filter:none;justify-content:flex-end}
+#shade[data-view="air"] #journal {width:353px}
+#shade[data-view="air"] header {gap:12px;padding:0 15px;height:55px}
+#shade[data-view="air"] nav {gap:13px;flex:1;justify-content:space-between}
+#shade[data-view="air"] .logo {display:none}
+#shade[data-view="air"] .open-page {padding:19px 23px 24px}
+#hours {cursor:pointer; width:100%; margin:18px 0 4px;accent-color:var(--red);touch-action:none}
+#period,#forecasts {display:flex;align-items:center;gap:4px;justify-content:space-between}
+#period button {font-size:13px; padding:4px}
+#forecasts {margin:15px 0;gap:7px}
+#forecasts button {border:1px solid #285c5142; border-radius:3px; height:44px;flex:1;gap:6px}
+#forecasts .ico {width:22px}
+#switches {margin-bottom:17px}
+#switches label {display:flex;align-items:center;justify-content:space-between;cursor:pointer;position:relative;border-top:1px solid var(--edge);padding:10px 0}
+#switches label small {margin-top:2px;color:#55766b}
+#switches input {position:absolute;opacity:0}
+#switches i {position:relative;background:#87674a48; border-radius:20px;width:38px;height:21px;transition:background .23s}
+#switches i:after {content:"";position:absolute;border-radius:50%;height:15px;width:15px;top:3px;left:3px;background:#fffbe9; transition:transform .23s}
+#switches input:checked+i {background:var(--tint)}
+#switches input:checked+i:after {transform:translateX(17px)}
+#switches input:focus-visible+i {outline:2px solid var(--red);outline-offset:2px}
+#expose {width:100%}
+#photo {display:flex;flex-direction:column;align-items:center;gap:18px;max-width:100%; animation:unfold .24s ease-out}
+#picture {display:block;object-fit:contain;max-width:100%;max-height:calc(100dvh - 123px); box-shadow:0 6px 40px #0d1e2757;user-select:auto}
+#photo .actions {min-width:min(100%,320px);color:var(--paper)}
+#photo .actions button {border-color:var(--paper);background:#091d26b3}
+@keyframes unfold {0% {opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+
+
+@media (hover:hover) {
+  #ui #hud button:hover {background:#12313bee;color:#ffe1ad}
+  #journal :is(nav,.selector,#period) button:hover,#tours button:hover {color:var(--red)}
+  #journal :is(#points,#forecasts) button:not(.active):hover,#collection button:hover,#journal .cross:hover,#ui .actions button:not(.primary):not(:disabled):hover {background:#63704a1c}
+  #ui .primary:not(:disabled):hover {background:#943628}
+}
+@media (min-width:767px) and (max-height:670px){
+  #journal header {height:53px}
+  #fold .leaf {padding:15px 21px 9px}
+  #subtitle {margin:7px 0;padding-top:7px}
+  #story {min-height:4.4em;line-height:1.68}
+  #points {margin:9px 0 13px}
+  #tours {padding-top:0}
+  #tours h3 {padding-top:7px}
+  #tours button {padding:4px 0}
+  #collection {margin-top:3px}
+  #collection button {padding:5px 0}
+}
+@media (max-width:860px){
+  #journal header {gap:22px}
+  #journal .logo b {font-size:19px}
+  #journal .logo small {font-size:8px}
+  .crest {width:36px;height:36px}
+  #fold .plate {padding:13px 13px 9px}
+  .legend {font-size:10.5px;margin-top:9px}
+}
+@media (max-width:766px){
+  #shade {padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  #hud #atlas,#hud #bearing {top:max(12px,env(safe-area-inset-top))}
+  #hud #bearing {right:max(12px,env(safe-area-inset-right)); height:52px; padding:0 3px 0 9px; gap:0}
+  #hud .lead {margin:0 4px 0 7px}
+  #hud .lead b {font-size:12px}
+  #hud #run-desc {font-size:10.5px}
+  #hud #atlas {left:max(12px,env(safe-area-inset-left));padding:0 9px;gap:7px}
+  #hud #atlas kbd {display:none}
+  #journal {width:min(487px,100%)}
+  #journal header {height:52px;padding:0 11px;gap:12px}
+  #journal .logo div {display:none}
+  #journal nav {justify-content:space-evenly;gap:12px;flex:1}
+  #journal nav button {min-width:34px}
+  #fold {display:block}
+  #fold .plate {background:none}
+  #fold .leaf {padding:10px 17px;background:none}
+  #ui h2 {font-size:22px}
+  #subtitle {margin:7px 0 6px;padding-top:7px}
+  #story {min-height:0;line-height:1.73}
+  #points {margin:10px 0 13px}
+  #points button {padding:0 8px;height:31px}
+  .print {display:none}
+  #tours {padding-top:15px}
+  #collection {grid-template-columns:repeat(3,1fr)}
+  #controls {display:block}
+  #sheets .open-page {padding:17px}
+  #shade[data-view="air"] {align-items:flex-end;justify-content:center}
+  #shade[data-view="air"] #journal {width:min(419px,100%);max-height:min(519px,70vh)}
+  #shade[data-view="air"] .open-page {padding:13px 20px 21px}
+  #shade[data-view="air"] .page-title {padding-bottom:8px}
+}
+@media (max-width:460px){
+  #hud #atlas span,#hud #use kbd {display:none}
+  #hud #atlas {width:43px;height:43px}
+  #hud #greeting {font-size:12px;gap:9px;white-space:nowrap;letter-spacing:0}
+}
+@media (max-width:766px) and (min-width:534px) and (max-height:520px){
+  #journal {width:100%}
+  #fold {display:grid;grid-template-columns:1fr 1.12fr}
+  #fold .plate {align-self:flex-start;position:sticky;top:0}
+  #fold .leaf {padding:11px}
+  #fold .legend {flex-wrap:wrap}
+  #shade[data-view="air"] {justify-content:flex-end;align-items:center}
+  #shade[data-view="air"] #journal {max-height:100%;width:307px}
+  #collection {grid-template-columns:repeat(5,1fr)}
+}
+@media (pointer:coarse){
+  #hud kbd {display:none}
+  #hud #atlas, #hud #bearing button {min-width:40px;min-height:43px}
+}
+@media (prefers-reduced-motion:reduce){
+  #ui * {animation:none!important;transition:none!important}
+}
+
+
+/* The two leaves are pinned to geographic coordinates across the tunnel. */
+#fold .plate {padding-top:13px}
+#district {display:flex;justify-content:flex-start;align-items:center;gap:6px;padding-bottom:10px}
+#ui #district button {font-size:13px;gap:7px;border-radius:3px;padding:5px 12px;line-height:1.47;color:#365e52}
+#district button small {font:12px Georgia,serif}
+#ui #district button.active {color:var(--paper);background:var(--ink)}
+#ui #district button:not(.active):hover {color:var(--red)}
+#ui #district #here {margin-left:auto;padding-right:2px;font-size:12px;gap:5px}
+#here .ico {height:15px;width:15px;color:var(--red);transform:rotate(20deg)}
+#hud #train-info {position:absolute;top:max(18px,env(safe-area-inset-top));right:max(19px,env(safe-area-inset-right));padding:9px 6px 8px 12px}
+#hud #transit-note {display:block;color:#ffdfb7;font-size:11.5px;margin-top:2px}
+#hud #line-icon {display:grid;place-items:center;width:28px;height:28px;border:3px solid #f9c436;color:#f9c436;border-radius:50%;font:700 15px Arial}
+#controls+.foot p,.foot p+p {margin-top:6px}
+@media(min-width:767px){
+  #collection {grid-template-columns:repeat(6,1fr)}
+  #collection button canvas {width:min(86px,10.451vh,69%)}
+  #collection button {padding:8px 0}
+  #tours button {padding:5px 0}
+  #chart {width:min(100%,calc(111dvh - 190px));align-self:center}
+}
+@media(max-width:766px){
+  #hud #train-info {right:12px;top:max(12px,env(safe-area-inset-top))}
+  #ui #district button {padding:6px 9px;gap:5px;font-size:12px}
+  #ui #district button small {font-size:11px}
+  #ui #district #here {padding-left:4px;font-size:11px}
+}
+@media(max-width:356px),(min-width:535px) and (max-width:643px) and (max-height:520px) {
+  #ui #district small {display:none}
+  #ui #district button {padding:6px}
+}
+
+
+#scope-view{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#202f3c00 76%,#1017231a 84%,#070f1647 94%,#061217de 99.5%,#071119f5 100%)}
+#scope-view i{width:38px;height:38px;opacity:.64;filter:drop-shadow(0 1px 1px #1118);background:linear-gradient(90deg,transparent 49%,#fdf5cf 49% 51%,transparent 51%),linear-gradient(transparent 49%,#fdf5cf 49% 51%,transparent 51%);mask:radial-gradient(transparent 25%,#000 26%)}
+
+#fidelity {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--edge)}
+#fidelity>div {display:flex;border-radius:4px;border:1px solid #36574d40;overflow:hidden}
+#fidelity button {min-width:50px;padding:6px 8px;line-height:1.43;font-size:13px}
+#fidelity button.active {background:var(--ink);color:var(--paper)}
+#fidelity button:focus-visible {outline-offset:-3px}
+@media (hover:hover){#fidelity button:not(.active):hover{background:#36574d24}}
+@media(max-width:367px){#fidelity button {min-width:43px}}
+

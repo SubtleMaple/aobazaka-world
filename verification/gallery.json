@@ -1,0 +1,954 @@
+[
+  {
+    "name": "first",
+    "h": 20.25,
+    "w": 2,
+    "fit": true,
+    "position": [
+      9.52,
+      0,
+      13.44
+    ],
+    "stats": {
+      "calls": 611,
+      "triangles": 1295394
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "aisle",
+    "h": 20.3,
+    "w": 2,
+    "fit": true,
+    "position": [
+      1.6,
+      0.006,
+      -1.85
+    ],
+    "stats": {
+      "calls": 326,
+      "triangles": 1326449
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "yamada",
+    "h": 20.9,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -27.6,
+      0,
+      11.5
+    ],
+    "stats": {
+      "calls": 711,
+      "triangles": 932208
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "sakeHall",
+    "h": 21.1,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -37.246,
+      0.285,
+      3.989
+    ],
+    "stats": {
+      "calls": 366,
+      "triangles": 1005406
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "glass",
+    "h": 11.33,
+    "w": 0,
+    "fit": true,
+    "position": [
+      -25.98,
+      0,
+      -15.45
+    ],
+    "stats": {
+      "calls": 240,
+      "triangles": 808221
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "flowers",
+    "h": 11.36,
+    "w": 0,
+    "fit": true,
+    "position": [
+      -23.57,
+      0.218,
+      -23.7
+    ],
+    "stats": {
+      "calls": 324,
+      "triangles": 1062598
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "hill",
+    "h": 21.5,
+    "w": 2,
+    "fit": true,
+    "position": [
+      14.514,
+      0,
+      -53.332
+    ],
+    "stats": {
+      "calls": 548,
+      "triangles": 1317473
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "irori",
+    "h": 21.55,
+    "w": 2,
+    "fit": true,
+    "position": [
+      21.121,
+      0.589,
+      -45.174
+    ],
+    "stats": {
+      "calls": 377,
+      "triangles": 1084457
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "a1",
+    "h": 20.46,
+    "w": 2,
+    "fit": true,
+    "position": [
+      4.72,
+      0,
+      11.85
+    ],
+    "stats": {
+      "calls": 447,
+      "triangles": 931663
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "metro",
+    "h": 20.56,
+    "w": 2,
+    "fit": true,
+    "position": [
+      10.99,
+      -7.260000000000001,
+      33.25
+    ],
+    "stats": {
+      "calls": 156,
+      "triangles": 443674
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "komichi",
+    "h": 19.44,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -59.169,
+      0.061,
+      -3.625
+    ],
+    "stats": {
+      "calls": 328,
+      "triangles": 592248
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "produce",
+    "h": 10.2,
+    "w": 0,
+    "fit": true,
+    "position": [
+      -51.164,
+      0,
+      8.332
+    ],
+    "stats": {
+      "calls": 142,
+      "triangles": 343783
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "ramen",
+    "h": 22.2,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -42.019,
+      0,
+      10.988
+    ],
+    "stats": {
+      "calls": 508,
+      "triangles": 934202
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "counter",
+    "h": 22.28,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -44.36,
+      0.127,
+      2.993
+    ],
+    "stats": {
+      "calls": 139,
+      "triangles": 343198
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "sento",
+    "h": 18.67,
+    "w": 0,
+    "fit": true,
+    "position": [
+      -59.272,
+      0.061,
+      -12.67
+    ],
+    "stats": {
+      "calls": 193,
+      "triangles": 332496
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "pool",
+    "h": 18.77,
+    "w": 0,
+    "fit": true,
+    "position": [
+      -59.269,
+      0.242,
+      -28.213
+    ],
+    "stats": {
+      "calls": 60,
+      "triangles": 126490
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "laundry",
+    "h": 23.21,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -44.031,
+      0,
+      9.513
+    ],
+    "stats": {
+      "calls": 236,
+      "triangles": 466978
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "washers",
+    "h": 23.23,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -46.378,
+      0.133,
+      18.032
+    ],
+    "stats": {
+      "calls": 88,
+      "triangles": 259750
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "post",
+    "h": 15.36,
+    "w": 0,
+    "fit": true,
+    "position": [
+      -34.047,
+      0,
+      9.918
+    ],
+    "stats": {
+      "calls": 148,
+      "triangles": 311722
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "postbox",
+    "h": 15.49,
+    "w": 0,
+    "fit": true,
+    "position": [
+      -37.1,
+      0,
+      13.043
+    ],
+    "stats": {
+      "calls": 115,
+      "triangles": 242590
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "park",
+    "h": 16.33,
+    "w": 0,
+    "fit": true,
+    "position": [
+      -17.388,
+      0,
+      34.261
+    ],
+    "stats": {
+      "calls": 95,
+      "triangles": 273502
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "octopus",
+    "h": 16.38,
+    "w": 0,
+    "fit": true,
+    "position": [
+      -13.798,
+      0,
+      39.158
+    ],
+    "stats": {
+      "calls": 72,
+      "triangles": 229816
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "canal",
+    "h": 17.62,
+    "w": 0,
+    "fit": true,
+    "position": [
+      44.31,
+      0.077,
+      5.19
+    ],
+    "stats": {
+      "calls": 296,
+      "triangles": 950963
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "redbridge",
+    "h": 20.96,
+    "w": 2,
+    "fit": true,
+    "position": [
+      34.75,
+      0,
+      -18.5
+    ],
+    "stats": {
+      "calls": 517,
+      "triangles": 1357343
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "gate",
+    "h": 21.26,
+    "w": 2,
+    "fit": true,
+    "position": [
+      61,
+      0,
+      3.59
+    ],
+    "stats": {
+      "calls": 371,
+      "triangles": 1102513
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "shrine",
+    "h": 9.05,
+    "w": 0,
+    "fit": true,
+    "position": [
+      61,
+      0.037,
+      -17.21
+    ],
+    "stats": {
+      "calls": 164,
+      "triangles": 641945
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "stepping",
+    "h": 12.83,
+    "w": 0,
+    "fit": true,
+    "position": [
+      55.734,
+      0,
+      23.528
+    ],
+    "stats": {
+      "calls": 499,
+      "triangles": 1426571
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "tearoom",
+    "h": 13.03,
+    "w": 0,
+    "fit": true,
+    "position": [
+      64.447,
+      0.557,
+      23.477
+    ],
+    "stats": {
+      "calls": 313,
+      "triangles": 1012554
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "bus",
+    "h": 17.56,
+    "w": 0,
+    "fit": true,
+    "position": [
+      61.553,
+      0,
+      8.913
+    ],
+    "stats": {
+      "calls": 385,
+      "triangles": 1203208
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "busfront",
+    "h": 17.63,
+    "w": 0,
+    "fit": true,
+    "position": [
+      68.417,
+      0.36,
+      11.602
+    ],
+    "stats": {
+      "calls": 497,
+      "triangles": 1132817
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "vinyl",
+    "h": 20.9,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -19.315,
+      0,
+      6.561
+    ],
+    "stats": {
+      "calls": 391,
+      "triangles": 619044
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "discRoom",
+    "h": 21.05,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -18.616,
+      0.119,
+      17.637
+    ],
+    "stats": {
+      "calls": 151,
+      "triangles": 243304
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "deck",
+    "h": 10.76,
+    "w": 0,
+    "fit": true,
+    "position": [
+      135.776,
+      0,
+      7.111
+    ],
+    "stats": {
+      "calls": 277,
+      "triangles": 811429
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "perch",
+    "h": 10.87,
+    "w": 0,
+    "fit": true,
+    "position": [
+      129.349,
+      0.124,
+      -1.391
+    ],
+    "stats": {
+      "calls": 181,
+      "triangles": 573859
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "tramSide",
+    "h": 17.53,
+    "w": 0,
+    "fit": true,
+    "position": [
+      141.781,
+      4.32,
+      25.131
+    ],
+    "stats": {
+      "calls": 188,
+      "triangles": 516687
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "cabin",
+    "h": 17.62,
+    "w": 0,
+    "fit": true,
+    "position": [
+      126.174,
+      5.292,
+      31.61
+    ],
+    "stats": {
+      "calls": 392,
+      "triangles": 772896
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "coffee",
+    "h": 20.15,
+    "w": 2,
+    "fit": true,
+    "position": [
+      176.677,
+      0,
+      4.254
+    ],
+    "stats": {
+      "calls": 490,
+      "triangles": 1017897
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "latteRoom",
+    "h": 15.29,
+    "w": 0,
+    "fit": true,
+    "position": [
+      179.784,
+      0.148,
+      16.726
+    ],
+    "stats": {
+      "calls": 220,
+      "triangles": 641146
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "waveRock",
+    "h": 17.69,
+    "w": 0,
+    "fit": true,
+    "position": [
+      192.141,
+      -2.9661447045310334,
+      -21.461
+    ],
+    "stats": {
+      "calls": 143,
+      "triangles": 280384
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "tide",
+    "h": 8.29,
+    "w": 0,
+    "fit": true,
+    "position": [
+      213.111,
+      -2.120211792814944,
+      -8.914
+    ],
+    "stats": {
+      "calls": 352,
+      "triangles": 700128
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "seaStation",
+    "h": 20.73,
+    "w": 2,
+    "fit": true,
+    "position": [
+      218,
+      0,
+      6.273
+    ],
+    "stats": {
+      "calls": 453,
+      "triangles": 1105008
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "seaArrival",
+    "h": 20.83,
+    "w": 2,
+    "fit": true,
+    "position": [
+      220.911,
+      -7.260000000000001,
+      32.41
+    ],
+    "stats": {
+      "calls": 66,
+      "triangles": 320802
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "fishFront",
+    "h": 19.69,
+    "w": 2,
+    "fit": true,
+    "position": [
+      231.427,
+      0,
+      2.412
+    ],
+    "stats": {
+      "calls": 394,
+      "triangles": 1012937
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "fishHall",
+    "h": 7.51,
+    "w": 0,
+    "fit": true,
+    "position": [
+      236.341,
+      0.081,
+      12.874
+    ],
+    "stats": {
+      "calls": 295,
+      "triangles": 800164
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "dock",
+    "h": 20.8,
+    "w": 2,
+    "fit": true,
+    "position": [
+      229.33,
+      0,
+      -1.644
+    ],
+    "stats": {
+      "calls": 369,
+      "triangles": 813988
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "fishingWest",
+    "h": 10.4,
+    "w": 0,
+    "fit": true,
+    "position": [
+      229.567,
+      -1.917,
+      -17.636
+    ],
+    "stats": {
+      "calls": 655,
+      "triangles": 1179822
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "pier",
+    "h": 16.84,
+    "w": 0,
+    "fit": true,
+    "position": [
+      244.734,
+      0.092,
+      -15.267
+    ],
+    "stats": {
+      "calls": 163,
+      "triangles": 398894
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "gallery",
+    "h": 14.76,
+    "w": 0,
+    "fit": true,
+    "position": [
+      242.094,
+      10.652000000000001,
+      -41.751
+    ],
+    "stats": {
+      "calls": 626,
+      "triangles": 1082839
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "umbrella",
+    "h": 20.25,
+    "w": 2,
+    "fit": true,
+    "position": [
+      9.52,
+      0,
+      13.44
+    ],
+    "stats": {
+      "calls": 603,
+      "triangles": 1304278
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "mike",
+    "h": 20.11,
+    "w": 2,
+    "fit": true,
+    "position": [
+      -33.611,
+      0.18,
+      1.44
+    ],
+    "stats": {
+      "calls": 253,
+      "triangles": 625479
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "coachAd",
+    "h": 20.39,
+    "w": 2,
+    "fit": true,
+    "position": [
+      2.9,
+      -7.253,
+      36.421
+    ],
+    "stats": {
+      "calls": 163,
+      "triangles": 498852
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "gateSea",
+    "h": 21.27,
+    "w": 2,
+    "fit": true,
+    "position": [
+      188.126,
+      -2.667393709429162,
+      -16.522
+    ],
+    "stats": {
+      "calls": 152,
+      "triangles": 255562
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "koi",
+    "h": 12.87,
+    "w": 0,
+    "fit": true,
+    "position": [
+      59.03,
+      0.38480330271674,
+      23.528
+    ],
+    "stats": {
+      "calls": 329,
+      "triangles": 984455
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "conductor",
+    "h": 20.05,
+    "w": 2,
+    "fit": true,
+    "position": [
+      136.371,
+      5.292,
+      31.863
+    ],
+    "stats": {
+      "calls": 495,
+      "triangles": 1045597
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "archWest",
+    "h": 12.13,
+    "w": 0,
+    "fit": true,
+    "position": [
+      67.339,
+      0,
+      7.951
+    ],
+    "stats": {
+      "calls": 205,
+      "triangles": 653945
+    },
+    "width": 2560,
+    "height": 1440
+  },
+  {
+    "name": "guestroom",
+    "h": 20.9,
+    "w": 2,
+    "fit": true,
+    "position": [
+      22.117,
+      3.315,
+      -44.582
+    ],
+    "stats": {
+      "calls": 210,
+      "triangles": 678014
+    },
+    "width": 2560,
+    "height": 1440
+  }
+]

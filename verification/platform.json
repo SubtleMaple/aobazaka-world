@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "trials": 76,
+    "entered": 53,
+    "waited": 23,
+    "escapes": 76,
+    "holds": 53
+  },
+  "phases": [
+    "dwell",
+    "bell",
+    "closing",
+    "departing",
+    "arriving",
+    "stopped",
+    "opening"
+  ],
+  "bad": [],
+  "errors": []
+}

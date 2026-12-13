@@ -1,0 +1,41 @@
+{
+  "name": "aobazaka-world",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "npm run build && node scripts/detail-test.mjs && node scripts/check.mjs",
+    "test:routes": "node scripts/stroll.mjs && node scripts/transfer-test.mjs",
+    "test:rail": "node scripts/platform-test.mjs && node scripts/transit.mjs",
+    "test:stairs": "node scripts/light-test.mjs",
+    "test:dev": "node scripts/dev-test.mjs",
+    "test:keys": "node scripts/keys-test.mjs",
+    "test:replay": "node scripts/replay-test.mjs",
+    "test:weather": "node scripts/weather-test.mjs",
+    "test:walk": "node scripts/journey.mjs",
+    "test:book": "node scripts/book-test.mjs && node scripts/umbrella-test.mjs && node scripts/visits.mjs",
+    "test:pairs": "node scripts/paths.mjs --pairs",
+    "test:audio": "node scripts/sound-test.mjs && node scripts/records-test.mjs",
+    "test:report": "node scripts/verify-report.mjs",
+    "test:source": "node scripts/originals.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:all": "npm run build && node scripts/accept.mjs",
+    "test:trail": "node scripts/trail-test.mjs",
+    "test:album": "node scripts/guidebook-test.mjs",
+    "render:photos": "node scripts/gallery.mjs && node scripts/plates.mjs && node scripts/guidebook.mjs",
+    "render:survey": "node scripts/survey.mjs --publish && node scripts/guidebook.mjs",
+    "render:paths": "node scripts/walk-lines.mjs && node scripts/guidebook.mjs",
+    "render:replay": "node scripts/replay.mjs",
+    "render:movie": "node scripts/film.mjs && node scripts/replay.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.56.1",
+    "vite": "7.3.8",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

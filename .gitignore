@@ -1,0 +1,16 @@
+node_modules/
+dist/
+work/
+*.zip
+
+*.mp4
+*.webm
+*.mov
+*.mkv
+*.wav
+.env*
+renders/*.html
+renders/gallery/*.jpg
+renders/*.jpg
+!renders/atlas.jpg
+renders/*.png
