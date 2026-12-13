@@ -29,7 +29,8 @@ export function instruments(ctx){
   const master=gain(ctx.destination)
   const mix=join(ctx.createDynamicsCompressor(),master)
   mix.threshold.value=-12;mix.ratio.value=4;mix.knee.value=12;mix.attack.value=.004;mix.release.value=.19
-  const bus=filter(mix,'highpass',48,-3)
+  const output=filter(mix,'highpass',48,-3)
+  const bus=gain(output,1)
   function echoes(taps,cutoff){
     const feed=gain(bus,1)
     for(const [dt,balance,level] of taps){
@@ -114,6 +115,6 @@ export function instruments(ctx){
     s.buffer=noise;s.loop=true
     s.start(t,rand()*1.9);s.stop(t+length+.003)
   }
-  return {rand,rain,noise,master,bus,room,hall,garden,band,drone,tone,rustle,gain,filter,loop,pan,ramp,mod}
+  return {rand,rain,noise,master,output,bus,room,hall,garden,band,drone,tone,rustle,gain,filter,loop,pan,ramp,mod}
 }
 

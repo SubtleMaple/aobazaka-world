@@ -1,5 +1,6 @@
 import {clamp,smooth} from '../world/plan.js'
 import {instruments} from './instruments.js'
+import {score,defaultMusic} from './score.js'
 import {foley} from './foley.js'
 import {recordShop} from './records.js'
 import {shoreline} from './shore.js'
@@ -24,7 +25,7 @@ function listener(nav){
   return ear
 }
 
-export function soundscape(audio,world){
+export function soundscape(audio,world,mix={music:defaultMusic,street:74}){
   const {ctx,nav}=world,state=ctx.climate.state
   const kit=instruments(audio),fx=foley(kit)
   const rail=railSound(kit,fx)
@@ -32,7 +33,10 @@ export function soundscape(audio,world){
   const player=recordShop(kit)
   const phonograph=phonographForHouse(kit)
   const ear=listener(nav)
+  const music=score(kit,state,mix)
   const {master,rand,bus,room,garden,band,drone,rustle,tone,filter,gain,loop,mod,noise,rain}=kit
+  bus.gain.value=mix.street/100
+  const streetVolume=mod(bus.gain)
   // Keep the original Seven rain bed, including its two slightly unequal
   // playback rates and the low-pass sweep behind the glass sliding door.
   const rainVol=gain(bus)
@@ -195,17 +199,21 @@ export function soundscape(audio,world){
       if(store&&t>nextChime&&closeness>.1){fx.arrival(t+.143,pos*.51);nextChime=t+2.977}
     }
     rail(t,ctx,ear,slow)
-    if(ctx.jukebox)player(t,ctx.jukebox,ear)
+    const shop=ctx.jukebox
+    let recordLevel=shop?player(t,shop,ear)||0:0
     const disc=ctx.disc
     if(disc){
       const amount=near(disc.x,disc.z,10.27,disc.y-1.3,.752)*(kind==='house'?1:.097)*(ear.y>2?1:.37)
+      if(disc.play)recordLevel=Math.max(recordLevel,amount)
       phonograph(t,disc,amount,azimuth(disc.x,disc.z)*.78)
     }
+    streetVolume(mix.street/100,t,.095)
+    music.tick(t,ear,recordLevel*Math.min(1,mix.street/35))
     if(slow){
       climate(t);appliances(t);shore.frame(t,state,ear,ctx.gulls)
       nextTick=t+.041;lastStation=kind
     }
   }
-  return {master,tick}
+  return {master,tick,music:music.status}
 }
 

@@ -1,9 +1,11 @@
+import {defaultMusic,caption} from './score.js'
 import {soundscape} from './mix.js'
 
 // The same mix also runs on a virtual clock for offline walkthroughs.
 export function ambience(world){
   let ctx,scene,timer,muted=false,failed=false,focused=document.hasFocus()
   const pending=[]
+  const mix={music:defaultMusic,street:74}
   let recording
   const audible=()=>focused&&!document.hidden&&!muted
   function disable(err){
@@ -34,7 +36,7 @@ export function ambience(world){
         const Audio=window.AudioContext||window.webkitAudioContext
         if(!Audio){failed=true;return}
         ctx=new Audio({latencyHint:'interactive'})
-        scene=soundscape(ctx,world)
+        scene=soundscape(ctx,world,mix)
         sync()
       }else if(ctx.state!=='running')sync()
     }catch(err){disable(err)}
@@ -66,7 +68,7 @@ export function ambience(world){
   }
   function capture(seconds,sampleRate=44100){
     const target=new OfflineAudioContext(2,Math.ceil(seconds*sampleRate),sampleRate)
-    const scene=soundscape(target,world)
+    const scene=soundscape(target,world,mix)
     scene.master.gain.setTargetAtTime(1,0,.177)
     recording={scene,target,t:0}
   }
@@ -76,6 +78,19 @@ export function ambience(world){
     scene.master.gain.setTargetAtTime(0,Math.max(.17,t-.36),.09)
     return target.startRendering()
   }
-  return {mute,tick,step,capture,finish,get muted(){return muted},get state(){return failed?'failed':ctx?.state||'silent'}}
+  return {mute,tick,step,capture,finish,
+    get music(){return mix.music},
+    set music(value){if(Number.isFinite(value))mix.music=Math.max(0,Math.min(100,value))},
+    get street(){return mix.street},
+    set street(value){if(Number.isFinite(value))mix.street=Math.max(0,Math.min(100,value))},
+    get track(){
+      const playing=(recording?.scene||scene)?.music
+      if(muted||!mix.street&&!mix.music)return '已静音'
+      if(!mix.music)return '仅环境声'
+      if(playing?.duck<.1)return '正在聆听唱片'
+      if(playing?.joining)return '间奏'
+      return caption(world.ctx.climate.state,playing?.part)
+    },
+    get muted(){return muted},get state(){return failed?'failed':ctx?.state||'silent'}}
 }
 

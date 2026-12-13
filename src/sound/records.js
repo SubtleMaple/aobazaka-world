@@ -121,6 +121,7 @@ export function recordShop(kit){
       pulse(k,cursor,Math.max(t,time()),beat)
       cursor++
     }
+    return a
   }
 }
 

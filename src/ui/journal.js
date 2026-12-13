@@ -57,6 +57,23 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
   let noticeTimer,introTimer,saveURL,serial=0,steady=matchMedia('(prefers-reduced-motion:reduce)').matches
   let near=null,standing=0,lastRun=-1,lastUse=-1,lastObject,visiting
   const rot=$('arrow'),bearing=$('bearing'),use=$('use'),greeting=$('greeting')
+  for(const id of ['music','street']){
+    const key='aobazaka.'+id+'.v1',slider=$(id)
+    if(!qa)try{
+      const saved=localStorage.getItem(key)
+      if(saved!==null)audio[id]=Number(saved)
+    }catch{}
+    slider.value=audio[id]
+    put(id+'-value',audio[id]+'%')
+    slider.oninput=()=>{
+      audio[id]=slider.valueAsNumber
+      put(id+'-value',audio[id]+'%')
+      put('track',audio.track)
+    }
+    slider.onchange=()=>{
+      if(!qa)try{localStorage.setItem(key,String(audio[id]))}catch{}
+    }
+  }
   const updateControls=()=>{
     all('[data-quality]').forEach(el=>active(el,el.dataset.quality===display.mode))
     $('umbrella').checked=world.ctx.umbrella.selected
@@ -64,6 +81,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     all('[data-weather]').forEach(b=>active(b,Number(b.dataset.weather)===skyline.weather))
   }
   function time(){
+    put('track',audio.track)
     put('clock',clockText(skyline.hour))
     const value=Math.floor(skyline.hour*60)
     if(value!==$('hours').valueAsNumber)$('hours').value=String(value)
@@ -273,7 +291,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     if(e.code==='Escape'&&view){e.preventDefault();togglePanel('');return}
     if(e.code==='KeyM'){
       audio.mute(!audio.muted);updateControls()
-      notice(audio.muted?'已静音':'环境音已开启')
+      notice(audio.muted?'已静音':'声音已开启')
       return
     }
     if(view)return

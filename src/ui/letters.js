@@ -109,10 +109,14 @@ export function letters(destinations){
           <input type="range" min="0" max="1439" value="1215" id="hours" aria-label="调整时刻">
           <div id="period">${['清晨','正午','黄昏','夜晚'].map((t,i)=>`<button data-time="${i}">${t}</button>`).join('')}</div>
           <div id="forecasts">${['晴','薄雾','雨'].map((t,i)=>`<button data-weather="${i}">${ico(['dry','mist','rain'][i])}${t}</button>`).join('')}</div>
+          <div id="score">
+            <small id="track"></small>
+            ${[['music','配乐'],['street','环境']].map(([id,label])=>`<div><label for="${id}">${label}</label><input type="range" min="0" max="100" step="1" id="${id}"><output for="${id}" id="${id}-value"></output></div>`).join('')}
+          </div>
           <div id="fidelity" role="group" aria-label="画面精度"><span>画面精度</span>
             <div>${[['auto','自动'],['fast','流畅'],['fine','精细']].map(([mode,name])=>`<button data-quality="${mode}">${name}</button>`).join('')}</div>
           </div>
-          <div id="switches">${[['flow','时间流逝','一分钟走过一小时'],['ambient','环境音','雨声、脚步与街区声响'],['steady','平稳行走','关闭走路时的镜头起伏'],['umbrella','透明伞','室外撑伞，走进屋檐下收起']].map(([name,title,desc])=>`<label><span>${title}<small>${desc}</small></span><input type="checkbox" id="${name}" role="switch"><i></i></label>`).join('')}</div>
+          <div id="switches">${[['flow','时间流逝','一分钟走过一小时'],['ambient','全部声音','配乐、脚步与街区声响'],['steady','平稳行走','关闭走路时的镜头起伏'],['umbrella','透明伞','室外撑伞，走进屋檐下收起']].map(([name,title,desc])=>`<label><span>${title}<small>${desc}</small></span><input type="checkbox" id="${name}" role="switch"><i></i></label>`).join('')}</div>
           <button class="primary" id="expose">${ico('camera')}制作风景明信片</button>
         </div>
         <div data-page="help" hidden class="open-page">
