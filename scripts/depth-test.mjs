@@ -7,7 +7,9 @@ import {chromium} from 'playwright'
 
 const {outputFiles}=await build({
   stdin:{contents:`
-    export {Scene,Mesh,PlaneGeometry,MeshBasicMaterial} from 'three'
+    export {Scene,Mesh,PlaneGeometry,MeshBasicMaterial,Texture} from 'three'
+    export {panel} from './src/kit.js'
+    export {lighting} from './src/render/lighting.js'
     export {createView} from './src/render/pipeline.js'
   `,resolveDir:process.cwd()},
   bundle:true,write:false,format:'iife',globalName:'probe',minify:true
@@ -32,6 +34,11 @@ try{
       const gl=renderer.getContext()
       const supported=gl.getSupportedExtensions().includes('EXT_clip_control')
       const reverse=renderer.capabilities.reversedDepthBuffer
+      // Take the depth state from a real world panel after the lighting
+      // material conversion. Flat unlit colours isolate occlusion.
+      const print=probe.panel(scene,1,1,0,0,0,new probe.Texture())
+      probe.lighting({},reverse).apply(scene)
+      scene.remove(print)
       const plane=new PlaneGeometry()
       const sign=new Mesh(plane,new MeshBasicMaterial({color:0x00ff00}))
       const wall=new Mesh(plane,new MeshBasicMaterial({color:0xff0000}))
@@ -41,23 +48,28 @@ try{
       let checks=0
       for(const size of [160,257]){
         pass.resize(size,size)
-        for(const d of [.125,.207,1.5,9,22,60,120,240,310]){
-          // 2 mm overlays everywhere on reversed float. The D24 path
-          // allows larger gaps as its quantisation grows with distance.
-          const gap=reverse ? .002 : Math.max(.002,d*d*.000002)
-          for(const order of [-1,1]){
-            sign.renderOrder=order
-            sign.position.set(0,1.585,-d)
-            wall.position.set(0,1.585,-d-gap)
-            sign.scale.setScalar(d*.4)
-            wall.scale.setScalar(d*.8)
-            pass.render()
-            const offset=(size>>1)-8
-            gl.readPixels(offset,offset,16,16,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
-            let wrong=0
-            for(let i=0;i<pixels.length;i+=4)if(pixels[i+1]<pixels[i]+90)wrong++
-            if(wrong)bad.push({d,order,gap,size,wrong})
-            checks++
+        for(const decal of [false,true]){
+          sign.material.polygonOffset=decal&&print.material.polygonOffset
+          sign.material.polygonOffsetFactor=print.material.polygonOffsetFactor
+          sign.material.polygonOffsetUnits=print.material.polygonOffsetUnits
+          for(const d of [.125,.207,1.5,9,22,60,120,240,310]){
+            // Test bare surfaces at the precision of their depth format.
+            // Real printed layers have a fixed two-millimetre separation.
+            const gap=reverse||decal ? .002 : Math.max(.002,d*d*.000002)
+            for(const order of [-1,1]){
+              sign.renderOrder=order
+              sign.position.set(0,1.585,-d)
+              wall.position.set(0,1.585,-d-gap)
+              sign.scale.setScalar(d*.4)
+              wall.scale.setScalar(d*.8)
+              pass.render()
+              const offset=(size>>1)-8
+              gl.readPixels(offset,offset,16,16,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+              let wrong=0
+              for(let i=0;i<pixels.length;i+=4)if(pixels[i+1]<pixels[i]+90)wrong++
+              if(wrong)bad.push({d,order,gap,size,decal,wrong})
+              checks++
+            }
           }
         }
       }

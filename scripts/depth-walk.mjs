@@ -76,12 +76,30 @@ try{
       return {name,meters:+meters.toFixed(3),blocked,returnError:+start.distanceTo(q.walk.feet).toFixed(3),
         samples:counts.length,changed:counts.reduce((a,b)=>a+b,0),peak:Math.max(...counts)}
     }
-    return {results:paths.map(run),size:w*h,error:gl.getError(),reversed:q.camera.reversedDepth}
+    const results=paths.map(run)
+    // A range cut can hide a whole object on both draws. Check visibility
+    // separately on both sides of the old bike and riverfront cutoffs.
+    const root=q.world.root
+    const bike=root.children.find(g=>g.name==='駅の自転車'&&Math.hypot(g.position.x-26.631,g.position.z-16.979)<.05)
+    const fronts=root.getObjectByName('川沿いの裏口')
+    function visible(group,pose){
+      q.stand(...pose)
+      q.raw(.015)
+      let count=0
+      group.traverseVisible(o=>{if(o.isMesh&&o.layers.test(q.camera.layers))count++})
+      return count
+    }
+    const ranges=[
+      [[7.48,16.31],[7.286,16.303]].map(p=>visible(bike,[...p,26.624,.238,16.257])),
+      [[78.206,8.072],[78.386,8.145]].map(p=>visible(fronts,[...p,32.064,.547,-8.368,.081]))
+    ]
+    return {results,ranges,size:w*h,error:gl.getError(),reversed:q.camera.reversedDepth}
   },{paths,strict:LessDepth,equal:LessEqualDepth})
   console.table(data.results)
   console.log('Reversed depth',data.reversed,'changed pixels',data.results.reduce((sum,r)=>sum+r.changed,0))
   assert.deepEqual([...errors,...network],[])
   assert.equal(data.error,0)
+  for(const range of data.ranges)assert.ok(range.every(n=>n>0),'All meshes disappeared at a range boundary')
   for(const r of data.results){
     assert.ok(r.meters>1&&r.returnError<.35,'Incomplete walk at '+r.name)
     assert.equal(r.blocked,0,'Collision at '+r.name)
