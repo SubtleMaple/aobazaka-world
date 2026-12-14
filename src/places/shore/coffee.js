@@ -106,11 +106,11 @@ function building(ctx,p,root,n){
       box(p,w/count-.079,.288,.061,x+w/count*.5,2.53,.01,j%2?jade:'#8f6040')
       for(let k=0;k<6;k++){
         box(p,.047,.277,.073,x+w/count*(k+.5)/6,2.539,.038,oldGold).rotation.z=.463
-        box(p,.019,.258,.021,x+w/count*(k+.5)/6,2.532,-.047,cream).rotation.z=-.454
+        box(p,.019,.258,.021,x+w/count*(k+.5)/6,2.532,-.028,cream).rotation.z=-.454
       }
     }
   }
-  box(p,1.759,1.159,.182,doorX,3.171,0,beige)
+  box(p,1.759,1.159,.173,doorX,3.171,0,beige)
   for(const x of [left,right]){
     box(p,.168,2.824,.189,x,1.433,.072,chestnut)
     box(p,.171,.219,.232,x,.179,.069,brass)
@@ -134,6 +134,8 @@ function building(ctx,p,root,n){
     rod(leaf,[-.539,.994,v*.104],[-.539,1.367,v*.104],.024,brass,8)
     for(const h of [.992,1.366])box(leaf,.051,.056,.129,-.539,h,.068*v,oldGold)
   }
+  box(leaf,.061,.448,.034,-.539,1.179,0,oldGold)
+  box(leaf,.261,.071,.031,.221,1.313,.013,brass)
   board(leaf,.496,.14,.221,1.313,.034,badge('営業中  •  OPEN','',cream,jade,{ratio:3.74}),0,.344,true,cacao,.022)
   slider(ctx,KISSA,leaf,{width:1.614,amount:1.641,depth:.153,height:2.572,label:'汐待ち・玄関',offset:.034})
   box(p,W,.18,D,0,H+.051,-D/2,cacao)
@@ -148,6 +150,7 @@ function building(ctx,p,root,n){
     const g=group(p,s*(W/2+.104),0,-4.571);g.rotation.y=s*HALF
     box(g,1.272,.637,.073,0,4.406,.014,jade)
     for(let j=-5;j<6;j++)box(g,.054,.623,.064,j*.115,4.404,.055,cacao)
+    for(const dx of [-.736,.736])box(g,.078,.473,.192,.395+dx,2.497,-.046,cacao)
     board(g,2.329,.56,.395,2.497,.076,coffeeSign,0,.276)
   }
   for(const s of [-1,1]){
@@ -157,7 +160,7 @@ function building(ctx,p,root,n){
   }
   for(const x of [-2.474,0,2.421]){
     box(p,1.917,1.066,.083,x,2.064,-D-.106,jade)
-    box(p,1.839,.986,.049,x,2.064,-D-.169,milk)
+    box(p,1.839,.986,.049,x,2.064,-D-.166,milk)
     for(let j=-2;j<=2;j++)box(p,.039,.984,.088,x+j*.367,2.061,-D-.189,jade)
     box(p,2.034,.117,.349,x,2.646,-D-.241,cacao)
   }
@@ -196,16 +199,17 @@ function frontage(ctx,p,n){
   }
   light(ctx,n,.324,3.746,2.521,1.723,5.308)
   const pole=group(p,-5.664,0,1.842)
-  cyl(pole,.066,4.871,0,2.376,0,jade,11)
+  cyl(pole,.066,3.591,0,1.773,0,jade,11)
   cyl(pole,.133,.418,0,.197,0,oldGold,11)
+  box(pole,.158,.114,.401,0,3.552,.072,oldGold)
+  cyl(pole,.779,.071,0,4.291,.181,jade,36).rotation.z=HALF
   for(const v of [-1,1]){
-    cyl(pole,.779,.071,0,4.291,.181,jade,36).rotation.z=HALF
     panel(pole,1.513,1.513,v*.038,4.291,.181,roundLogo,v*HALF,0,.76)
   }
   n.rail(-5.664,1.842,-5.664,1.842,.095,-.19,4.88)
   const g=group(p,-1.342,0,1.041);g.rotation.y=-.243
   for(const i of [-1,1]){
-    for(const j of [-1,1])box(g,.053,1.282,.064,.478*i,.636,.144*j,chestnut).rotation.x=-.216*j
+    for(const j of [-1,1])box(g,.053,1.282,.064,.478*i,.632,.144*j,chestnut).rotation.x=-.216*j
   }
   board(g,.901,1.078,0,.72,.142,offerings,0,.229,false,cacao,.059).rotation.x=-.219
   box(g,1.09,.091,.084,0,1.28,.004,cedar)
@@ -218,7 +222,7 @@ function frontage(ctx,p,n){
 function chair(p,x,z,q=0){
   const g=group(p,x,Y,z);g.rotation.y=q
   for(const s of [-1,1]){
-    for(const t of [-1,1])beam(g,[.229*s,.012,.226*t],[.184*s,.411,.166*t],.046,.046,cacao)
+    for(const t of [-1,1])beam(g,[.229*s,.004,.226*t],[.184*s,.411,.166*t],.046,.046,cacao)
     beam(g,[.196*s,.387,-.183],[.209*s,.939,-.26],.046,.057,cacao)
     box(g,.042,.039,.419,.191*s,.226,0,cacao)
   }
@@ -238,7 +242,7 @@ function table(p,x,z,w=1.064){
   for(const s of [-1,1])box(g,w-.016,.019,.021,0,.742,s*.388,brass)
 }
 function seating(ctx,p,n){
-  const top=Y+.809
+  const top=Y+.808
   for(const s of [-1,1]){
     const x=s>0?3.842:-3.367,z=-1.181
     table(p,x,z,1.535)
@@ -267,36 +271,42 @@ function seating(ctx,p,n){
     }
     n.block(x+s*1.627,z,.39,.39,-.174,.612)
   }
-  const x=4.913
-  for(const z of [-4.151,-6.767]){
+  const x=4.913,rows=[-4.151,-6.767],centre=(rows[0]+rows[1])/2
+  // The two back-to-back seats share one timber spine and cap.
+  box(p,1.677,1.159,.198,x,Y+.578,centre,cacao)
+  box(p,1.716,.067,.439,x,Y+1.179,centre,cacao,.014)
+  for(const z of rows){
     table(p,x,z,1.464)
     n.block(x,z,1.449,.811,-.15,1.039)
     const a=group(p,x,Y,z)
     for(const s of [-1,1]){
       const b=group(a,0,0,.822*s);b.rotation.y=s===1?pi:0
-      box(b,1.672,.361,.597,0,.203,0,cacao)
+      box(b,1.672,.386,.597,0,.192,0,cacao)
       box(b,1.693,.174,.663,0,.429,0,leather,.061)
       box(b,1.686,.967,.192,0,.693,-.294,red,.059).rotation.x=-.168
-      box(b,1.716,.067,.231,0,1.179,-.382,cacao,.014)
+      if((z-centre)*s>0)box(b,1.716,.067,.231,0,1.179,-.382,cacao,.014)
       for(let k=-3;k<=3;k++)box(b,.019,.56,.042,k*.204,.845,-.227,leather).rotation.x=-.169
       n.block(x,z+.854*s,1.684,.759,-.133,1.364)
     }
     box(a,1.396,.008,.749,0,.813,0,'#a6402a')
     for(let j=0;j<3;j++)box(a,.039,.006,.753,-.427+j*.057,.82,0,cream)
     if(z>-5){
-      pastry(p,x-.153,top+.012,z+.061,2,1.3)
-      coffee(ctx,p,x+.267,top+.012,z+.117,jade)
-      creamSoda(p,x+.49,top+.012,z-.17)
+      pastry(p,x-.153,top+.009,z+.061,2,1.3)
+      coffee(ctx,p,x+.267,top+.009,z+.117,jade)
+      creamSoda(p,x+.49,top+.009,z-.17)
     }else{
       const page=panel(p,.354,.439,x-.398,top+.016,z,offerings,0,-HALF)
       page.rotation.z=.132
-      coffee(ctx,p,x+.328,top+.012,z+.064)
+      coffee(ctx,p,x+.328,top+.009,z+.064)
     }
     shade(p,x,2.336,z,.331,0)
     light(ctx,n,x,1.841,z,1.088,3.681)
   }
   const framed=group(p,W/2-.234,0,-5.755);framed.rotation.y=-HALF
-  for(let j=-1;j<=1;j++)board(framed,.831,1.251,1.33*j,2.133,0,travelPrint(j+2),0,.169,false,cacao)
+  for(let j=-1;j<=1;j++){
+    box(framed,.687,1.081,.041,1.33*j,2.133,-.054,walnut)
+    board(framed,.831,1.251,1.33*j,2.133,0,travelPrint(j+2),0,.169,false,cacao)
+  }
   board(p,2.622,.674,4.417,2.312,-D+.193,seaMosaic(),0,.148,false,chestnut,.062)
 }
 
@@ -305,7 +315,7 @@ function display(p,n){
   box(g,w,.691,1.041,0,.463,0,jade)
   box(g,w+.111,.122,1.094,0,.741,0,walnut)
   box(g,w+.11,.088,1.103,0,.178,0,cacao)
-  for(let i=0;i<17;i++)box(g,.048,.371,.041,(i-8)*.151,.454,.531,'#113832')
+  for(let i=0;i<17;i++)box(g,.048,.371,.041,(i-8)*.151,.454,.527,'#113832')
   for(const h of [.268,.659])box(g,w-.052,.028,.053,0,h,.537,brass)
   board(g,1.293,.299,0,.451,.589,badge('手作りケーキ','PÂTISSERIE',jade,cream,{ratio:4.376,mincho:true}),0,.438,false,oldGold,.042)
   for(const s of [-1,1]){
@@ -313,19 +323,19 @@ function display(p,n){
     for(const f of [-1,1])box(g,.051,.831,.046,s*(w/2-.029),1.212,f*.444,brass)
   }
   box(g,w,.81,.022,0,1.214,.444,glaze)
-  box(g,w+.047,.031,.932,0,1.614,0,glaze)
+  box(g,w+.041,.031,.932,0,1.614,0,glaze)
   box(g,w+.047,.059,.073,0,1.609,.438,brass)
   box(g,w+.047,.057,.085,0,1.609,-.438,brass)
   for(let j=0;j<2;j++){
     const y=.829+j*.39
-    box(g,w-.021,.045,.858,0,y-.023,0,tile)
-    box(g,w-.019,.036,.044,0,y-.012,.436,oldGold)
-    box(g,w-.136,.026,.053,0,y+.327,.318,milk)
+    box(g,w-.088,.045,.858,0,y-.0225,0,tile)
+    box(g,w-.089,.036,.044,0,y-.016,.427,oldGold)
+    box(g,w-.136,.026,.053,0,y+(j?.368:.334),.318,milk)
     for(let k=0;k<4;k++){
       const u=w*((k+.5)/4-.5),v=(k+2*j)%4
       for(const l of [-1,1])pastry(g,u+.161*l,y,.031+l*.051,v,1.14)
-      if(j===0)pastry(g,u,y,-.22,v,1.114)
-      const a=board(g,.393,.151,u,y+.056,.387,flavors[v],0,.195,false,brass,.018)
+      if(j===0)pastry(g,u,y,-.238,v,1.114)
+      const a=board(g,.393,.151,u,y+.098,.387,flavors[v],0,.195,false,brass,.018)
       a.rotation.x=-.26
     }
   }
@@ -357,13 +367,13 @@ function machine(p,x,z){
     cyl(g,.026,.051,u,.283,.167,brass,8)
     cyl(g,.07,.053,s*.473,.548,.332,oldGold,16).rotation.x=HALF
     panel(g,.127,.127,s*.473,.548,.361,dial,0,0,.199)
-    for(let j=0;j<3;j++)box(g,.048,.044,.021,u+(j-1)*.071,.568,.337,j===1?jade:ink)
+    for(let j=0;j<3;j++)box(g,.048,.044,.021,u+(j-1)*.071,.568,.326,j===1?jade:ink)
     cable(g,[[s*.535,.394,.149],[s*.562,.242,.231],[s*.631,.181,.34]],.013,steel,7)
   }
-  panel(g,.166,.154,0,.555,.335,roundLogo,0,0,.496)
+  panel(g,.166,.154,0,.555,.325,roundLogo,0,0,.496)
   for(let j=-3;j<=3;j++)for(let l=0;l<(j%2===0?2:1);l++){
-    cyl(g,.051,.074,j*.132,.769+l*.076,.121,cream,10)
-    cyl(g,.053,.012,j*.132,.756+l*.076,.121,oldGold,10)
+    cyl(g,.051,.074,j*.132,.768+l*.074,.121,cream,10)
+    cyl(g,.053,.012,j*.132,.755+l*.074,.121,oldGold,10)
   }
   const grinder=group(p,x+.826,1.108,z)
   cyl(grinder,.133,.073,0,.039,0,jade,12)
@@ -382,8 +392,8 @@ function tin(p,x,y,z,i){
   const a=group(p,x,y,z)
   const color=[jade,red,'#876529','#35455a'][i%4]
   cyl(a,.117,.309,0,.154,0,color,12)
-  cyl(a,.12,.024,0,.326,0,brass,12)
-  cyl(a,.043,.019,0,.347,0,ink,9)
+  cyl(a,.12,.027,0,.319,0,brass,12)
+  cyl(a,.043,.019,0,.34,0,ink,9)
   for(const h of [.021,.247])cyl(a,.119,.011,0,h,0,oldGold,12)
   const label=['珈琲','紅茶','モカ','水宮'][i%4]
   panel(a,.136,.092,0,.147,.118,badge(label,'',cream,ink,{mincho:true,ratio:1.483}),0,0,.167)
@@ -397,13 +407,14 @@ function oakWall(ctx,p,n){
   for(let i=0;i<4;i++){
     const a=group(g,(i-1.5)*1.956,0,0)
     if(i===1){
+      box(a,1.503,1.89,.089,0,2.272,-.064,walnut)
       board(a,1.625,1.986,0,2.272,.021,offerings,0,.357,false,walnut)
       continue
     }
     for(let k=0;k<5;k++){
       const y=1.36+k*.472
-      box(a,1.872,.054,.456,0,y-.041,.018,cacao)
-      box(a,1.868,.024,.055,0,y-.043,.25,brass)
+      box(a,1.872,.054,.456,0,y-.027,.018,cacao)
+      box(a,1.868,.024,.055,0,y-.029,.25,brass)
       if(k%2===1){
         for(let j=0;j<6;j++)tin(a,(j-2.5)*.297,y,.079,j+i)
       }else if(i===3){
@@ -441,6 +452,7 @@ function service(ctx,root,p,n){
   box(g,5.362,.075,1.044,.029,1.071,0,cedar,.019)
   box(g,5.362,.093,1.005,.027,.994,0,walnut)
   box(g,5.183,.039,.022,.039,.986,.515,brass)
+  for(const x of [-2.246,-.701,.844,2.389])rod(g,[x,.315,.381],[x,.379,.591],.021,oldGold,8)
   rod(g,[-2.354,.379,.591],[2.514,.379,.591],.032,oldGold,8)
   n.block(.031,-5.471,5.354,1.048,-.204,1.121)
   for(let i=0;i<3;i++){
@@ -455,10 +467,11 @@ function service(ctx,root,p,n){
   }
   for(const u of [-4.894,-3.34])shade(p,u,2.587,-5.128,.254,1)
   machine(p,1.244,-5.589)
-  coffee(ctx,p,-.751,1.113,-5.183,cream)
-  pastry(p,.404,1.114,-5.174,0,1.271)
-  creamSoda(p,1.749,1.114,-5.163,'#63be7d')
-  const order=group(p,-1.933,1.118,-5.537)
+  const barTop=1.1105
+  coffee(ctx,p,-.751,barTop,-5.183,cream)
+  pastry(p,.404,barTop,-5.174,0,1.271)
+  creamSoda(p,1.749,barTop,-5.163,'#63be7d')
+  const order=group(p,-1.933,barTop-.008,-5.537)
   for(let j=0;j<3;j++){
     const x=(j-1)*.336
     cyl(order,.14,.056,x,.036,0,ink,13)
@@ -470,7 +483,7 @@ function service(ctx,root,p,n){
     cyl(order,.041,.108,x,.374,0,ink,11)
     cyl(order,.101,.243,x,.535,0,glaze,14)
     cyl(order,.096,.087,x,.463,0,'#533125',14)
-    cyl(order,.105,.026,x,.672,0,walnut,12)
+    cyl(order,.105,.026,x,.668,0,walnut,12)
     cyl(order,.043,.071,x,.101,0,lamp('#55bcea',1.968),9)
     cyl(order,.071,.023,x,.126,0,brass,10)
   }
@@ -496,9 +509,11 @@ function wallArt(ctx,p,n){
   const u=-W/2+.233,g=group(p,u,0,-5.919);g.rotation.y=HALF
   for(let i=0;i<3;i++){
     const x=(i-1)*1.352
+    box(g,.837,1.323,.113,x,2.193,-.006,walnut)
+    box(g,.084,.059,.209,x,2.979,.028,cacao)
     board(g,.931,1.414,x,2.193,.083,travelPrint(i+1),0,.128,false,cacao)
     box(g,.841,.055,.219,x,2.979,.189,brass)
-    box(g,.639,.039,.169,x,2.929,.189,milk)
+    box(g,.639,.039,.169,x,2.935,.189,milk)
   }
   const rack=group(p,3.244,0,-8.256)
   box(rack,1.126,2.491,.322,0,1.352,0,walnut)
@@ -508,7 +523,7 @@ function wallArt(ctx,p,n){
     box(rack,1.174,.044,.188,0,y,.2,cacao)
     for(let j=-4;j<=4;j++){
       const h=.192+r()*.174
-      box(rack,.081,h,.211,j*.103,y+h/2+.027,.193,[cream,red,slate,jade,'#c29476'][Math.floor(r()*5)])
+      box(rack,.081,h,.211,j*.103,y+h/2+.022,.193,[cream,red,slate,jade,'#c29476'][Math.floor(r()*5)])
       box(rack,.051,h*.4,.011,j*.103,y+h/2+.052,.303,'#e2d0ab')
     }
   }
@@ -516,8 +531,10 @@ function wallArt(ctx,p,n){
   clockFace(ctx,face,2.453,2.914,-5.388,.365,0,'汐待ち珈琲')
   box(p,.174,.521,.118,2.453,3.305,-5.483,cacao)
   for(const x of [-4.651,-3.159,-1.456,.054,1.567])box(p,.064,.092,.392,x,3.354,-5.656,brass)
+  for(const x of [-5.357,-2.726,-.126,2.453])box(p,.109,.182,.157,x,3.602,-5.453,cacao)
   box(p,8.214,.288,.272,-1.443,3.414,-5.453,cacao)
   for(const v of [3.321,3.479])box(p,8.082,.021,.036,-1.434,v,-5.308,gold)
+  box(p,1.577,.164,.067,-1.461,3.385,-5.309,cacao)
   board(p,1.754,.368,-1.461,3.279,-5.273,badge('汐 待 ち 珈 琲','','#4e2717',cream,{ratio:4.912,mincho:true}),0,.416,false,oldGold,.038)
 }
 export function kissaten(ctx){

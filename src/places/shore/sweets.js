@@ -12,7 +12,7 @@ const fruit=new T.SphereGeometry(1,7,6)
 const r=random(8243)
 const curve=(pts,n=18)=>new T.LatheGeometry(pts.map(v=>new T.Vector2(...v)),n)
 const teacup=curve([[.005,.018],[.037,.018],[.04,.029],[.052,.036],[.059,.051],[.065,.084],[.064,.093],[.057,.094],[.052,.058],[.042,.044],[.029,.041],[.001,.041]],24)
-const dish=curve([[0,.001],[.062,.001],[.081,.009],[.111,.012],[.118,.02],[.109,.023],[.075,.012],[0,.009]],18)
+const dish=curve([[0,0],[.062,0],[.081,.009],[.111,.012],[.118,.02],[.109,.023],[.075,.012],[0,.009]],18)
 const parfait=curve([[.001,0],[.052,.002],[.051,.009],[.014,.018],[.009,.056],[.045,.094],[.057,.163],[.062,.226],[.073,.282],[.066,.283],[.059,.244],[.047,.121],[.002,.086]])
 function orb(p,x,y,z,u,v,w,m,geo=ball){
   const b=mesh(p,geo,x,y,z,m);b.scale.set(u,v,w);return b
@@ -32,24 +32,25 @@ function berry(p,x,y,z,k=1){
   }
 }
 export function pastry(p,x,y,z,i=0,scale=1.091){
-  const g=plate(p,x,y,z,scale)
+  const base=plate(p,x,y,z,scale)
+  const g=group(base,0,-[.003,.008,.008,.01][i],0)
   if(i===0){
     for(let k=0;k<5;k++){
       const tint=k%2===0?sponge:k===1?'#ec9171':sugar
       box(g,.127,.019,.103,0,.022+.018*k,0,tint)
     }
-    box(g,.13,.015,.106,0,.113,0,sugar)
+    box(g,.13,.015,.106,0,.110,0,sugar)
     for(let j=0;j<3;j++)orb(g,.048-.049*j,.122,-.021,.021,.016,.025,sugar,fruit)
     berry(g,.012,.133,-.02)
-    box(g,.031,.018,.007,-.024,.132,.032,bean).rotation.x=-.34
+    box(g,.031,.018,.007,-.024,.126,.032,bean).rotation.x=-.34
   }else if(i===1){
     for(let j=0;j<3;j++){
       cyl(g,.076,.027,0,.031+.029*j,0,'#e7b465',16)
       cyl(g,.071,.005,0,.044+.029*j,0,caramel,16)
     }
-    cyl(g,.057,.004,0,.11,0,honey,13)
-    box(g,.039,.015,.043,-.009,.121,.006,shortcake)
-    for(let j=0;j<5;j++)orb(g,.044+r()*.034,.026,.034+r()*.034,.013,.014,.013,'#35274e',fruit)
+    cyl(g,.057,.004,0,.105,0,honey,13)
+    box(g,.039,.015,.043,-.009,.114,.006,shortcake)
+    for(let j=0;j<5;j++)orb(g,.044+r()*.034,.035,.034+r()*.034,.013,.014,.013,'#35274e',fruit)
   }else if(i===2){
     mesh(g,new T.CylinderGeometry(.052,.071,.088,16),0,.061,0,'#ffdc8b')
     cyl(g,.056,.012,0,.108,0,honey,16)
@@ -57,11 +58,11 @@ export function pastry(p,x,y,z,i=0,scale=1.091){
     orb(g,.013,.152,.006,.017,.018,.016,'#cc2f18')
     rod(g,[.014,.159,.006],[.047,.188,.013],.0026,mint,5)
   }else{
-    for(let j=0;j<4;j++)cyl(g,.071,.019,0,.029+.021*j,0,j%2?bean:'#8c6a4a',10)
-    orb(g,.016,.112,.011,.031,.014,.029,sugar)
-    box(g,.051,.035,.005,.042,.131,-.014,bean).rotation.z=.314
+    for(let j=0;j<4;j++)cyl(g,.071,.019,0,.029+.019*j,0,j%2?bean:'#8c6a4a',10)
+    orb(g,.016,.107,.011,.031,.014,.029,sugar)
+    box(g,.051,.035,.005,.04,.119,-.008,bean).rotation.z=.314
   }
-  return g
+  return base
 }
 const foam=paint(156,156,c=>{
   circle(c,78,78,76,'#995323')
@@ -77,21 +78,22 @@ const foam=paint(156,156,c=>{
   line(c,[[77,125],[76,84],[80,52]],'#fff3da',4)
 })
 export function coffee(ctx,p,x,y,z,tint=china,hot=true){
-  const g=plate(p,x,y,z,1.058)
+  const base=plate(p,x,y,z,1.058)
+  const g=group(base,0,-.011,0)
   mesh(g,teacup,0,.002,0,tint)
   cyl(g,.057,.003,0,.091,0,bean,19)
   const rim=mesh(g,new T.TorusGeometry(.061,.0021,4,20),0,.095,0,gold);rim.rotation.x=HALF
   cable(g,[[.047,.029,0],[.074,.037,0],[.092,.059,0],[.09,.077,0],[.063,.072,0]],.0063,tint,12)
   panel(g,.113,.113,0,.093,0,foam,0,-HALF,.028)
-  rod(g,[-.051,.024,.083],[.093,.023,.076],.003,steel,6)
-  orb(g,-.054,.026,.083,.019,.004,.011,steel)
+  rod(base,[-.051,.024,.083],[.093,.023,.076],.003,steel,6)
+  orb(base,-.054,.026,.083,.019,.004,.011,steel)
   if(hot)steam(ctx,g,0,.091,0,.269)
-  return g
+  return base
 }
 export function creamSoda(p,x,y,z,tint='#67b876'){
   const g=group(p,x,y,z)
-  cyl(g,.101,.006,0,.006,0,'#d9b376',14)
-  mesh(g,parfait,0,.012,0,glassware)
+  cyl(g,.101,.01,0,.005,0,'#d9b376',14)
+  mesh(g,parfait,0,.009,0,glassware)
   mesh(g,new T.CylinderGeometry(.061,.037,.162,14),0,.194,0,tint)
   for(let i=0;i<8;i++){
     const a=i*2.4
