@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {box,cyl,rod,mesh,panel,group,paint,freeze,metal,HALF,M} from '../kit.js'
-import {rectangle,text,circle,badge,board,practical} from '../world/graphics.js'
+import {rectangle,text,circle,line,badge,board,practical} from '../world/graphics.js'
 import {infrastructure} from '../districts/seven-rain/street.js'
 import {basket} from './shore/fishing.js'
 import {streetlamp,cone} from '../world/streetkit.js'
@@ -192,8 +192,9 @@ function motor(ctx,x,z,q,index,col,service='',truck=false){
 
 const posts=[-50.791,-48.201,-45.611]
 const users=[-41.067,-38.477,-35.887]
-const parking=[-24.82,-22.23,-19.64,-17.05,-14.46]
-const blocks=[-11.186,-8.596,-6.006]
+// The two blue doors open onto pedestrian paths, clear of parked vehicles.
+const parking=[-22.23,-19.64,-17.05,-14.46]
+const blocks=[-8.596,-6.006]
 const slots=[[posts,29.046],[users,29.046],[parking,30.125],[blocks,29.036]]
 export function parkingLines(c){
   const rect=(x,z,w,d)=>{
@@ -208,29 +209,46 @@ export function parkingLines(c){
     bays.forEach((x,i)=>{
       rect(x,z-len*.5,2.59,.078)
       c.save();c.translate(x,z+len*.5-.324);c.scale(.0363,.031)
-      text(c,(bays===users?'〒':bays===posts?'洗':'P')+' 0'+(i+1),0,0,21,'#d0d6ca',48)
+      const number=i+1+(bays===blocks?parking.length:0)
+      text(c,(bays===users?'〒':bays===posts?'洗':'P')+' 0'+number,0,0,21,'#d0d6ca',48)
       c.restore()
     })
+  }
+  for(const [x,z] of [[-24.784,31.157],[-11.186,30.536]]){
+    c.save();c.translate(x,z);c.lineCap='round'
+    const white='#d6d6bf'
+    circle(c,.071,-.461,.102,white)
+    line(c,[[-.355,-.032],[-.24,-.22],[.023,-.25],[.185,-.056],[.33,-.032]],white,.084)
+    line(c,[[.023,-.25],[-.048,.087],[-.361,.479]],white,.127)
+    line(c,[[-.048,.087],[.171,.228],[.252,.493]],white,.107)
+    c.restore()
   }
 }
 function meter(ctx,p,x,z){
   const n=ctx.nav.local([x,0,z,0],'精算機')
   const yellow='#e7ab22',dark='#205953',light=practical('#ffeab1',1.147),go=practical('#88ffbc',1.527)
   box(p,.681,1.518,.429,x,.762,z,yellow,.047)
-  box(p,.704,.119,.451,x,.061,z,slate)
+  box(p,.704,.119,.451,x,.058,z,slate)
   box(p,.493,.486,.104,x,1.123,z+.179,ink,.031)
   panel(p,.426,.211,x,1.193,z+.234,badge('駐車番号を入力','PARKING No.',slate,'#94ffcf',{ratio:2.233,rim:false}),0,0,.767)
   for(let i=0;i<4;i++)for(let j=0;j<3;j++){
     box(p,.044,.036,.04,x-.173+i*.064,1.049-j*.055,z+.228,i===3?warning:cream)
   }
+  const keys=paint(384,270,c=>{
+    for(let j=0;j<3;j++)for(let i=0;i<4;i++){
+      text(c,['1','2','3','×','4','5','6','0','7','8','9','→'][4*j+i],48+i*96,45+j*90,39,ink,51)
+    }
+  })
+  panel(p,.256,.165,x-.077,.994,z+.25,keys)
   box(p,.144,.09,.036,x+.139,1.008,z+.246,go)
+  panel(p,.119,.061,x+.139,1.008,z+.266,badge('精 算','','#88ffbc',dark,{ratio:1.95,rim:false}),0,0,.33)
   box(p,.441,.157,.053,x,.693,z+.212,ink,.016)
   box(p,.316,.021,.021,x,.69,z+.241,cream)
   box(p,.176,.147,.04,x-.098,.46,z+.232,slate,.019)
-  box(p,.096,.089,.025,x+.136,.445,z+.232,go)
+  box(p,.096,.089,.025,x+.136,.445,z+.224,go)
   for(const s of [-1,1]){
-    cyl(p,.033,2.267,x+s*.417,1.132,z,iron,9)
-    cyl(p,.064,.122,x+s*.417,.067,z,slate,9)
+    cyl(p,.033,2.289,x+s*.417,1.141,z,iron,9)
+    cyl(p,.064,.122,x+s*.417,.059,z,slate,9)
   }
   board(p,.972,.51,x,1.925,z,badge('精 算 機','PARKING • 24H',dark,paper,{ratio:2.07}),0,.718,true)
   box(p,1.194,.083,1.083,x,2.317,z+.116,slate,.014)
@@ -243,7 +261,7 @@ function parkingSign(ctx,p,x,z){
   cyl(q,.096,1.614,0,.806,0,iron,11)
   cyl(q,.073,.371,0,2.484,0,iron,11)
   cyl(q,.146,.894,0,.45,0,slate,10)
-  for(const y of [.115,.26,.736])cyl(q,.147,.061,0,y,0,warning,9)
+  for(const y of [.115,.26,.736])cyl(q,.156,.061,0,y,0,warning,10)
   const t=paint(428,501,(c,w,h)=>{
     rectangle(c,0,0,w,h,'#174a49');rectangle(c,10,10,w-20,h-20,'#ffd35b')
     text(c,'P',w/2,157,326,'#14383d',w*.791,'center','Arial',800)
@@ -252,33 +270,33 @@ function parkingSign(ctx,p,x,z){
     text(c,'空　24 h',w/2,438,68,'#a0ffd4',w*.87)
   })
   board(q,1.171,1.379,0,3.324,0,t,0,.879,true,slate,.187)
-  board(q,1.221,.761,0,1.974,0,badge('30分 100円','最大  800 円　／　24 時間','#feefc9','#bd4332',{ratio:1.694}),0,.582,true)
+  board(q,1.221,.761,0,1.974,0,badge('30分 100円','最大  800 円　／　24 時間','#feefc9','#bd4332',{ratio:1.694}),0,.582,true,slate,.214)
   ctx.lamp(x,2.836,z+.53,'#ffcd78',1.764,5.428,1.112)
-  ctx.nav.block(x,z,1.18,.312,-.189,4.06,'駐車場看板')
+  ctx.nav.block(x,z,1.25,.567,-.189,4.06,'駐車場看板')
 }
 function backstreet(ctx){
   const g=group(ctx.root);g.name='南通りの車止め'
   for(const [bays,z] of slots){
     for(const x of bays){
       for(const s of [-1,1]){
-        box(g,.578,.103,.181,x+.609*s,.057,z-1.351,'#9a9686',.013)
-        box(g,.171,.086,.036,x+.609*s,.061,z-1.266,'#d6b35f')
+        box(g,.578,.103,.181,x+.609*s,.05,z-1.351,'#9a9686',.013)
+        box(g,.171,.086,.036,x+.609*s,.053,z-1.266,'#d6b35f')
       }
     }
   }
-  meter(ctx,g,-26.281,28.396)
-  parkingSign(ctx,g,-25.222,32.074)
-  for(const [x,z] of [[-42.604,29.682],[-42.632,28.178],[-51.484,29.392],[-17.665,30.481]]){
+  meter(ctx,g,-26.396,28.923)
+  parkingSign(ctx,g,-26.396,31.231)
+  for(const [x,z] of [[-42.604,29.682],[-42.632,28.178],[-52.288,29.392],[-26.855,30.43]]){
     cone(g,x,z,false,.879)
     ctx.nav.rail(x,z,x,z,.127,-.117,.72,'工事用コーン')
   }
   const post=badge('関係者専用','STAFF PARKING','#aa3729',paper,{ratio:3.146})
-  for(const x of [-49.228,-37.318]){
-    for(const s of [-1,1])cyl(g,.027,1.593,x+s*.591,.8,26.566,iron,8)
+  for(const x of [posts[0],users[2]]){
+    for(const s of [-1,1])cyl(g,.027,1.593,x+s*.591,.794,26.566,iron,8)
     board(g,1.519,.497,x,1.327,26.566,x< -44?badge('お客様駐車場','COIN LAUNDRY','#176761',paper,{ratio:3.146}):post,0,.349)
     ctx.nav.block(x,26.566,1.397,.09,-.117,1.607,'駐車場注意')
   }
-  for(const [x,z,q,h] of [[-40.967,26.235,0,3.847],[-48.141,26.424,0,3.837],[-10.981,26.571,0,3.047],[-34.287,-14.144,2,4.731],[-15.697,-21.581,0,4.58]]){
+  for(const [x,z,q,h] of [[-42.362,26.612,0,3.847],[-49.496,26.585,0,3.837],[-9.891,26.604,0,3.047],[-34.287,-14.144,2,4.731],[-15.697,-21.581,0,4.58]]){
     streetlamp(ctx,g,x,z,q,0,h)
   }
   freeze(g)
@@ -308,12 +326,18 @@ function endLane(ctx){
 export function motors(ctx){
   backstreet(ctx)
   endLane(ctx)
-  motor(ctx,-48.239,29.011,2,0,'#659399')
-  motor(ctx,-41.088,29.027,0,1,red,'post')
-  motor(ctx,-38.601,29.021,2,2,red,'post')
-  motor(ctx,-22.275,30.001,0,3,'#edc26e')
-  motor(ctx,-14.478,30.037,2,4,'#364a64')
-  motor(ctx,-8.547,28.975,0,5,paper,'fruit',true)
+  // The front and rear axles are at different distances from the centre.
+  // Leave the same small clearance to the wheel stop in either direction.
+  function parked(row,slot,q,...options){
+    const [bays,z]=slots[row]
+    motor(ctx,bays[slot],z+(q===2?.073:.008),q,...options)
+  }
+  parked(0,1,2,0,'#659399')
+  parked(1,0,0,1,red,'post')
+  parked(1,1,2,2,red,'post')
+  parked(2,0,0,3,'#edc26e')
+  parked(2,3,2,4,'#364a64')
+  parked(3,0,0,5,paper,'fruit',true)
   motor(ctx,190.914,23.964,1,6,'#a33136')
   motor(ctx,242.956,24.71,-1,7,paper,'fish',true)
   motor(ctx,164.413,23.664,1,8,'#b4c0b8')
