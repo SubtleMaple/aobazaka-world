@@ -3,7 +3,8 @@ import * as T from 'three'
 import assert from 'node:assert/strict'
 import {Navigation} from '../src/player/navigation.js'
 import {inside} from '../src/world/plan.js'
-import {quay} from '../src/places/shore/plan.js'
+import {strand} from '../src/places/shore/plan.js'
+import {terrain} from '../src/places/shore/terrain.js'
 import {town} from '../src/districts/seven-rain/town.js'
 import {bus} from '../src/places/bus.js'
 import {edges} from '../src/places/edges.js'
@@ -21,7 +22,8 @@ const nav=new Navigation(),root=new T.Group()
 const noop=()=>{},scenery=new Proxy({},{get:()=>noop})
 const ctx={root,nav,garden:scenery,land:scenery,climate:{state:{}},stone:noop,scope:noop,
   lamp:noop,dry:noop,range:noop,uni:{},update:[],actions:[],events:[]}
-nav.coast=quay
+terrain(ctx)
+const rocks=[]
 const seats=[],doors=[],riverSurfaces=[]
 function collect(node){
   if(node.name==='木製ベンチ')seats.push(node)
@@ -42,7 +44,9 @@ try{
     return clear.call(this)
   }
   riverside(ctx,{})
-  for(const make of [quarters,park,edges,square,bus,shrine,seafront,terrace,village,motors])make(ctx)
+  for(const make of [quarters,park,edges,square,bus,shrine,terrace,village,motors])make(ctx)
+  const garden=new Proxy({stone:(...args)=>rocks.push(args)},{get:(t,k)=>t[k]??noop})
+  seafront({...ctx,garden})
 }finally{
   delete T.Group.prototype.clear
 }
@@ -121,7 +125,41 @@ for(const x of [38.641,39.27,40.084])for(let z=-4.809;z<22.96;z+=.199){
   check(tops.length===1,'riverside surface count '+tops.length,new T.Vector3(x,y,z))
   tiles++
 }
-console.log({benches:seats.length,feet,bikes:bikes.length,doors:entrances.length,pavement:tiles})
+// The wave grid must transition from the raised strand to open water
+// inside the wet footing. A wider grid cell makes an exposed water ramp.
+const sea=root.getObjectByName('水ノ宮海岸 ・ 潮の満ち引き')
+const pos=sea.geometry.attributes.position
+const stride=sea.geometry.parameters.widthSegments+1
+const walls=nav.blocks.filter(b=>b.label==='離岸堤')
+assert.equal(walls.length,2)
+for(const edge of strand){
+  const wall=walls.find(w=>w.x0<edge&&edge<w.x1)
+  assert.ok(wall)
+  for(let i=0;i<pos.count;i+=stride){
+    let last=-Infinity,covered=false
+    for(let j=0;j<stride;j++){
+      const x=pos.getX(i+j)+sea.position.x
+      assert.ok(x>last)
+      if(last<edge&&edge<x)covered=last>wall.x-.253&&x<wall.x+.253
+      last=x
+    }
+    assert.ok(covered,'Exposed wave transition at '+edge)
+  }
+}
+const armour=nav.blocks.filter(b=>b.label==='消波石')
+for(const [x,z,w,h,y] of rocks){
+  const rock=armour.find(b=>b.x===x&&b.z===z)
+  const center=new T.Vector3(x,y+.41*h,z)
+  check(rock&&rock.r>=.55*w&&rock.r<=.65*w&&rock.top>=center.y+.6*w&&rock.bottom<=center.y-.6*w,
+    'missing or misaligned breakwater stone',center)
+}
+for(const [x,z] of [[160.747,-19.717],[219.098,-18.491]]){
+  const y=nav.level(x,z,-2.7,.33)
+  check(Number.isFinite(y)&&nav.canFit(x,z,y,nav.radius,false),'blocked beach',new T.Vector3(x,y,z))
+}
+console.log({benches:seats.length,feet,bikes:bikes.length,doors:entrances.length,pavement:tiles,armour:armour.length})
+assert.equal(rocks.length,52)
+assert.equal(armour.length,rocks.length)
 assert.equal(seats.length,40)
 assert.equal(entrances.length,32)
 assert.ok(bikes.length>=17)
