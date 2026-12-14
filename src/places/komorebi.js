@@ -75,6 +75,9 @@ function nursery(n){
 function exterior(n){
   const {block,floor}=n
   floor(.427,-.52,12.69,11.242,0,'stone')
+  // The rear condenser projects past the wall all the way to its fan guard.
+  // Keep the strip between the guard and the garden fence walkable.
+  block(3.489,-5.179,.864,.458,1.056,1.917,'木漏れ日・室外機')
   block(.8,4.86,7.2,.106)
   block(-5.72,-4.6,.11,2.26)
   block(-5.72,-.325,.11,4.17)
