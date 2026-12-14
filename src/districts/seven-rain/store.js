@@ -75,18 +75,30 @@ export function shop(p,block,dynamic,glass) {
   // Cantilevered fascia following the corner
   const lights=[]
   const ribbon=paint(128,256,(c,w,h)=>stripes(c,0,0,w,h))
+  // The front box occupies the corner. The return meets its back at
+  // z=0, while the luminous strip carries round the full outside face.
+  // Stack the four layers edge to edge so their end caps cannot fight.
+  const frontage=1.259,returnDepth=1.084,outside=7.96+returnDepth
   function awning(g,start,end,depth,center){
+    const front=g===p,from=front?start:0
     const x=(start+end)/2,w=end-start
-    box(g,w,.21,depth,x,3.004,depth/2,'#e6dfc8')
-    box(g,w,.982,depth,x,3.552,depth/2,edge)
-    box(g,w,.078,depth+.06,x,4.036,depth/2,alloy)
-    box(g,w,.074,.112,x,3.063,depth,alloy)
+    for(const [lo,hi,over,mat] of [
+      [2.899,3.026,0,'#e6dfc8'],[3.026,3.1,.044,alloy],
+      [3.1,3.997,0,edge],[3.997,4.075,.03,alloy]
+    ]){
+      const to=front?end+over:end
+      box(g,to-from,hi-lo,depth+over,(from+to)/2,(lo+hi)/2,(depth+over)/2,mat)
+    }
     const m=luminous(g,w,.877,x,3.555,depth+.007,ribbon,0,1.34)
     lights.push(m.material)
     const qty=Math.round(w/1.6)
-    for(let j=0;j<qty;j++){
-      let at=start+(j+.5)*w/qty
-      box(g,.025,.879,.023,at-w/qty/2,3.55,depth,'#d0c8b3')
+    for(let j=0;j<=qty;j++){
+      const at=start+j*w/qty+(j===0?.0125:j===qty?-.0125:0)
+      box(g,.025,.887,.021,at,3.551,depth+.009,'#d0c8b3')
+    }
+    const spots=Math.round((end-from)/1.6)
+    for(let j=0;j<spots;j++){
+      const at=from+(j+.5)*(end-from)/spots
       cyl(g,.134,.045,at,2.887,depth*.59,alloy,24)
       cyl(g,.11,.019,at,2.858,depth*.59,tube,24)
       glow(g,at,2.817,depth*.59,1.16,'#ffcd7d',.23)
@@ -96,8 +108,8 @@ export function shop(p,block,dynamic,glass) {
     luminous(g,1.46,1.46,center,3.586,depth+.184,logo,0,1.18)
     glow(g,center,3.6,depth+.225,3.6,'#ffd996',.091)
   }
-  awning(p,-8.17,9.035,1.259,1.6)
-  awning(side,-1.26,6.28,1.084,2.77)
+  awning(p,-8.19,outside,frontage,1.6)
+  awning(side,-frontage,6.28,returnDepth,2.77)
   const word=paint(1000,190,(c,w,h)=>{
     c.fillStyle='#fffaea';c.fillRect(0,0,w,h)
     badge(c,19,15,160);text(c,'セブン-イレブン',570,67,92,'#007457',702)

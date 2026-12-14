@@ -5,6 +5,7 @@ import {Navigation} from '../src/player/navigation.js'
 import {inside} from '../src/world/plan.js'
 import {strand,beachY,WATER} from '../src/places/shore/plan.js'
 import {terrain} from '../src/places/shore/terrain.js'
+import {shop} from '../src/districts/seven-rain/store.js'
 import {town} from '../src/districts/seven-rain/town.js'
 import {bus} from '../src/places/bus.js'
 import {edges} from '../src/places/edges.js'
@@ -128,6 +129,24 @@ for(const door of entrances){
     check(nav.canFit(pos.x,pos.z,0,.218,false),'blocked blue door: '+labels(hits(pos,.218)),pos)
   }
 }
+// At a grazing angle the original lightbox and soffit drew competing
+// end faces. Check both open ends and the underside of the L-shaped bend.
+const store=new T.Group()
+shop(store,noop,new T.Group(),new T.MeshBasicMaterial())
+store.updateMatrixWorld(true)
+const capProbe=new T.Raycaster(),parts=[]
+store.traverse(o=>{if(o.isMesh)parts.push(o)})
+function cap(point,dir,distance){
+  capProbe.set(new T.Vector3(...point),new T.Vector3(...dir))
+  const faces=capProbe.intersectObjects(parts,false).filter(h=>Math.abs(h.distance-distance)<.001)
+  assert.equal(new Set(faces.map(h=>h.object)).size,1,'overlap or missing piece at fascia '+point)
+}
+for(const h of [2.95,3.04,3.073,3.105,3.94,4.016,4.065]){
+  cap([8.667,h,-7.28],[0,0,1],1)
+  cap([-9.19,h,.72],[1,0,0],1)
+}
+cap([8.881,1.899,.68],[0,1,0],1)
+
 // The two full-length boxes used to draw different materials at the
 // exact same height. Sample both approaches as well as under the span.
 let tiles=0
