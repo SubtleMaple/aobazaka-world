@@ -36,16 +36,19 @@ async function start(){
     changed:()=>handlers.viewChanged?.(),
     step:(p,kind,index,pace)=>audio.step(p,kind,index,pace)
   })
-  function snapshot(){
+  function snapshot(compose){
     const w=canvas.width,h=canvas.height
     const k=Math.max(1,Math.min(1920/Math.max(w,h),Math.sqrt(2380000/(w*h))))
-    if(k>1.01)pass.resize(Math.round(w*k),Math.round(h*k))
-    pass.render()
-    const copy=document.createElement('canvas')
-    copy.width=canvas.width;copy.height=canvas.height
-    copy.getContext('2d').drawImage(canvas,0,0)
-    if(k>1.01){pass.resize(w,h,display.mode==='fast');pass.render()}
-    return copy
+    // Draw into the card immediately, before WebGL discards the frame.
+    // This avoids holding a second full-size 2D canvas on mobile.
+    const enlarge=k>1.01
+    try{
+      if(enlarge)pass.resize(Math.round(w*k),Math.round(h*k))
+      pass.render()
+      return compose(canvas)
+    }finally{
+      if(enlarge){pass.resize(w,h,display.mode==='fast');pass.render()}
+    }
   }
   let scale=1
   const display={
