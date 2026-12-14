@@ -328,7 +328,7 @@ function rearView(g,left) {
 export function makeShop(p) {
   // Shell with a recessed display at the front and full service facades around the back.
   const shop=group(p,-2.25,.18,-1.45)
-  box(shop,4.1,1.49,4.843,0,3.565,-.1785,'#e6d9c7')
+  box(shop,4.1,1.49,4.84,0,3.565,-.18,'#e6d9c7')
   for(const s of [-1,1])box(shop,.119,2.857,4.872,s*1.99,1.427,-.172,'#e6d9c7',false)
   box(shop,4.011,2.874,.141,0,1.428,-2.526,'#e6d9c7',false)
   box(shop,4.1,1.49,.36,0,3.565,2.42,'#eee3d2',false)
