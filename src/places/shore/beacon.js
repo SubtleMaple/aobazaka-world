@@ -16,14 +16,22 @@ const xz=(a,r)=>[r*Math.sin(a),r*Math.cos(a)]
 const bearing=(u,v)=>(Math.atan2(u,v)+tau)%tau
 function sector(p,inner,outer,a,b,h,d,color,n=3){
   // Solid curved floor slab, beveled by a second, narrower nosing.
-  const poly=new T.Shape()
-  for(let k=0;k<=n;k++){
+  // Close a full gallery around a real hole. Joining both contours at
+  // zero degrees would extrude two radial walls across the same seam.
+  const poly=new T.Shape(),ring=b-a===tau
+  const last=ring?n-1:n
+  for(let k=0;k<=last;k++){
     const t=a+(b-a)*k/n
     poly[k?'lineTo':'moveTo'](outer*Math.sin(t),-outer*Math.cos(t))
   }
-  for(let k=n;k>=0;k--){
+  const rim=ring?new T.Path():poly
+  for(let k=last;k>=0;k--){
     const t=a+(b-a)*k/n
-    poly.lineTo(inner*Math.sin(t),-inner*Math.cos(t))
+    rim[ring&&k===last?'moveTo':'lineTo'](inner*Math.sin(t),-inner*Math.cos(t))
+  }
+  if(ring){
+    rim.closePath()
+    poly.holes.push(rim)
   }
   poly.closePath()
   const piece=new T.ExtrudeGeometry(poly,{depth:d,bevelEnabled:false,steps:1})
@@ -177,7 +185,8 @@ function helix(ctx,p,n){
       return H*.5*(lap+bearing(u,v)/tau)
     },'stone')
   }
-  cyl(p,1.512,H,0,H/2,0,'#39606b',32)
+  // Terminate the shaft inside the lantern base, below the final tread.
+  cyl(p,1.512,H-.006,0,(H-.006)/2,0,'#39606b',32)
   for(let j=0;j<32;j++){
     const t=j*A
     n.rail(...xz(t,1.617),...xz(t+A,1.617),.048,-.1,H+1.9)
