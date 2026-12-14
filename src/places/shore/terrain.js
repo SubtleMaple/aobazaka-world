@@ -3,8 +3,8 @@ import {paint,mesh,random,HALF} from '../../kit.js'
 import {noiseGL,jointsGL,regionGL,wellLimits} from '../../render/ground.js'
 import {lightGL} from '../../render/lighting.js'
 import {text} from '../../world/graphics.js'
-import {SEAM} from '../../world/plan.js'
-import {beachY,quay,strand,WATER} from './plan.js'
+import {COAST,SEAM} from '../../world/plan.js'
+import {beachY,quay,strand,WATER,groyneTip} from './plan.js'
 
 const header=`varying vec3 world;varying vec4 clip;uniform sampler2D grain,reflectMap,stoneMirror;
 ${lightGL}
@@ -38,9 +38,9 @@ function roadSheet(){
     for(const z of [3.181,9.083]){
       for(const [a,b] of [[156,161.002],[164.621,195.134],[205.881,214.136],[220.117,251.441]])rect((a+b)/2,z,b-a,.126)
     }
-    for(const x of [162.649,196.817,204.12,217.82])cross(x,6.12,false)
+    for(const x of [162.649,196.817,204.12,COAST])cross(x,6.12,false)
     for(let x=157.442;x<251;x+=4.18){
-      if([162.65,196.82,204.11,217.87].some(t=>Math.abs(t-x)<2.57))continue
+      if([162.65,196.82,204.11,COAST].some(t=>Math.abs(t-x)<2.57))continue
       rect(x,6.137,2.22,.124,'#e7a344')
     }
     for(const x of [197.733,203.267]){
@@ -87,11 +87,24 @@ function roadSheet(){
 }
 function foreshore(ctx){
   const [lo,hi]=strand
-  const geometry=new T.PlaneGeometry(hi-lo+.098,34,203,81)
+  // Two extra columns turn the beach down below low water. The return
+  // stays inside the concrete and flares into a bank past the last bay,
+  // closing the view through the stones without a separate draw call.
+  const cells=203,span=hi-lo+.098
+  const geometry=new T.PlaneGeometry(span*(cells+2)/cells,34,cells+2,81)
   geometry.rotateX(-HALF)
   geometry.translate((lo+hi)*.5,0,-21.495)
   const pos=geometry.attributes.position
-  for(let i=0;i<pos.count;i++)pos.setY(i,beachY(pos.getX(i),pos.getZ(i)))
+  for(let i=0;i<pos.count;i++){
+    const col=i%(cells+3),z=pos.getZ(i)
+    const side=col===0?-1:col===cells+2?1:0
+    if(side){
+      const x=side<0?lo-.049:hi+.049
+      const width=.052+.726*T.MathUtils.smoothstep(groyneTip-z,0,1.64)
+      pos.setX(i,x+side*width)
+      pos.setY(i,Math.min(WATER-.45,beachY(x,z)-.24))
+    }else pos.setY(i,beachY(pos.getX(i),z))
+  }
   geometry.computeVertexNormals()
   const sand=mesh(ctx.root,geometry,0,0,0,new T.ShaderMaterial({
     uniforms:ctx.uni,vertexShader:landVS,fragmentShader:header+`
@@ -102,7 +115,8 @@ function foreshore(ctx){
       float t=noise(p*.693).b*.36+noise(p*.127).a*.48+noise(p*3.61).b*.16;
       float water=p.y-foamZ(p.x);
       float damp=1.-smoothstep(.19,4.912,water+fine.r*.059);
-      damp=max(damp,.58*humidity);
+      float bank=smoothstep(.049,.466,max(${lo}.-p.x,p.x-${hi}.));
+      damp=max(max(damp,.58*humidity),bank);
       vec3 shore=mix(vec3(.43,.307,.196),vec3(.89,.742,.466),t);
       vec2 st=p+vec2(noise(p*.22).r*.31,sin(p.x*.66)*.214);
       float comb=.25+.75*smoothstep(-.87,.72,sin(st.y*27.+.33*st.x+noise(st*5.11).a*3.171));

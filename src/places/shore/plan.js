@@ -3,6 +3,7 @@ import {clamp} from '../../world/plan.js'
 export const quay=x=>4.5-9*clamp((x-149)/9)
 export const TUNNEL_Z=8.32
 export const strand=[158,222]
+export const groyneTip=-18.469
 export const beachStairs=[166.81,214.39]
 export const sandLine=x=>-22.71-2.061*Math.cos(x*.176)-1.317*Math.sin(x*.329)
 export const beachY=(x,z)=>-1.896+1.084*(z+4.5)/(-sandLine(x)-4.5)

@@ -5,7 +5,7 @@ import {directions,streetlamp} from '../../world/streetkit.js'
 import {clamp} from '../../world/plan.js'
 import {wood} from '../../world/joinery.js'
 import {bench} from '../park.js'
-import {quay,beachStairs,beachY,quayBands} from './plan.js'
+import {quay,beachStairs,beachY,quayBands,groyneTip} from './plan.js'
 
 const concrete='#948f81',wall='#676865',stone='#777b79',slate='#41525b'
 const iron='#4a605e',brass=metal('#b79759'),teak=wood('#92583b')
@@ -197,7 +197,7 @@ function viewpoint(ctx,p){
   ctx.lamp(x-.753,2.544,-2.523,'#ffeab5',1.206,4.144)
 }
 function groyne(ctx,p,x,r){
-  const z=-11.435,length=14.068,n=11,bay=length/n
+  const rootZ=-4.401,z=(rootZ+groyneTip)/2,length=rootZ-groyneTip,n=11,bay=length/n
   const g=group(p,x,0,z)
   const faces=[stone,'#7d8078','#707270','#80817c']
   // A recessed core shows through the joints. The cap, weathered panels

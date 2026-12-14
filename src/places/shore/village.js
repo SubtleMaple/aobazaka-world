@@ -10,6 +10,8 @@ import {bikePort,bike} from '../square.js'
 import {bench} from '../park.js'
 import {slope} from '../hillside.js'
 import {seaMosaic} from '../metro/coast.js'
+import {tactile} from '../metro/access.js'
+import {COAST} from '../../world/plan.js'
 
 const cream='#e6e6d4',red='#bf4434',teal='#256374',navy='#293e46'
 const concrete='#847f74',slate='#5c666c',blue='#26518c',sand='#c3ad8b'
@@ -265,10 +267,13 @@ function stationSquare(ctx){
       box(p,.131,.017,.246,218+s*2.246,.014,z,pale)
     }
   }
-  for(let j=0;j<7;j++){
-    const x=217.56+j*.131
-    box(p,.042,.029,2.041,x,.012,1.812,yellow)
-    box(p,.042,.026,.993,x,.011,9.753,yellow)
+  // The station already has warning tiles between the road and the
+  // first step. Place the guide ribs on the opposite sidewalk only.
+  tactile(p,COAST,0,2.485,2.11)
+  for(let j=1;j<=6;j++)for(const s of [-1,1]){
+    const x=COAST+s*.15,z=2.485-j*.3
+    box(p,.295,.014,.294,x,.005,z,'#e5a330')
+    for(const u of [-.099,-.033,.033,.099])box(p,.028,.008,.25,x+u,.014,z,yellow)
   }
   freeze(p)
 }
