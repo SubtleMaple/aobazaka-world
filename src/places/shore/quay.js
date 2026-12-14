@@ -196,6 +196,42 @@ function viewpoint(ctx,p){
   board(p,2.173,.761,x-2.289,1.13,-3.127,sign,0,.427,false,navy)
   ctx.lamp(x-.753,2.544,-2.523,'#ffeab5',1.206,4.144)
 }
+function groyne(ctx,p,x,r){
+  const z=-11.435,length=14.068,n=11,bay=length/n
+  const g=group(p,x,0,z)
+  const faces=[stone,'#7d8078','#707270','#80817c']
+  // A recessed core shows through the joints. The cap, weathered panels
+  // and wider wet footing have separate profiles on both sides of the wall.
+  box(g,.411,3.296,length-.092,0,-1.714,0,wall)
+  box(g,.506,.298,length-.038,0,-.205,0,'#706e64')
+  for(let j=0;j<n;j++){
+    const v=length/2-(j+.5)*bay
+    box(g,.546,.254,bay-.015,0,-.155,v,j%3?concrete:'#9c978a',.012)
+    box(g,.451,1.573,bay-.023,0,-1.121,v,faces[j%4])
+    for(const h of [.594,1.137,1.68])box(g,.464,.021,bay-.031,0,-h,v,wall)
+    box(g,.465,.591,bay-.027,0,-2.182,v,j%3?'#626960':'#5d655e')
+    box(g,.506,.96,bay-.035,0,-2.896,v,'#474c4a')
+    if(j%4===1)for(const s of [-1,1]){
+      // Small weep holes and short mineral streaks below the coping.
+      box(g,.012,.327,.067,s*.227,-.901,v,'#696d63')
+      cyl(g,.059,.024,s*.232,-.733,v,slate,10).rotation.z=HALF
+      cyl(g,.036,.009,s*.245,-.733,v,'#363d3c',10).rotation.z=HALF
+    }
+  }
+  box(g,.489,2.15,.135,0,-1.41,-length/2+.073,stone)
+  // The sand continues between the rocks past the last concrete bay.
+  // Keep its lateral limit even where the tide leaves gaps in the armour.
+  ctx.nav.block(x,z,.546,length,-3.548,.13,'離岸堤')
+  ctx.nav.block(x,-25.4,.356,14.2,-3.548,.13,'砂浜・外縁')
+  for(let j=0;j<26;j++){
+    const v=-13.291-r()*15.83,w=r()*1.911+.69,u=x+r()*1.644-.83,h=w*.827
+    const base=-3.01,center=base+h*.41,extent=w*.648
+    ctx.garden.stone(u,v,w,h,base)
+    // garden.stone rotates a faceted rock with horizontal radii .559w and
+    // .648w. Use its widest axis for height bounds and a round walking edge.
+    ctx.nav.rail(u,v,u,v,w*.57,center-extent,center+extent,'消波石')
+  }
+}
 export function seafront(ctx){
   const g=ctx.garden,r=random(594)
   for(const [a,b] of quayBands){
@@ -213,15 +249,7 @@ export function seafront(ctx){
     freeze(p)
   }
   const p=group(ctx.root)
-  for(const x of [158.121,221.911]){
-    ctx.nav.block(x,-18.336,.356,28.081,-3.548,.13,'離岸堤')
-    box(p,.411,3.312,13.976,x,-1.706,-11.435,stone)
-    box(p,.546,.316,14.068,x,-.186,-11.435,concrete)
-    for(let j=0;j<26;j++){
-      const z=-13.291-r()*15.83,w=r()*1.911+.69
-      g.stone(x+r()*1.644-.83,z,w,w*.827,-3.01)
-    }
-  }
+  for(const x of [158.121,221.911])groyne(ctx,p,x,r)
   for(const x of [106.749,118.375,143.71,154.155,162.194,177.233,190.331,203.385,218.24,232.424,251.223]){
     streetlamp(ctx,p,x,quay(x)+.673,0,1,3.781)
     if(x>158&&x<221)ctx.lamp(x,.297,-9.831,'#ffe3c4',.879,7.44,1.684)
