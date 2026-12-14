@@ -110,8 +110,8 @@ function address(p,x,y,z,surname,variant){
 function frontSteps(p,n,w,d,x,m,style){
   box(p,1.857,.175,1.197,x,.0875,.612,stone[style%6])
   box(p,2.016,.094,.438,x,.042,1.319,grey)
-  n.floor(x,.619,1.872,1.216,.171,'stone')
-  n.floor(x,1.322,2.024,.459,.094,'stone')
+  n.floor(x,.612,1.857,1.197,.175,'stone')
+  n.floor(x,1.319,2.016,.438,.089,'stone')
   box(p,1.497,2.481,.099,x,1.359,.042,black)
   box(p,1.386,2.31,.074,x,1.357,.113,m)
   for(let j=0;j<9;j++){
@@ -197,8 +197,13 @@ export function dwelling(ctx,info,seed=14){
       ctx.land.disk(x,z,1.18,'moss')
       if(seed%2===0)ctx.garden.tree(x,z,3.79+rand()*1.666,id%5===1?'maple':'green')
       for(let i=0;i<6;i++){
-        const [u,v]=n.at(window-.677*sign+(rand()-.5)*1.456,yard-.983+.798*rand())
-        ctx.garden.shrub(u,v,.5+rand()*.516,.49+rand()*.798)
+        // Reserve a soil bed inside the masonry boundary. Keep the
+        // foliage envelope clear of the wall even in shallow yards.
+        const u=window-.53*sign+(rand()-.5)*1.314,depth=rand()
+        const size=.419+rand()*.34
+        const margin=.175+size*1.1
+        const [a,b]=n.at(Math.min(w/2-margin,Math.max(-w/2+margin,u)),yard-margin-.38*depth)
+        ctx.garden.shrub(a,b,size,.49+rand()*.798)
       }
       pot(p,door+sign*1.272,0,.749,.861,id)
     }
@@ -280,11 +285,11 @@ export function mansion(ctx,{site,w=12,d=9,floors=3,name='コーポ緑',v=0,sub=
     cyl(p,.073,h,a,h*.5,.175,grey,8)
     cyl(p,.056,h,a,h*.5,-d-.159,trim,8)
     for(let j=0;j<floors*2;j++)cyl(p,.093,.031,a,.686+j*H/2,.173,iron,8)
-    box(p,.264,H-.162,.329,a,H*.5+.092,.935,band)
+    box(p,.264,H-.154,.329,a,H*.5+.135,.935,band)
     n.block(a,.948,.321,.362)
   }
-  n.floor(0,.65,w,1.35,.231,'stone')
-  n.floor(0,-d-.41,w,.986,.218,'stone')
+  n.floor(0,.553,w+.143,1.234,.2315,'stone')
+  n.floor(0,-d-.412,w+.16,.973,.2165,'stone')
   n.cover(0,.544,w,1.12,H,.07,'eave')
   for(const s of [-1,1]){
     const a=-w*.207+s*.899
