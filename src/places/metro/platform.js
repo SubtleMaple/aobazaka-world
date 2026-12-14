@@ -135,7 +135,7 @@ function gates(ctx,parent){
     freeze(door)
     leaves.push({door,x:x+.51,value:0})
   }
-  ctx.update.push((t,dt,view,p=view)=>{
+  ctx.update.push((t,dt,p)=>{
     for(const g of leaves){
       const near=p.y<-6&&Math.abs(p.x-g.x)<.57&&Math.abs(p.z-31.64)<1.52
       const k=g.value

@@ -113,7 +113,7 @@ export function service(ctx){
     }
   }
   ctx.actions.push(action)
-  ctx.update.push((t,dt,view,feet=view)=>{
+  ctx.update.push((t,dt,feet)=>{
     let {x,y,z}=feet
     const ride=nav.ride
     const origin=train.t>=half?1:0
@@ -158,7 +158,7 @@ export function service(ctx){
     action.enabled=!nav.ride&&inCoach&&z>=35.436&&hold&&opening>.992
     action.x=x;action.z=z;action.hint='乘车去'+names[1-stop]
     action.tip='青叶线 · 开往'+names[1-stop]
-    const visible=view.y< -3.142&&view.z>19.37
+    const visible=y< -3.142&&z>19.37
     p.visible=visible
     ctx.uni.trainPosition.value=px
     if(!visible)return
@@ -166,7 +166,7 @@ export function service(ctx){
     for(let i=0;i<cars.length;i++){
       const {car,leaves}=cars[i]
       car.position.x=px-i*spacing
-      car.visible=Math.abs(car.position.x-view.x)<40
+      car.visible=Math.abs(car.position.x-x)<40
       if(leaves){
         leaves[0].position.x=-opening*.715
         leaves[1].position.x=opening*.715

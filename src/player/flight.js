@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {BOUNDS,EYE,HOME,clamp} from '../world/plan.js'
+import {airspace} from './airspace.js'
 import {route} from './guide.js'
 
 const speeds=[.25,.6,1.5,3,6,12,24,42]
@@ -47,9 +48,11 @@ export function landing(nav,{x,y,z}){
   return route(nav,[HOME[0],HOME[1],0],to)?to:null
 }
 
-// Camera translation is independent of player physics. No gravity, head
-// bob or inertia: a released key stops on the exact point being inspected.
-export function freeCamera(camera){
+// Hover with the same eye height as a walker, without gravity or head bob.
+// Build the collision index on demand so walking never pays for flight.
+export function freeCamera(camera,world){
+  let solids
+  const space=()=>solids??=airspace(world)
   const observer=new T.Vector3(),move=new T.Vector3()
   let level=4,lift=0,wheel=0
   function sync(){
@@ -71,11 +74,14 @@ export function freeCamera(camera){
     const s=Math.sin(yaw),c=Math.cos(yaw),forward=dz*Math.cos(pitch)
     move.set(c*dx-s*forward,dy+lift+dz*Math.sin(pitch),-s*dx-c*forward)
     const travel=clamp(speeds[level]*ratio,.08,56)*dt
-    camera.position.addScaledVector(move,travel/Math.max(1,move.length()))
+    if(move.lengthSq()===0)return
+    move.multiplyScalar(travel/Math.max(1,move.length()))
+    space().move(camera.position,move)
     sync()
   }
   return {
     observer,sync,step,faster,scroll,
+    canDescend:y=>space().canDescend(camera.position,y),
     get speed(){return speeds[level]},
     get atMin(){return !level},get atMax(){return level===speeds.length-1},
     rise(value){lift=value},stop(){lift=wheel=0}

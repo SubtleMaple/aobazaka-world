@@ -31,7 +31,7 @@ async function start(){
   const travel=trip(world.nav,handlers,world.ctx)
   const audio=ambience(world)
   const walk=walker(canvas,camera,world.nav,{
-    trip:travel,reset:()=>handlers.reset?.(),start:()=>handlers.start?.(),
+    world:world.ctx,trip:travel,reset:()=>handlers.reset?.(),start:()=>handlers.start?.(),
     touch:p=>handlers.thumb?.(p),steady:()=>handlers.steady?.(),
     changed:()=>handlers.viewChanged?.(),
     step:(p,kind,index,pace)=>audio.step(p,kind,index,pace)
@@ -104,7 +104,9 @@ async function start(){
     sky.update(dt)
     walk.frame(dt)
     const riding=!!world.nav.ride
-    world.frame(sky.state.elapsed,dt,walk.observer,walk.feet)
+    // Door sensors, lighting, rain and the train all follow the visitor
+    // in the air. The saved takeoff point is only used for an explicit return.
+    world.frame(sky.state.elapsed,dt,walk.observer)
     if(riding&&!walk.flying)camera.position.x=walk.feet.x
     lens(dt)
     parasol(dt,walk,ui.steady)

@@ -219,7 +219,7 @@ function platform(ctx,p){
   }
   freeze(g)
   let ping=false
-  ctx.update.push((t,dt,view,{x,y,z}=view)=>{
+  ctx.update.push((t,dt,{x,y,z})=>{
     const near=Math.abs(x-COAST)<1.326&&Math.abs(z-27.732)<.626&&y<-6.9
     if(near&&!ping)ctx.events.push({id:'gate',x:COAST+1.112,y:-6.194,z:27.732})
     ping=near

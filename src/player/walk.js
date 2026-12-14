@@ -8,7 +8,7 @@ export function walker(canvas,camera,nav,options={}){
   const keys=new Set(),down=new Map(),touch={x:0,y:0}
   const feet=new T.Vector3()
   let yaw=0,pitch=0,pace=0,distance=0,sway=0,height=0,lastStep=0,stepIndex=0
-  const flight=freeCamera(camera)
+  const flight=freeCamera(camera,options.world)
   let paused=false,origin=null
   function orient(){camera.rotation.set(pitch,yaw,0,'YXZ')}
   function look(x,y){
@@ -36,6 +36,7 @@ export function walker(canvas,camera,nav,options={}){
     orient()
   }
   function fly(pose){
+    if(nav.ride)return false
     stop()
     if(!origin){
       origin={yaw,pitch}
@@ -48,15 +49,17 @@ export function walker(canvas,camera,nav,options={}){
     flight.sync()
     orient()
     options.changed?.()
+    return true
   }
   function exitFlight(here=false){
     if(!origin)return false
     if(here){
       const target=landing(nav,camera.position)
-      if(!target)return false
+      if(!target||!flight.canDescend(target[2]))return false
       feet.set(target[0],target[2],target[1])
       pitch=clamp(pitch,-1.41,1.41)
     }else{
+      if(!nav.canFit(feet.x,feet.z,feet.y)){home();return true}
       yaw=origin.yaw;pitch=origin.pitch
     }
     stop()

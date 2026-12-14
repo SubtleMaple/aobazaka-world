@@ -5,7 +5,7 @@ import {atlasGL} from './depth.js'
 import {skyGL} from './lighting.js'
 
 export function wetGlass(grain,time,wet){
-  return new T.ShaderMaterial({uniforms:{grain:{value:grain},time,wet},side:T.DoubleSide,depthWrite:false,transparent:true,forceSinglePass:true,
+  return new T.ShaderMaterial({userData:{glass:true},uniforms:{grain:{value:grain},time,wet},side:T.DoubleSide,depthWrite:false,transparent:true,forceSinglePass:true,
     vertexShader:`varying vec3 world,n;void main(){world=(modelMatrix*vec4(position,1.)).xyz;n=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
     fragmentShader:`uniform float time,wet;uniform sampler2D grain;varying vec3 world,n;
     ${noiseGL}

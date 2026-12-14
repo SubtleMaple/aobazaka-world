@@ -11,7 +11,7 @@ export function slider(ctx,site,leaf,{width=1.23,amount=1.31,depth=.116,height=2
   ctx.nav.openAt(...at(center.x+amount,center.z+offset),...size(width,depth),y-.03,y+height)
   const ctrl={opening:0,enabled:true}
   let on=false
-  ctx.update.push((t,dt,view,p=view)=>{
+  ctx.update.push((t,dt,p)=>{
     const [u,v]=back(p.x,p.z)
     const near=p.y>y-.53&&p.y<y+1.23&&Math.abs(v-center.z)<(on?1.71:1.476)&&Math.abs(u-(linkX??center.x))<width*.5+(on?.71:.382)+(linkX===null?0:.356)
     if(near!==on){
