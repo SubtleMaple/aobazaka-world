@@ -324,10 +324,23 @@ function backstreet(ctx){
     [HALF,[[-33.478,-44.787],[-33.478,-32.701],[-33.478,-21.869],[-33.478,-4.243],[-33.478,14.966],[-33.478,24.427],[-33.478,38.927],[-33.478,47.478]]],
     [pi,[[-53.981,-14.351],[-40.614,-14.436],[-26.671,-14.454],[-16.397,-14.594],[-1.314,-14.592],[7.613,-14.607]]]
   ]
-  const label=badge('南 通 り・西 町','MINAMI   •   NISHI','#236b60',paper,{ratio:3.12})
+  // The pole kit mounts its horizontal decal a quarter turn clockwise.
+  // Pre-rotate the artwork so the Japanese characters read top to bottom.
+  const label=paint(768,248,(c,w,h)=>{
+    c.translate(0,h);c.rotate(-HALF)
+    rectangle(c,0,0,h,w,'#236b60')
+    c.lineWidth=5;c.strokeStyle=paper;c.strokeRect(10,10,h-20,w-20)
+    for(const [i,letter] of [...'南通り・西町'].entries())text(c,letter,124,79+i*99,95,paper,175)
+    text(c,'MINAMI',124,661,36,paper,187)
+    text(c,'NISHI',124,706,36,paper,187)
+  })
   for(const [rotation,row] of rows){
     const rig=group(ctx.root);rig.name='山手町・架線'
     infrastructure(rig,(x,z,w,d)=>ctx.nav.block(x,z,w,d,-.231,8.3,'電柱'),{rows:[row],rotations:[rotation],label,lamp:ctx.lamp})
+    for(const [x,z] of row){
+      const plate=group(rig,x,0,z);plate.rotation.y=rotation
+      box(plate,.243,.724,.052,.067,1.98,.125,slate)
+    }
     freeze(rig)
   }
 }
