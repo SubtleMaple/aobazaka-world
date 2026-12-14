@@ -109,7 +109,7 @@ function front(ctx,p,n,s){
   const cab=group(p,s*halfLen,0,0);cab.rotation.y=s*HALF
   box(cab,2.382,.364,.154,0,.149,-.026,green,.04)
   box(cab,2.421,.47,.144,0,.515,-.016,green,.038)
-  box(cab,2.441,.139,.187,0,.768,-.02,cream,.018)
+  box(cab,2.448,.139,.187,0,.768,-.02,cream,.018)
   box(cab,2.431,.056,.182,0,.679,.015,straw,.019)
   box(cab,2.418,.57,.164,0,2.136,-.011,cream,.046)
   box(cab,2.449,.056,.218,0,2.389,-.011,green)
@@ -380,7 +380,7 @@ function platform(ctx,p,n){
     box(p,span*2,rise+.037,run/6,x,h-rise/2-.019,b,'#938575')
     box(p,span*2-.069,.041,.061,x,h-.014,b-run/12+.055,cream)
     if(i%2===1)for(const k of [-1,1])box(p,.251,.037,.029,x+(span-.238)*k,h-.104,b-run/12-.01,warm)
-    n.floor(x,b,span*2+.008,run/6+.006,h,'stair')
+    n.floor(x,b,span*2,run/6+.00002,h,'stair')
   }
   const sign=group(p,5.907,0,z+.051)
   for(const u of [-1.021,1.021])cyl(sign,.049,2.617,u,1.309,0,gateGreen,8)
@@ -399,7 +399,7 @@ function track(p){
   }
   for(const t of [-1,1]){
     box(p,trackW,.082,.091,0,.133,t*.571,iron)
-    box(p,trackW,.045,.064,0,.187,t*.571,steel)
+    box(p,trackW-.009,.045,.064,0,.187,t*.571,steel)
     box(p,.219,.203,1.981,t*7.729,.671,0,iron)
     for(const s of [-1,1]){
       rod(p,[t*7.952,.201,s*.571],[t*7.715,.671,s*.571],.107,iron,8)

@@ -127,12 +127,12 @@ function ascent(ctx,site,lo,hi,shore){
   const ht=height/24,d=.344,rest=9.6-24*d,run=12*d
   for(let i=0;i<24;i++){
     const level=(i+1)*ht,v=-(i+.5)*d-(i>=12?rest:0)
-    n.floor(0,v,2*span+.019,d+.003,level,'stair')
+    n.floor(0,v,2*span,d+.00002,level,'stair')
     box(p,2*span,level+.143,d,0,level/2-.078,v,slate)
     for(let j=-1;j<=1;j++)box(p,(2*span)/3-.009,.079,d-.006,j*2*span/3,level-.039,v,choose(rock))
     box(p,2*span-.037,.027,.048,0,level-.009,v+d/2-.041,'#d3cbb0')
   }
-  n.floor(0,-4.8,2*span+.013,rest+.014,height*.5,'stone')
+  n.floor(0,-4.8,2*span,rest+.00002,height*.5,'stone')
   box(p,2*span,height*.5+.517,rest,0,height*.25-.2585,-4.8,stone)
   for(let i=-2;i<=2;i++)box(p,.022,.007,rest-.016,.663*i,height*.5+.001,-4.8,slate)
   for(const s of [-1,1]){

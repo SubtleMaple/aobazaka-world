@@ -56,7 +56,7 @@ function building(ctx,p,root,n){
     const u=i*.313+doorX,v=-.247-j*.313
     box(p,.306,.014,.307,u,Y+.009,v,(i+j)%2?tile:jade)
   }
-  n.floor(0,-D/2+.058,W,D+.193,Y,'wood')
+  n.floor(0,-D/2,W,D,Y,'wood')
   n.cover(0,-D/2,W,D,H,-.281,'cafe')
   n.block(0,-D+.061,W,.219,-.296,H)
   box(p,W,H,.233,0,H*.5,-D+.043,beige)
@@ -116,9 +116,11 @@ function building(ctx,p,root,n){
     box(p,.171,.219,.232,x,.179,.069,brass)
   }
   box(p,1.938,.151,.238,doorX,2.621,.076,cacao)
-  box(p,1.853,.139,.761,doorX,.043,.414,slate)
-  n.floor(doorX,.428,1.88,.801,.111,'stone')
-  box(p,1.758,.017,.531,doorX,.116,.532,'#71402f')
+  const threshold=.794
+  box(p,1.853,.139,threshold+.015,doorX,.043,threshold/2-.0075,slate)
+  box(p,1.724,.038,.091,doorX,.123,.023,oldGold)
+  n.floor(doorX,threshold/2,1.853,threshold,.1125,'stone')
+  box(p,1.758,.017,.525,doorX,.116,.529,'#71402f')
   for(let i=0;i<5;i++)box(p,1.703,.014,.033,doorX,.12,.34+i*.096,'#945b3a')
   const leaf=group(root,doorX,0,.17)
   box(leaf,1.629,.474,.113,0,.368,0,jade)
