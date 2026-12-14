@@ -278,8 +278,12 @@ export function village(ctx){
   rim(ctx)
   street(ctx)
   stationSquare(ctx)
-  for(const [i,[x,z,a]] of [[160.926,11.244,.086],[173.473,14.562,1.71],[190.533,12.031,3.089],[211.992,40.663,1.529],[238.476,33.372,.132]].entries()){
-    if(i!==3)bike(ctx,x,z,a,i+1)
-  }
+  // Park on the pavement side of each wall, outside gates and planter beds.
+  for(const [x,z,a,variant] of [
+    [160.926,10.742,.064,1],
+    [174.018,14.571,1.593,2],
+    [190.533,10.924,3.089,3],
+    [241.261,33.226,.107,5]
+  ])bike(ctx,x,z,a,variant)
 }
 
