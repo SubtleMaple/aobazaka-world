@@ -91,9 +91,11 @@ export function bore(ctx){
     parts.push([x,p])
   }
   const collar=group(ctx.subway,0,-8.4,33)
+  // Fit slabs between the inner wall faces so the exposed portal ends never overlap.
+  const near=1.758+.193/2,far=6.32-.193/2
   for(const [x,w] of [[14.397,1.206],[COAST+24.27,20.952]]){
     for(const z of [1.758,6.32])box(collar,w,5.16,.193,x,2.04,z,wall)
-    for(const y of [-.47,4.478])box(collar,w,.287,4.691,x,y,4.026,steel)
+    for(const y of [-.47,4.478])box(collar,w,.287,far-near,x,y,(near+far)/2,steel)
     for(const z of [trackZ-.72,trackZ+.72])box(collar,w,.142,.077,x,-.071,z,M.steel)
     for(let d=.298;d<w;d+=.625)box(collar,.22,.19,2.51,x-w/2+d,-.233,trackZ,tunnel)
   }
