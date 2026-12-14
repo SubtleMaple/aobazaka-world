@@ -16,7 +16,7 @@ for(let i=0;i<2;i++)for(const d of positions){
   if(x>=-12.68)entrances.push(x)
 }
 entrances.sort((a,b)=>a-b)
-const zone=[0,COAST]
+const zone=[0,COAST],edge=1.986,screenZ=SITES.metro[2]+edge
 export const names=['青叶坂','水之宫']
 const approach=9.1,cruise=COAST/(run-approach)
 export function trainPosition(t){
@@ -39,21 +39,22 @@ function build(role,opening,notices){
   if(leaves)for(const g of leaves)freeze(g)
   return {car,leaves}
 }
-function platformDoors(ctx,stop){
+function platformDoors(ctx,stop,screens){
   const origin=zone[stop],site=[origin,SITES.metro[1],SITES.metro[2],0]
   const n=ctx.nav.local(site,'青葉線 車内')
   const wall=(x,z,w,d)=>n.block(x,z,w,d,1.12,3.084)
-  const edge=1.986,doors=[]
+  const doors=[]
   let left=-26.142
   for(const x of entrances){
-    wall((left+x-.635)*.5,edge,x-left-.635,.128)
+    screens.push(wall((left+x-.635)*.5,edge,x-left-.635,.128))
     left=x+.635
     for(const s of [-1,1]){
-      const leaf=ctx.nav.dynamic(origin+x+s*.326,33+edge,.654,.102,-7.28,-5.23,'乗降口')
+      const leaf=ctx.nav.dynamic(origin+x+s*.326,screenZ,.654,.102,-7.28,-5.23,'乗降口')
+      screens.push(leaf.body)
       doors.push([leaf,origin+x,s])
     }
   }
-  wall((left+13.64)*.5,edge,13.64-left,.128)
+  screens.push(wall((left+13.64)*.5,edge,13.64-left,.128))
   for(let i=0;i<2;i++){
     const x=first-i*spacing
     n.floor(x,3.49,17.35,3.47,1.147,'train')
@@ -67,7 +68,7 @@ function platformDoors(ctx,stop){
     for(const a of [-1,1])for(const s of [-1,1])wall(x+a*7.88,3.64+s*1.08,1.52,.677)
   }
   return opening=>{
-    for(const [b,cx,s] of doors)b.move(cx+s*(.326+.714*opening),33+edge)
+    for(const [b,cx,s] of doors)b.move(cx+s*(.326+.714*opening),screenZ)
   }
 }
 function modeAt(a,hold){
@@ -77,7 +78,8 @@ function modeAt(a,hold){
 export function service(ctx){
   const p=group(ctx.subway,0,-8.4,33)
   ctx.stock=p
-  const stops=zone.map((x,i)=>({x,i,mode:'away',remaining:0,opening:0,setDoors:platformDoors(ctx,i)}))
+  const screens=[]
+  const stops=zone.map((x,i)=>({x,i,mode:'away',remaining:0,opening:0,setDoors:platformDoors(ctx,i,screens)}))
   const train={t:6,opening:1,x:first,velocity:0,mode:'dwell',holding:false,boarded:false,stops,station:0,side:0}
   const notices=carNotices()
   const second=build('middle',true,notices)
@@ -101,6 +103,27 @@ export function service(ctx){
   }
   p.traverse(o=>o.userData.coach=true)
   const nav=ctx.nav
+  // Keep the track boundary in force even when there is no visible train.
+  // Use the same sliding panels as walking. A flying visitor cannot hover
+  // in the path of the incoming stock by rising above the panels.
+  const projected={x:0,y:-7.26,z:0}
+  train.constrainFlight=(p,r)=>{
+    r=Math.max(r,nav.radius)
+    if(p.y>=-3||Math.abs(p.z-screenZ)>r+.07)return
+    projected.x=p.x;projected.z=p.z
+    for(const wall of screens)nav.project(projected,wall,r)
+    p.x=projected.x;p.z=projected.z
+  }
+  // Navigation stores a carriage floor at both stations, even between
+  // trains. A saved flight origin in a car must resolve to a real platform.
+  train.platformAt=x=>{
+    const station=zone[Number(x>COAST/2)]
+    const exits=entrances.map(d=>station+d).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x))
+    for(const cx of exits){
+      const z=34.31,y=nav.level(cx,z,-7.26)
+      if(Number.isFinite(y)&&nav.lastKind!=='train'&&nav.canFit(cx,z,y))return [cx,y,z]
+    }
+  }
   ctx.train=train
   const action={
     id:'ride',x:0,y:-7.253,z:36.41,radius:3.3,enabled:false,hint:'',tip:'',

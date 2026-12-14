@@ -11,7 +11,7 @@ const flat=(p,w,h,d,x,y,z,col)=>box(p,w,h,d,x,y,z,col,false)
 // slide slightly when the observer moves. No opaque proxy behind the glazing.
 function glazing(p,w,h,x,y,z,rx=0,roof=false,shape=null){
   const material=new T.ShaderMaterial({
-    transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
+    userData:{solid:true},transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
     uniforms:{span:{value:new T.Vector2(w,h)}, roof:{value:roof?1:0}},
     vertexShader:`varying vec2 st;
       varying vec3 eye;

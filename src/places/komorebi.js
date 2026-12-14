@@ -27,7 +27,7 @@ function rooms(n){
   floor(-3.365,-.41,1.48,.781,v=>.12,'stone')
   floor(-3.365,-.57,1.43,.489,.24,'wood')
   // A shorter horizontal run leaves a real landing at the foot of the stair.
-  floor(-1.855,-4.228,2.477,1.04,x=>.24+2.93*clamp((x+3.09)/2.47),'wood')
+  floor(-1.855,-4.228,2.477,1.04,x=>.24+2.93*clamp((x+3.09)/2.47),'wood',2.93/15)
   floor(1.797,-4.223,4.848,1.165,3.17,'wood')
   floor(.025,-2.286,8.11,2.797,3.17,'tatami')
   floor(-3.52,-4.223,.914,1.161,3.17,'wood')

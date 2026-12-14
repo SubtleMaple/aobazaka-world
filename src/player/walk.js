@@ -59,6 +59,12 @@ export function walker(canvas,camera,nav,options={}){
       feet.set(target[0],target[2],target[1])
       pitch=clamp(pitch,-1.41,1.41)
     }else{
+      nav.level(feet.x,feet.z,feet.y)
+      if(nav.lastKind==='train'){
+        const platform=options.world.train?.platformAt(feet.x)
+        if(!platform)return false
+        feet.fromArray(platform)
+      }
       if(!nav.canFit(feet.x,feet.z,feet.y)){home();return true}
       yaw=origin.yaw;pitch=origin.pitch
     }

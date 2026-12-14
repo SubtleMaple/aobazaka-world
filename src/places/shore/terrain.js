@@ -107,7 +107,7 @@ function foreshore(ctx){
   }
   geometry.computeVertexNormals()
   const sand=mesh(ctx.root,geometry,0,0,0,new T.ShaderMaterial({
-    uniforms:ctx.uni,vertexShader:landVS,fragmentShader:header+`
+    userData:{solid:true},uniforms:ctx.uni,vertexShader:landVS,fragmentShader:header+`
     void main(){
       vec2 p=world.xz;
       float d=length(cameraPosition-world);

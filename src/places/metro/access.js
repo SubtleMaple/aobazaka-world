@@ -44,7 +44,7 @@ export function flight(p,n,start,count,h,run,drop,width=2.34){
     box(p,width-.02,rise,.016,0,top-rise/2,z+run-.007,zinc)
     nosing(p,z+run-.123,top,width-.05)
   }
-  n.floor(0,start+len/2,width,len+.003,(_,v)=>h-drop*clamp((v-start)/len),'stair')
+  n.floor(0,start+len/2,width,len+.003,(_,v)=>h-drop*clamp((v-start)/len),'stair',rise)
   for(const s of [-1,1]){
     const x=s*(width/2-.154)
     for(const height of [.73,.97]){

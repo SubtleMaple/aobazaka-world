@@ -3,7 +3,7 @@ import {EYE,WATER_LEVEL,RIVER,POND,SEAM,BOUNDS,clamp} from '../world/plan.js'
 
 // A flying visitor has shoulders and feet. The walking obstacle grid is
 // deliberately taller than many buildings, so use the rendered solids here.
-// Only the glass and paving shaders are solid. The water, mist, leaves,
+// Structural shader materials opt in. Water, mist, leaves,
 // light cones, particles and auxiliary render passes must remain permeable.
 const radius=.18,base=.208,head=EYE-.05,margin=.00003
 const pageSize=32*3
@@ -33,7 +33,7 @@ function solid(o){
   if(!o.isMesh||o.userData.skipSight||o.userData.street)return false
   const m=o.material
   if(!m||!m.visible||m.userData.leaf||m.userData.decal||m.blending===T.AdditiveBlending)return false
-  if(m.isShaderMaterial)return !!(m.userData.paver||m.userData.glass)
+  if(m.isShaderMaterial)return !!(m.userData.paver||m.userData.solid)
   return m.opacity>.08&&m.alphaTest<.5
 }
 
@@ -78,7 +78,7 @@ function resolve(p,t,delta){
   return true
 }
 
-export function airspace({root,subway,nav}){
+export function airspace({root,subway,nav,train}){
   const nodes=[],pool=[],active=[]
   const worldBox=new T.Box3(),query=new T.Box3(),local=new T.Box3()
   const inv=new T.Matrix4(),xf=new T.Matrix4(),v=new T.Vector3(),normal=new T.Vector3()
@@ -172,6 +172,7 @@ export function airspace({root,subway,nav}){
         for(let k=0;k<count;k++)if(resolve(pos,pool[k],step))hit=true
         if(!hit)break
       }
+      train?.constrainFlight(pos,radius)
       // Ground cutouts are made in the street shader. Follow the same
       // station wells and water edges instead of colliding with a full
       // map-sized rectangle spanning every entrance.
@@ -200,9 +201,18 @@ export function airspace({root,subway,nav}){
     nearby(start,target,radius+.03)
     for(const [dx,dz] of [[0,0],[.13,0],[-.13,0],[0,.13],[0,-.13]]){
       ray.origin.set(eye.x+dx,from+base,eye.z+dz)
+      // On stairs the walker follows a continuous ramp, the rendered
+      // treads are discrete. Compare each foot to its own local step.
+      const {x,z}=ray.origin,localFloor=nav.level(x,z,y)
+      let limit=y+.135
+      for(const f of nav.surfaces.at(x,z)){
+        if(!f.riser||x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue
+        const h=typeof f.h==='function'?f.h(x,z):f.h
+        if(Math.abs(h-localFloor)<.001)limit=h+f.riser+.032
+      }
       for(let k=0;k<count;k++){
         const t=pool[k]
-        if(ray.intersectTriangle(t.a,t.b,t.c,false,v)&&v.y>y+.135)return false
+        if(ray.intersectTriangle(t.a,t.b,t.c,false,v)&&v.y>limit)return false
       }
     }
     return true

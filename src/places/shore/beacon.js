@@ -185,7 +185,7 @@ function helix(ctx,p,n){
       const r=Math.hypot(u,v)
       if(r<1.52||r>3.431)return -Infinity
       return H*.5*(lap+bearing(u,v)/tau)
-    },'stone')
+    },'stone',dy)
   }
   // Terminate the shaft inside the lantern base, below the final tread.
   cyl(p,1.512,H-.006,0,(H-.006)/2,0,'#39606b',32)

@@ -132,7 +132,7 @@ function steps(p,n){
     if(j%3===0)box(p,.054,.822,.059,x,y+.367,-4.694,old)
   }
   beam(p,[stairA,down+.84,-4.71],[stairB,up+.84,-4.71],.066,.057,rich)
-  n.floor((stairA+stairB)/2,-5.176,run+.018,1.167,(u)=>down+(up-down)*clamp((u-stairA)/run),'wood')
+  n.floor((stairA+stairB)/2,-5.176,run+.018,1.167,(u)=>down+(up-down)*clamp((u-stairA)/run),'wood',rise)
   n.block((stairA+stairB)/2,-4.617,run+.066,.143,down-.1,up+.876)
   n.block(stairB-.032,-5.174,.066,1.149,down-.12,up-.336)
   n.block(stairA+.012,-5.172,.082,1.081,up-.241,up+.9)
