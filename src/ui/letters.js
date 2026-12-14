@@ -98,9 +98,9 @@ export function letters(destinations){
             <div class="actions" id="journey">
               <button id="manual">${ico('guide')}指路</button>
               <button id="lead" class="primary">${ico('resume')}自动带路</button>
-              <button id="fly-to" title="进入自由视角，直接查看所选机位">${ico('plane')}飞到这里</button>
+              <button id="fly-to" title="开发版定位工具，直接跳到所选机位">${ico('target')}定位机位</button>
             </div>
-            <div id="flight-note" class="foot" hidden><h3>自由视角</h3><p>飞行时可以穿过建筑查看细节。点「落地」在脚下的空地开始散步，或返回原来的步行位置。落地后即可互动、集章和使用自动带路。</p></div>
+            <div id="flight-note" class="foot" hidden><h3>自由飞行</h3><p>飞行时可以越过屋顶，进屋请走门。点「落地」在脚下的空地开始散步，点「返回」回到起飞点。落地后即可互动、集章和使用自动带路。</p></div>
             ${vignette}
             <div id="tours"><h3>沿途漫步<span>多站自动带路</span></h3>
               ${tours.map(([name,title,desc,n])=>`<button data-tour="${name}"><div><b>${title}</b><small>${desc}</small></div><span>${n}站</span>${ico('next')}</button>`).join('')}
@@ -130,8 +130,8 @@ export function letters(destinations){
         <div data-page="help" hidden class="open-page">
           <div class="page-title"><h2>散步手帖 <span>青葉坂の歩き方</span></h2></div>
           <div id="controls">${hints.map(([key,desc])=>`<div><b>${key}</b><span>${desc}</span></div>`).join('')}</div>
-          <div class="foot"><h3>自由视角</h3><p>按 V 自由飞行，再按 V 返回。WASD 沿视线移动，E 上升，Q 下降。滚轮或加减键调速，按住 Shift 加速，按住空格微移。触屏可按住右侧箭头升降。</p>
-          <p>在地图选一个景点，点「飞到这里」直达机位。按 C 查看坐标，按 Y 复制机位链接。按 L 落到脚下可步行的位置，继续探索和集章。乘车时可以离开车厢观察，到站后再落地。</p></div>
+          <div class="foot"><h3>自由飞行</h3><p>按 V 起飞，再按 V 在下方空地落地。WASD 沿视线移动，E 上升，Q 下降。滚轮或加减键调速，按住 Shift 加速，按住空格微移。触屏可按住右侧箭头升降。</p>
+          <p>可以飞越屋顶，也可以经过门洞、沿楼梯进入车站。按 C 查看坐标，按 Y 复制机位链接。落地后可互动、集章。若脚下是屋顶或水面，按 B 返回起飞点。</p></div>
           <div class="foot"><h3>触屏漫游</h3><p>左半屏拖动行走，拉远加速。右半屏滑动环顾，点按左上角手帖查看地图。靠近物件时，点按下方提示即可互动。</p></div>
           <div class="foot"><h3>步行与乘车</h3><p>在地图上方切换青叶坂和水之宫。点编号、地名或印章选目的地。自动带路会走过八幡隧道，按方向键或拖动画面可接管，按 P 继续前往当前一站。</p>
           <p>「从山里去看海」会带你走到站台、等车和乘车。途中可以环顾，到站后继续自动步行。</p>

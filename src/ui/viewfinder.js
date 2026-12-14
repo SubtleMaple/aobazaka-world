@@ -4,21 +4,22 @@ import './viewfinder.css'
 export const flightControls=ico=>`
   <div id="trail-tools">
     <button class="hud-item" id="atlas" title="散步手帖 (Tab)" aria-label="打开散步手帖">${ico('book')}<span>手帖</span><kbd>Tab</kbd></button>
-    <button class="hud-item" id="flight" title="自由视角 (V)" aria-pressed="false">${ico('plane')}<span id="flight-label">自由视角</span><kbd>V</kbd></button>
+    <button class="hud-item" id="flight" title="自由飞行 (V)" aria-pressed="false">${ico('plane')}<span id="flight-label">自由飞行</span><kbd>V</kbd></button>
   </div>
   <div id="viewfinder" hidden>
-    <div id="flight-tools" class="hud-item" role="group" aria-label="自由视角工具">
+    <div id="flight-tools" class="hud-item" role="group" aria-label="自由飞行工具">
       <button id="slower" title="减速 (−)" aria-label="减速">−</button>
       <span id="speed" title="滚轮或加减键调速"></span>
       <button id="faster" title="加速 (+)" aria-label="加速">+</button>
       <button id="inspect" aria-pressed="false" title="显示机位与复制链接 (C)" aria-label="显示机位与复制链接">${ico('target')}<kbd>C</kbd></button>
-      <button id="land" title="在镜头下方落地 (L)">落地<kbd>L</kbd></button>
+      <button id="return-flight" title="返回起飞位置 (B)">返回<kbd>B</kbd></button>
     </div>
     <div id="readout" class="hud-item" hidden>
       <div><span id="axis"></span><span id="angles"></span></div>
       <button id="copy-view" title="复制含机位、时刻和天气的链接 (Y)">${ico('link')}复制机位</button>
       <input id="view-url" aria-label="机位链接" readonly hidden>
     </div>
+    <span id="crosshair" aria-hidden="true"></span>
     <div id="lift" role="group" aria-label="升降">
       <button id="ascend" class="hud-item" aria-label="按住上升" title="按住上升 (E)">${ico('up')}<kbd>E</kbd></button>
       <button id="descend" class="hud-item" aria-label="按住下降" title="按住下降 (Q)">${ico('down')}<kbd>Q</kbd></button>
@@ -48,7 +49,7 @@ export function viewfinder({walk,world,sky,notice,touch,$,put,on,active}){
     const free=walk.flying
     held=null
     url.hidden=true
-    const label=free?(world.nav.ride?'回车厢':'回原位'):'自由视角'
+    const label=free?'落地':'自由飞行'
     put('flight-label',label)
     $('flight').title=label+' (V)'
     active($('flight'),free)
@@ -59,25 +60,21 @@ export function viewfinder({walk,world,sky,notice,touch,$,put,on,active}){
     if(free)frame()
   }
   function toggle(){
-    if(walk.flying){
-      walk.exitFlight()
-      notice(world.nav.ride?'已回到车厢':'已回到步行位置')
-    }else{
-      walk.fly()
-      notice(touch?'左侧移动 · 右侧环顾 · 按住箭头升降 · 手帖可选机位':
-        'WASD 飞行　E / Q 升降　滚轮调速　空格慢移　L 落地',4800)
-    }
+    if(walk.flying){land();return}
+    if(!walk.fly()){notice('列车行驶中，请到站后再起飞');return}
+    notice(touch?'左侧移动 · 右侧环顾 · 按住箭头升降 · 左上角落地':
+      'WASD 飞行　E / Q 升降　滚轮调速　空格慢移　V 落地',4800)
   }
   function jump(place,index){
     const [name,at,aim]=place.points[index]
-    walk.fly(pointView(at,aim))
-    notice(place.name+' · '+name+(touch?'　点「落地」开始走':'　L 落地　V 返回'),3150)
+    if(!walk.fly(pointView(at,aim))){notice('请先下车');return}
+    notice(place.name+' · '+name+(touch?'　点「落地」开始走':'　V 落地　B 返回'),3150)
   }
   function land(){
     if(!walk.flying)return
     if(world.nav.ride){notice('乘车中，可先返回车厢或等到站后落地');return}
     if(walk.exitFlight(true))notice('已落地 · 继续步行')
-    else notice('脚下没有可达的空地，请移到路面或站台上方')
+    else notice('脚下有阻挡或没有步道，请飞到空地上方，或'+(touch?'点「返回」':'按 B 返回'))
   }
   function inspect(){
     const panel=$('readout')
@@ -120,7 +117,10 @@ export function viewfinder({walk,world,sky,notice,touch,$,put,on,active}){
     button.oncontextmenu=e=>e.preventDefault()
   }
   on('flight',toggle)
-  on('land',land)
+  function back(){
+    if(walk.exitFlight())notice('已返回步行位置')
+  }
+  on('return-flight',back)
   on('inspect',inspect)
   on('copy-view',copy)
   on('slower',()=>controls.faster(-1))
@@ -132,6 +132,7 @@ export function viewfinder({walk,world,sky,notice,touch,$,put,on,active}){
       case 'KeyC':inspect();break
       case 'KeyY':copy();break
       case 'KeyL':land();break
+      case 'KeyB':back();break
       case 'Equal':case 'NumpadAdd':controls.faster(1);break
       case 'Minus':case 'NumpadSubtract':controls.faster(-1);break
       case 'KeyE':case 'KeyU':case 'KeyP':case 'KeyX':break
@@ -141,7 +142,7 @@ export function viewfinder({walk,world,sky,notice,touch,$,put,on,active}){
   }
   function restore(){
     const pose=readView(location.hash)
-    if(!pose)return
+    if(!pose||world.nav.ride)return
     if(pose.hour!==undefined){
       sky.state.flow=false
       sky.hour(pose.hour,true)

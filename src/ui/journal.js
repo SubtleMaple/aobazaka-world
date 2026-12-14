@@ -115,6 +115,8 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     clearTimeout(noticeTimer)
     noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),duration)
   }
+  // Keep the optional jump tool separate from continuous flight.
+  $('fly-to').hidden=!qa
   const finder=viewfinder({walk,world,sky,notice,touch,$,put,on,active})
   function thumb(position){
     $('thumb').hidden=!position

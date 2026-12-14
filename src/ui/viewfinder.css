@@ -5,7 +5,7 @@
 #hud #flight-tools button {height:100%;min-width:38px;gap:6px}
 #hud #slower,#hud #faster {font:20px Arial,sans-serif}
 #speed {width:58px;text-align:center;color:#ffe3b9;font:13px/1.3 Consolas,monospace;white-space:nowrap}
-#hud #inspect,#hud #land {padding:0 12px;border-left:1px solid #ffefd540}
+#hud #inspect,#hud #return-flight {padding:0 12px;border-left:1px solid #ffefd540}
 #inspect svg {width:19px}
 #hud #readout {position:absolute;right:var(--inset);top:calc(var(--top) + 49px);padding:10px 13px;gap:12px;flex-wrap:wrap}
 #readout span {display:block;font:12px/1.55 Consolas,"Microsoft YaHei",monospace;white-space:pre}
@@ -13,6 +13,7 @@
 #hud #copy-view {height:34px;font-size:12px;gap:6px;padding-left:12px;border-left:1px solid #ffefd540}
 #copy-view .ico {width:17px}
 #hud #view-url {width:100%;padding:5px;pointer-events:auto;user-select:text;-webkit-user-select:text}
+#readout:not([hidden])+#crosshair {position:absolute;left:50%;top:50%;width:19px;height:19px;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px #000);background:linear-gradient(transparent 9px,#fff3d8 9px 10px,transparent 10px),linear-gradient(90deg,transparent 9px,#fff3d8 9px 10px,transparent 10px);mask:radial-gradient(transparent 3px,#000 4px)}
 #lift {position:absolute;right:var(--inset);top:54%;transform:translateY(-50%);display:grid;gap:8px}
 #hud #lift button {width:47px;height:58px;flex-direction:column;gap:4px;touch-action:none;-webkit-touch-callout:none}
 #hud #lift button:active {background:#27685fea;color:#ffce9d}
@@ -33,7 +34,7 @@
 }
 @media(max-width:560px){
   #hud #trail-tools:has(~ #bearing:not([hidden])),#hud #trail-tools:has(~ #train-info:not([hidden])) {flex-direction:column;align-items:flex-start}
-  #hud #flight-tools #land,#hud #flight-tools #inspect {padding:0 9px}
+  #hud #flight-tools #return-flight,#hud #flight-tools #inspect {padding:0 9px}
 }
 @media(max-width:420px){
   #hud #trail-tools {gap:6px}
@@ -46,7 +47,7 @@
   #hud #trail-tools #flight.active .ico {display:none}
   #hud #flight-tools button {min-width:31px}
   #speed {width:47px;font-size:11px}
-  #hud #flight-tools #land,#hud #flight-tools #inspect {padding:0 5px}
+  #hud #flight-tools #return-flight,#hud #flight-tools #inspect {padding:0 5px}
   #hud #trail-tools #flight.active {padding:0 6px}
   #hud #readout {gap:4px;padding:6px}
   #readout span {font-size:11px}
