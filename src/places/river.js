@@ -129,28 +129,31 @@ function motorBridge(ctx,root){
   const [north,south]=CROSSINGS[1],z=(north+south)/2,depth=south-north
   const cx=(west+east)/2,width=east-west,H=bridgeHeight
   root.name='翡翠橋'
+  const under=group(ctx.root)
+  under.name='翡翠橋・桁下'
   // Shear each solid, including its end faces, to the road profile.
   // Mitres then meet on a vertical plane even at the two changes of grade.
-  function band(start,finish,high,low,d,at,mat){
+  function band(start,finish,high,low,d,at,mat,parent=root){
     const cuts=[start,...[top,end].filter(x=>x>start&&x<finish),finish]
     for(let j=1;j<cuts.length;j++){
       const a=cuts[j-1],b=cuts[j],delta=H(b)-H(a)
       const x=(a+b)/2,y=(H(a)+H(b)+high+low)/2
-      if(Math.abs(delta)<.00001)box(root,b-a,high-low,d,x,y,at,mat)
+      if(Math.abs(delta)<.00001)box(parent,b-a,high-low,d,x,y,at,mat)
       else{
         const geo=new T.BoxGeometry(b-a,high-low,d)
         geo.applyMatrix4(new T.Matrix4().makeShear(delta/(b-a),0,0,0,0,0))
-        mesh(root,geo,x,y,at,mat)
+        mesh(parent,geo,x,y,at,mat)
       }
     }
   }
+  const soffit=(...args)=>band(...args,under)
   // The full-depth girders run from a bearing over the water to the
   // east abutment. A much shorter slab spans the walk on the west side.
   nav.hole(cx,z,width,depth)
   nav.floor(cx,z,width,depth,H,'road')
   nav.cover(39.29,z,2.58,depth,rise-.29,-3.3,'underbridge')
   nav.cover(44.29,z,7.42,depth,-.55,-3.3,'underbridge')
-  band(west,east,-.012,-.232,depth,z,'#878c83')
+  soffit(west,east,-.012,-.232,depth,z,'#878c83')
   // Fill the landings down to grade without filling the path or river.
   for(const [a,b] of [[west,top],[top,38],[48,east]]){
     const geo=new T.BoxGeometry(b-a,1,depth-.016)
@@ -160,25 +163,25 @@ function motorBridge(ctx,root){
       pos.setY(i,pos.getY(i)>0?H(x)-.157:-.24)
     }
     geo.computeVertexNormals()
-    mesh(root,geo,(a+b)/2,0,z,'#727972')
+    mesh(under,geo,(a+b)/2,0,z,'#727972')
   }
-  box(root,.134,.586,depth-.034,37.997,.14,z,slate)
+  box(under,.134,.586,depth-.034,37.997,.14,z,slate)
   const pier=40.945
-  box(root,.509,.395,depth-.048,pier,.239,z,slate)
+  box(under,.509,.395,depth-.048,pier,.239,z,slate)
   for(const Z of [z-4.64,z,z+4.64]){
-    box(root,.368,3.38,.531,pier,-1.637,Z,'#858783',.021)
-    box(root,.554,.25,.683,pier,-2.987,Z,'#4d5a55',.019)
-    box(root,.471,.148,.74,pier,-.022,Z,iron)
+    box(under,.368,3.38,.531,pier,-1.637,Z,'#858783',.021)
+    box(under,.554,.25,.683,pier,-2.987,Z,'#4d5a55',.019)
+    box(under,.471,.148,.74,pier,-.022,Z,iron)
   }
   for(let j=-2;j<=2;j++){
-    band(pier,48.074,-.215,-.54,.149,z+j*2.37,iron)
-    band(pier,48.089,-.534,-.582,.244,z+j*2.37,slate)
+    soffit(pier,48.074,-.215,-.54,.149,z+j*2.37,iron)
+    soffit(pier,48.089,-.534,-.582,.244,z+j*2.37,slate)
   }
   // Low-profile luminaires sit flat against the soffit. Conduit runs
   // along the margin of the wall instead of across the walking line.
   for(const X of [38.64,39.895])for(const Z of [6.9,11.97]){
-    box(root,.606,.025,.241,X,rise-.241,Z,slate)
-    box(root,.534,.034,.187,X,rise-.269,Z,lamp('#ffeac9',1.69))
+    box(under,.606,.025,.241,X,rise-.241,Z,slate)
+    box(under,.534,.034,.187,X,rise-.269,Z,lamp('#ffeac9',1.69))
     ctx.lamp(X,rise-.81,Z,'#ffd08e',.8,3.3)
   }
   for(const s of [-1,1]){
@@ -203,27 +206,31 @@ function motorBridge(ctx,root){
     }
     for(const x of [37.66,48.34]){
       const h=H(x)
-      box(root,.51,1.081,.551,x,h+.477,edge,'#777978',.018)
-      box(root,.589,.111,.622,x,h+1.054,edge,'#878379',.019)
+      box(root,.51,1.293,.551,x,h+.583,edge,'#777978',.018)
+      box(root,.589,.111,.622,x,h+1.266,edge,'#878379',.019)
       const t=badge('翡翠橋','KAWASEMI','#232f37','#d6ba72',{ratio:1.57,mincho:true})
-      panel(root,.402,.255,x,h+.79,edge-s*.278,t,s>0?Math.PI:0,0,.17)
+      panel(root,.402,.255,x,h+.85,edge-s*.278,t,s>0?Math.PI:0,0,.17)
     }
     // Return the approach cheek plates into the bank rather than leaving
     // an open lip between the asphalt, kerb and sloped rails.
     band(west,east,.088,-.071,.095,z+s*5.068,slate)
-    band(37.75,48.25,.017,-.259,.109,z+s*5.115,post)
-    band(37.75,48.25,-.187,-.232,.137,z+s*5.12,iron)
+    soffit(37.75,48.25,.017,-.259,.109,z+s*5.115,post)
+    soffit(37.75,48.25,-.187,-.232,.137,z+s*5.12,iron)
     for(let j=0;j<=10;j++){
       const x=38+j
-      box(root,.044,.249,.152,x,H(x)-.112,z+s*5.115,iron)
+      box(under,.044,.249,.152,x,H(x)-.112,z+s*5.115,iron)
     }
     for(const x of [39.45,42.5,46.49]){
       // Keep the light and housing clear of the bands and the rivet ribs.
-      band(x-.4,x+.4,-.023,-.161,.118,z+s*5.191,iron)
-      band(x-.344,x+.344,-.05,-.129,.051,z+s*5.261,lampMat)
+      soffit(x-.4,x+.4,-.023,-.161,.118,z+s*5.191,iron)
+      soffit(x-.344,x+.344,-.05,-.129,.051,z+s*5.261,lampMat)
       ctx.lamp(x,H(x)-.29,z+s*5.52,'#ffc47d',1,3.8)
     }
   }
+  // The street mirror looks up through the pavement. It must not see
+  // the underside of its own deck. The river reflection still needs it.
+  freeze(under)
+  under.traverse(o=>{if(o.isMesh)o.userData.belowRoad=true})
 }
 
 function moonBridge(ctx,p,z,red){

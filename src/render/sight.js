@@ -93,7 +93,7 @@ export function sight(ctx){
     else if(size<.4)limit=30
     else if(size<.95)limit=43
     else if(size<3.2)limit=66
-    const noRefl=o.isLineSegments||bounds.max.y<.05||o.material.isShaderMaterial||noMirror.has(o)
+    const noRefl=o.isLineSegments||o.userData.belowRoad||bounds.max.y<.05||o.material.isShaderMaterial||noMirror.has(o)
     if(size>49&&!noRefl&&!g.userData.ranges&&!g.userData.distant){
       // Large skyline geometry must stay visible but is outside the useful
       // reflection footprint except at its near end.
