@@ -68,7 +68,7 @@ export function letters(destinations){
   <div id="shade" hidden>
     <section id="journal" role="dialog" aria-modal="true" aria-label="青叶坂散步手帖" tabindex="-1">
       <header>
-        <div class="logo">${seal}<div><b>青葉坂</b><small>AOBAZAKA</small></div></div>
+        <div class="logo" id="crest">${seal}<div><b>青葉坂</b><small>AOBAZAKA</small></div></div>
         <nav>${[['map','地图'],['stamp','集章'],['air','光景'],['help','操作']].map(([name,label])=>`<button data-tab="${name}">${label}</button>`).join('')}</nav>
         <button class="cross" aria-label="收起手帖" title="收起 (Esc)" data-close>${ico('close')}</button>
       </header>
@@ -130,7 +130,7 @@ export function letters(destinations){
         <div data-page="help" hidden class="open-page">
           <div class="page-title"><h2>散步手帖 <span>青葉坂の歩き方</span></h2></div>
           <div id="controls">${hints.map(([key,desc])=>`<div><b>${key}</b><span>${desc}</span></div>`).join('')}</div>
-          <div class="foot"><h3>自由飞行</h3><p>按 V 起飞，再按 V 在下方空地落地。WASD 沿视线移动，E 上升，Q 下降。滚轮或加减键调速，按住 Shift 加速，按住空格微移。触屏可按住右侧箭头升降。</p>
+          <div class="foot" id="flight-help" hidden><h3>自由飞行</h3><p>按 V 在脚下空地落地。WASD 沿视线移动，E 上升，Q 下降。滚轮或加减键调速，按住 Shift 加速，按住空格微移。触屏可按住右侧箭头升降。</p>
           <p>可以飞越屋顶，也可以经过门洞、沿楼梯进入车站。按 C 查看坐标，按 Y 复制机位链接。落地后可互动、集章。若脚下是屋顶或水面，按 B 返回起飞点。</p></div>
           <div class="foot"><h3>触屏漫游</h3><p>左半屏拖动行走，拉远加速。右半屏滑动环顾，点按左上角手帖查看地图。靠近物件时，点按下方提示即可互动。</p></div>
           <div class="foot"><h3>步行与乘车</h3><p>在地图上方切换青叶坂和水之宫。点编号、地名或印章选目的地。自动带路会走过八幡隧道，按方向键或拖动画面可接管，按 P 继续前往当前一站。</p>

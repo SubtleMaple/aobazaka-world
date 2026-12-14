@@ -117,7 +117,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
   }
   // Keep the optional jump tool separate from continuous flight.
   $('fly-to').hidden=!qa
-  const finder=viewfinder({walk,world,sky,notice,touch,$,put,on,active})
+  const finder=viewfinder({walk,world,sky,notice,touch,$,put,on,active,qa,close:()=>togglePanel('')})
   function thumb(position){
     $('thumb').hidden=!position
     if(!position)return

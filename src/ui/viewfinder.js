@@ -4,7 +4,7 @@ import './viewfinder.css'
 export const flightControls=ico=>`
   <div id="trail-tools">
     <button class="hud-item" id="atlas" title="散步手帖 (Tab)" aria-label="打开散步手帖">${ico('book')}<span>手帖</span><kbd>Tab</kbd></button>
-    <button class="hud-item" id="flight" title="自由飞行 (V)" aria-pressed="false">${ico('plane')}<span id="flight-label">自由飞行</span><kbd>V</kbd></button>
+    <button class="hud-item" id="flight" hidden title="自由飞行 (V)" aria-pressed="false">${ico('plane')}<span id="flight-label">自由飞行</span><kbd>V</kbd></button>
   </div>
   <div id="viewfinder" hidden>
     <div id="flight-tools" class="hud-item" role="group" aria-label="自由飞行工具">
@@ -28,10 +28,21 @@ export const flightControls=ico=>`
 
 // The view is disposable. A saved link restores a camera and the sky but
 // never a journey, a stamp, a player position or a pending interaction.
-export function viewfinder({walk,world,sky,notice,touch,$,put,on,active}){
+export function viewfinder({walk,world,sky,notice,touch,$,put,on,active,qa,close}){
   const controls=walk.flight
   const url=$('view-url')
   let held=null,previousSpeed=0
+  let armed=-Infinity,lastMark=-Infinity,marks=0
+  // No first-run hint or permanent unlock. The inspection copy keeps a
+  // single-key shortcut, and the regular town keeps its walking HUD.
+  on('crest',()=>{
+    if(walk.flying)return
+    const now=performance.now()
+    marks=now-lastMark<700?marks+1:1
+    lastMark=now
+    if(marks===3){marks=0;close();toggle()}
+  })
+  addEventListener('blur',()=>{armed=lastMark=-Infinity;marks=0})
   function frame(){
     if(previousSpeed!==controls.speed){
       previousSpeed=controls.speed
@@ -51,6 +62,7 @@ export function viewfinder({walk,world,sky,notice,touch,$,put,on,active}){
     url.hidden=true
     const label=free?'落地':'自由飞行'
     put('flight-label',label)
+    $('flight').hidden=$('flight-help').hidden=!qa&&!free
     $('flight').title=label+' (V)'
     active($('flight'),free)
     $('viewfinder').hidden=!free
@@ -126,7 +138,14 @@ export function viewfinder({walk,world,sky,notice,touch,$,put,on,active}){
   on('slower',()=>controls.faster(-1))
   on('faster',()=>controls.faster(1))
   function key(code){
-    if(code==='KeyV'){toggle();return true}
+    if(code==='KeyV'){
+      const now=performance.now()
+      if(!qa&&!walk.flying&&now-armed>560){armed=now;return true}
+      armed=-Infinity
+      toggle()
+      return true
+    }
+    armed=-Infinity
     if(!walk.flying)return false
     switch(code){
       case 'KeyC':inspect();break
@@ -150,5 +169,6 @@ export function viewfinder({walk,world,sky,notice,touch,$,put,on,active}){
     }
     walk.fly(pose)
   }
+  show()
   return {show,frame,jump,key,restore}
 }

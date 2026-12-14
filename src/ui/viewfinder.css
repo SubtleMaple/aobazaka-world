@@ -1,3 +1,6 @@
+#crest {touch-action:manipulation}
+@keyframes lift-off {from{transform:translate(-5px,5px) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:no-preference){#hud #flight.active .ico {animation:lift-off .38s ease-out}}
 #hud #flight .ico {width:19px;height:19px;color:#ffdaa3}
 #hud #flight.active,#hud #inspect.active {background:#185354e0;color:#ffe4b9}
 #viewfinder {--inset:max(19px,env(safe-area-inset-right));--top:max(18px,env(safe-area-inset-top))}
