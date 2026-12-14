@@ -34,7 +34,7 @@ const world=selection.length===1&&selection[0]==='--world'
 // A checkout of the playable world does not need the separately rendered
 // photo guide. Keep this report distinct from the archival release suite.
 const suite=world?[
- ['placement','placement-test'],['shell','metro-shell-test'],['depth','depth-test'],
+ ['placement','placement-test'],['bridge','bridge-test'],['shell','metro-shell-test'],['depth','depth-test'],
  ['motion','depth-walk'],['keys','keys-test'],...jobs.filter(([label])=>label!=='guidebook')
 ]:jobs.filter(([label])=>!selection.length||selection.includes(label))
 const report=world?'world':selection.length?'subset':'report'

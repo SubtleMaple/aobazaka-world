@@ -2,6 +2,7 @@ import './geometry-canvas.mjs'
 import * as T from 'three'
 import assert from 'node:assert/strict'
 import {Navigation} from '../src/player/navigation.js'
+import {infrastructure} from '../src/districts/seven-rain/street.js'
 import {riverside} from '../src/places/river.js'
 import {bridgeHeight,ROAD_BRIDGE} from '../src/world/plan.js'
 import {streetGeometry} from '../src/render/ground.js'
@@ -9,6 +10,8 @@ import {streetGeometry} from '../src/render/ground.js'
 const nav=new Navigation(),root=new T.Group(),noop=()=>{}
 const garden={stone:noop,shrub:noop,tree:noop}
 riverside({nav,root,garden,land:{disk:noop},lamp:noop,dry:noop,uni:{}},{})
+// The western approaches share sidewalks with the utility poles.
+infrastructure(root,(x,z,w,d)=>nav.block(x,z,w,d,-.3,8,'電柱'))
 root.updateMatrixWorld(true)
 const solids=[]
 root.traverse(o=>{if(o.isMesh&&!o.material.transparent)solids.push(o)})
@@ -56,7 +59,7 @@ const asphalt=new T.Mesh(streetGeometry())
 asphalt.material.side=T.DoubleSide
 for(const z of [5.22,9.5,13.78]){
   const height=x=>bridgeHeight(x)+(z!==9.5&&x>=west&&x<=east?curb:0)
-  traverse(west-.4,z,east+.4,z,height)
+  traverse(west-1.25,z,east+.4,z,height)
   assert.equal(nav.shelter(39.27,quay,z),'underbridge')
   assert.equal(nav.shelter(39.27,height(39.27),z),'open')
   assert.equal(nav.level(39.27,z,0),-Infinity,'phantom floor between levels')

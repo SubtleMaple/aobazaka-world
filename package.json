@@ -8,7 +8,7 @@
     "test": "npm run build && npm run test:placement && npm run test:depth && node scripts/detail-test.mjs && node scripts/check.mjs",
     "test:routes": "node scripts/stroll.mjs && node scripts/transfer-test.mjs",
     "test:rail": "node scripts/platform-test.mjs && node scripts/transit.mjs",
-    "test:placement": "node scripts/placement-test.mjs && node scripts/metro-shell-test.mjs",
+    "test:placement": "node scripts/placement-test.mjs && node scripts/bridge-test.mjs && node scripts/metro-shell-test.mjs",
     "test:depth": "node scripts/depth-test.mjs",
     "test:depth-walk": "node scripts/depth-walk.mjs",
     "test:world": "npm run build && node scripts/accept.mjs --world",
