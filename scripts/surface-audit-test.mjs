@@ -73,6 +73,14 @@ assert.equal(world.nav.lastKind,'wood')
 check('underground',0,[plane(red).rotateX(Math.PI/2),plane(blue).rotateX(Math.PI/2)],{world})
 check('inside solid',0,[plane(red),plane(blue),box(paint('green'),2,2,2,0,0,0)],{world})
 
+const roofPair=[plane(red),plane(blue)]
+for(const roof of roofPair){roof.rotateX(-Math.PI/2);roof.position.y=8}
+check('roof hidden from footpaths',0,roofPair,{world})
+const [roofHit]=check('roof visible from flight',1,roofPair,{world,flightViews:true})
+assert.equal(roofHit.flying,true)
+assert.ok(roofHit.eye[1]>8)
+check('no free eye inside a roof sandwich',0,[...roofPair,box(paint('black'),90,.2,90,0,8.44,0)],{world,flightViews:true})
+
 // A clipped polygon must keep its own vertices after the next triangles
 // have been read. Probe a partially covered patch away from the last pair.
 const partial=check('partially covered',2,[plane(red),plane(blue),plane(paint('black'),0,.001,.8),

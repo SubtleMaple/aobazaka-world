@@ -314,7 +314,36 @@ function *samples(hit){
   }
 }
 
-function confirm(cluster,nav,clear){
+// A person can now look down on the roofs. Require a clear descent from
+// open sky for the visitor's full height and shoulder span, not just an eye
+// inside a sealed room. Geometry hidden under the roof stays out of scope.
+function *airEyes(p,n,nav){
+  if(!nav?.bounds||p.y<-.1)return
+  const [west,east,north,south]=nav.bounds
+  const base=Math.atan2(n.x,n.z)
+  for(const r of [1.9,4.2,9.6]){
+    for(const da of [0,1,-1,2,-2,3]){
+      const x=p.x+r*Math.sin(base+da),z=p.z+r*Math.cos(base+da)
+      if(x<=west+.2||x>=east-.2||z<=north+.2||z>=south-.2)continue
+      const y=Math.max(EYE+.22,p.y+(n.y<-.35?-.91:r*.73+.96))
+      const eye=new T.Vector3(x,y,z)
+      if(y>=63||n.dot(tmp.subVectors(eye,p))<.115*tmp.length())continue
+      yield eye
+    }
+  }
+}
+const overhead=new T.Vector3(0,1,0)
+const shoulders=[[0,0],[.17,0],[-.17,0],[0,.17],[0,-.17]]
+function openAbove(eye,clear){
+  const a=new T.Vector3(),b=new T.Vector3()
+  for(const [dx,dz] of shoulders){
+    a.set(eye.x+dx,64,eye.z+dz)
+    b.set(a.x,eye.y-EYE,a.z)
+    if(!clear(a,b,overhead))return false
+  }
+  return true
+}
+function confirm(cluster,nav,clear,flying=false){
   const {hits}=cluster
   // Test the largest overlap first, then spread probes across longer runs.
   const limit=Math.min(5,hits.length)
@@ -323,13 +352,13 @@ function confirm(cluster,nav,clear){
     for(const n of h.both?[h.n,h.n.clone().negate()]:[h.n]){
       for(const p of samples(h)){
         if(!h.keep(p))continue
-        for(const eye of eyes(p,n,nav)){
-          if(!clear(eye,p,n))continue
+        for(const eye of (flying?airEyes:eyes)(p,n,nav)){
+          if(!clear(eye,p,n)||flying&&!openAbove(eye,clear))continue
           const severity=!h.masked&&cluster.area>=.004?'error':'warning'
           const mm=+(h.delta*1000).toFixed(5)
           const area=+cluster.area.toFixed(6)
           const names=[...new Set(h.pair.map(m=>m.name))].join('、')
-          return {kind:'surface',severity,position:point(p),normal:point(n),eye:point(eye),
+          return {kind:'surface',severity,position:point(p),normal:point(n),eye:point(eye),flying,
             message:'「'+names+'」存在视线可达的异色或异材质重面，候选面积 '+area+' 平方米'+(h.masked?'，需核对贴图透明区':'')+'。',
             area,areaAtSample:+h.area.toFixed(6),maxGapMmAtSample:mm,pairs:hits.length,materials:h.pair,
             bounds:[point(cluster.bounds.min),point(cluster.bounds.max)],alphaTest:h.masked}
@@ -344,13 +373,16 @@ export function auditSurfaces(input){
   const index=indexScene(draws(input,stats),stats)
   const groups=clusters(overlaps(index,stats))
   stats.clusters=groups.length
+  stats.flightChecks=!!input.flightViews
+  stats.airborne=0
   const clear=visibility(index,stats),findings=[],nav=input.world?.nav
   // Navigation.canFit queries the current floor and writes lastKind. Leave
   // the navigation object unchanged for subsequent checks and retries.
   const hadKind=nav&&Object.hasOwn(nav,'lastKind'),lastKind=nav?.lastKind
   try{
     for(const c of groups){
-      const finding=confirm(c,nav,clear)
+      const finding=confirm(c,nav,clear)||(input.flightViews&&confirm(c,nav,clear,true))
+      if(finding?.flying)stats.airborne++
       if(finding)findings.push(finding)
     }
   }finally{
