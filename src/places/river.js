@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {group,box,cyl,rod,mesh,panel,paint,glow,freeze,metal,random,surface,mineral,lamp,HALF} from '../kit.js'
 import {badge,board,practical} from '../world/graphics.js'
-import {clamp,CROSSINGS} from '../world/plan.js'
+import {clamp,CROSSINGS,ROAD_BRIDGE,bridgeHeight} from '../world/plan.js'
 import {noiseGL} from '../render/ground.js'
 import {lightGL} from '../render/lighting.js'
 
@@ -124,46 +124,105 @@ function bankFence(ctx,root,x,z1,z2){
   }
 }
 function motorBridge(ctx,root){
-  const z=9.5
   const {nav}=ctx
-  box(root,10.44,.364,10.2,43,-.196,z,'#737873')
-  for(let j=-2;j<=2;j++){
-    box(root,10.375,.213,.14,43,-.43,z+j*2.37,iron)
-    box(root,10.402,.042,.244,43,-.552,z+j*2.37,slate)
-  }
-  nav.cover(43,z,10,10.2,-.55,-3.3,'underbridge')
-  for(const s of [-1,1]){
-    const edge=z+s*4.897
-    box(root,10.7,.21,1.55,43,-.028,z+s*4.28,'#ada798')
-    nav.floor(43,z+s*4.28,10.7,1.55,.077,'stone')
-    nav.rail(37.87,edge,48.13,edge,.1,-.11,1.21,'翡翠橋')
-    box(root,10.55,.31,.29,43,.092,edge,slate)
-    box(root,10.55,.078,.102,43,1.13,edge,iron)
-    box(root,10.55,.06,.071,43,.64,edge,iron)
-    for(let j=0;j<=60;j++){
-      const x=37.88+10.24*j/60
-      if(j%10===0)bollard(root,x,.11,edge,1.04,false,j%30===0)
-      else box(root,.027,.87,.032,x,.67,edge,post)
+  const {west,top,end,east,rise,curb}=ROAD_BRIDGE
+  const [north,south]=CROSSINGS[1],z=(north+south)/2,depth=south-north
+  const cx=(west+east)/2,width=east-west,H=bridgeHeight
+  root.name='翡翠橋'
+  // Shear each solid, including its end faces, to the road profile.
+  // Mitres then meet on a vertical plane even at the two changes of grade.
+  function band(start,finish,high,low,d,at,mat){
+    const cuts=[start,...[top,end].filter(x=>x>start&&x<finish),finish]
+    for(let j=1;j<cuts.length;j++){
+      const a=cuts[j-1],b=cuts[j],delta=H(b)-H(a)
+      const x=(a+b)/2,y=(H(a)+H(b)+high+low)/2
+      if(Math.abs(delta)<.00001)box(root,b-a,high-low,d,x,y,at,mat)
+      else{
+        const geo=new T.BoxGeometry(b-a,high-low,d)
+        geo.applyMatrix4(new T.Matrix4().makeShear(delta/(b-a),0,0,0,0,0))
+        mesh(root,geo,x,y,at,mat)
+      }
     }
-    for(const x of [37.86,43,48.14])ctx.lamp(x,1.26,edge,'#ffb970',1.37,4)
-    for(const x of [38.94,42.77,47.06]){
-      box(root,1.24,.073,.177,x,-.213,edge+s*.244,lampMat)
-      ctx.lamp(x,-.44,edge+s*.38,'#ffc47d',1,3.8)
+  }
+  // The full-depth girders run from a bearing over the water to the
+  // east abutment. A much shorter slab spans the walk on the west side.
+  nav.hole(cx,z,width,depth)
+  nav.floor(cx,z,width,depth,H,'road')
+  nav.cover(39.29,z,2.58,depth,rise-.29,-3.3,'underbridge')
+  nav.cover(44.29,z,7.42,depth,-.55,-3.3,'underbridge')
+  band(west,east,-.012,-.232,depth,z,'#878c83')
+  // Fill the landings down to grade without filling the path or river.
+  for(const [a,b] of [[west,top],[top,38],[48,east]]){
+    const geo=new T.BoxGeometry(b-a,1,depth-.016)
+    const pos=geo.attributes.position
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i)<0?a:b
+      pos.setY(i,pos.getY(i)>0?H(x)-.157:-.24)
+    }
+    geo.computeVertexNormals()
+    mesh(root,geo,(a+b)/2,0,z,'#727972')
+  }
+  box(root,.134,.586,depth-.034,37.997,.14,z,slate)
+  const pier=40.945
+  box(root,.509,.395,depth-.048,pier,.239,z,slate)
+  for(const Z of [z-4.64,z,z+4.64]){
+    box(root,.368,3.38,.531,pier,-1.637,Z,'#858783',.021)
+    box(root,.554,.25,.683,pier,-2.987,Z,'#4d5a55',.019)
+    box(root,.471,.148,.74,pier,-.022,Z,iron)
+  }
+  for(let j=-2;j<=2;j++){
+    band(pier,48.074,-.215,-.54,.149,z+j*2.37,iron)
+    band(pier,48.089,-.534,-.582,.244,z+j*2.37,slate)
+  }
+  // Low-profile luminaires sit flat against the soffit. Conduit runs
+  // along the margin of the wall instead of across the walking line.
+  for(const X of [38.64,39.895])for(const Z of [6.9,11.97]){
+    box(root,.606,.025,.241,X,rise-.241,Z,slate)
+    box(root,.534,.034,.187,X,rise-.269,Z,lamp('#ffeac9',1.69))
+    ctx.lamp(X,rise-.81,Z,'#ffd08e',.8,3.3)
+  }
+  for(const s of [-1,1]){
+    const edge=z+s*4.897,walk=z+s*4.28
+    band(west,east,curb,-.058,1.55,walk,'#ada798')
+    nav.floor(cx,walk,width,1.55,x=>H(x)+curb,'stone')
+    nav.rail(west+.04,edge,east-.04,edge,.1,-.11,rise+1.21,'翡翠橋')
+    band(west,east,.246,.059,.29,edge,slate)
+    band(west,east,1.169,1.091,.102,edge,iron)
+    band(west,east,.67,.61,.071,edge,iron)
+    // Splice the approach railings into the stone name posts.
+    for(const [a,b,n] of [[west+.096,37.66,5],[37.66,48.34,6],[48.34,east-.096,1]]){
+      for(let j=0;j<=n*10;j++){
+        const x=a+(b-a)*j/(n*10),h=H(x)
+        if(Math.min(Math.abs(x-37.66),Math.abs(x-48.34))<.28)continue
+        if(j%10===0){
+          const lit=(a===37.66&&j===30)
+          bollard(root,x,h+.112,edge,1.04,false,lit)
+          if(lit)ctx.lamp(x,h+1.327,edge,'#ffb970',1.37,4)
+        }else box(root,.027,.87,.032,x,h+.67,edge,post)
+      }
     }
     for(const x of [37.66,48.34]){
-      box(root,.51,1.01,.551,x,.511,edge,'#777978',.018)
-      box(root,.589,.111,.622,x,1.054,edge,'#878379',.019)
+      const h=H(x)
+      box(root,.51,1.081,.551,x,h+.477,edge,'#777978',.018)
+      box(root,.589,.111,.622,x,h+1.054,edge,'#878379',.019)
       const t=badge('翡翠橋','KAWASEMI','#232f37','#d6ba72',{ratio:1.57,mincho:true})
-      panel(root,.402,.255,x,.79,edge-s*.278,t,s>0?Math.PI:0,0,.17)
+      panel(root,.402,.255,x,h+.79,edge-s*.278,t,s>0?Math.PI:0,0,.17)
     }
-    box(root,10.31,.455,.11,43,-.212,z+s*5.114,post)
-    box(root,10.34,.059,.135,43,-.354,z+s*5.118,iron)
-    for(let j=0;j<=10;j++)box(root,.048,.4,.164,38+j,-.199,z+s*5.115,iron)
-  }
-  for(const x of [38.76,39.78])for(const z of [6.9,11.97]){
-    box(root,.554,.029,.236,x,-.389,z,slate)
-    box(root,.51,.043,.195,x,-.42,z,lamp('#ffeac9',1.69))
-    ctx.lamp(x,-.94,z,'#ffd08e',.76,3)
+    // Return the approach cheek plates into the bank rather than leaving
+    // an open lip between the asphalt, kerb and sloped rails.
+    band(west,east,.088,-.071,.095,z+s*5.068,slate)
+    band(37.75,48.25,.017,-.259,.109,z+s*5.115,post)
+    band(37.75,48.25,-.187,-.232,.137,z+s*5.12,iron)
+    for(let j=0;j<=10;j++){
+      const x=38+j
+      box(root,.044,.249,.152,x,H(x)-.112,z+s*5.115,iron)
+    }
+    for(const x of [39.45,42.5,46.49]){
+      // Keep the light and housing clear of the bands and the rivet ribs.
+      band(x-.4,x+.4,-.023,-.161,.118,z+s*5.191,iron)
+      band(x-.344,x+.344,-.05,-.129,.051,z+s*5.261,lampMat)
+      ctx.lamp(x,H(x)-.29,z+s*5.52,'#ffc47d',1,3.8)
+    }
   }
 }
 

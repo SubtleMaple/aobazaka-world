@@ -2,7 +2,7 @@ import * as T from 'three'
 import {paint,random} from '../kit.js'
 import {asphalt} from '../districts/yamasato-night/road.js'
 import {lightGL} from './lighting.js'
-import {POND,CROSSINGS,RIVER,SEAM} from '../world/plan.js'
+import {POND,CROSSINGS,RIVER,SEAM,ROAD_BRIDGE,bridgeHeight} from '../world/plan.js'
 
 function markings(extras){
   const t=paint(4096,4096,(c,w,h)=>{
@@ -271,7 +271,7 @@ void main(){
    base=mix(base,paint.rgb,paint.a*smoothstep(.14,.43,crack)*.76);
    base*=light*(.72+.62*n.x+.38*low+.39*grit.z);
    vec2 duv=(disp+vec2(rip*.023,-rip*.039))*vec2(.27,.86)*mix(.9,.26,wet);
-   float fresnel=clamp(1.-cameraPosition.y/range,0.,1.);
+   float fresnel=clamp(1.-(cameraPosition.y-world.y)/range,0.,1.);
    vec3 ref=textureLod(refl,clamp(uv+duv,.001,.999),max(mip,mix(2.2,.64,wet))).rgb;
    float strength=(.20*humidity+.49*wet)*(.48+.52*fresnel)*(.98-.71*roof)*(.83+.61*grit.g);
    strength*=(1.-daylight*.38)*(1.-organic*.935);
@@ -281,6 +281,20 @@ void main(){
  }
  gl_FragColor=vec4(mix(color,fogTint,fogAmount(range)),1.);
 }`
+// Use a single surface for both the raised road and its approaches.
+// A second flat plane here would seal the space below the high span.
+// Separate rows allow the sides of each embankment to end vertically.
+export function streetGeometry(){
+  const {west,top,end,east}=ROAD_BRIDGE,[a,b]=CROSSINGS[1]
+  const xs=[-143,west,top,end,east,143],zs=[-143,a,b,143],points=[]
+  for(let j=0;j<3;j++)for(let i=0;i<xs.length-1;i++){
+    const x=xs[i],u=xs[i+1],z=zs[j],v=zs[j+1]
+    const y=j===1?bridgeHeight(x):0,h=j===1?bridgeHeight(u):0
+    points.push(x,y,z, x,y,v, u,h,z,  u,h,z, x,y,v, u,h,v)
+  }
+  return new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(points,3))
+}
+
 export function floor(scene,reflection,nav,uniforms,extras){
   const wells=Array.from({length:4},(_,i)=>wellLimits(nav.entrances[i]))
   const mat=new T.ShaderMaterial({
@@ -290,7 +304,7 @@ export function floor(scene,reflection,nav,uniforms,extras){
      gl_Position=clip;
     }`,fragmentShader:groundFS,uniforms:{...uniforms,wells:{value:wells},refl:{value:reflection},bend:{value:asphalt().map},marks:{value:markings(extras)},shadowAO:{value:shadows(nav.blocks)}}
   })
-  const g=new T.Mesh(new T.PlaneGeometry(286,286),mat)
-  g.rotation.x=-Math.PI/2;g.layers.set(1)
+  const g=new T.Mesh(streetGeometry(),mat)
+  g.layers.set(1)
   scene.add(g)
 }
