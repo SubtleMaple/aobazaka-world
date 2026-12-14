@@ -33,7 +33,7 @@ function sector(p,inner,outer,a,b,h,d,color,n=3){
 function fence(p,n,r,h,lo,hi,count,color,base=h-.19,thick=.04){
   const post=a=>{
     cyl(p,.048,1.159,...pt(a,r,h+.529),color,8)
-    cyl(p,.086,.104,...pt(a,r,h+.094),steel,8)
+    cyl(p,.086,.104,...pt(a,r,h+.046),steel,8)
   }
   for(let j=0;j<count;j++){
     const a=lo+(hi-lo)*j/count,b=lo+(hi-lo)*(j+1)/count
@@ -189,21 +189,30 @@ function helix(ctx,p,n){
       }
     }
   }
+  // The rising rail needs shared rings along its length. Separate cylinders
+  // leave a V-shaped opening at every bend when viewed from the steps.
+  const rail=new T.Curve(),startY=dy+.804,radius=1.671
+  rail.getPoint=(t,out=new T.Vector3())=>out.set(...pt(2*tau*t,radius,startY+H*t))
+  mesh(p,new T.TubeGeometry(rail,N*6,.041,10),0,0,0,brass)
+  const cap=new T.SphereGeometry(.044,12,8)
+  for(const y of [startY,H+startY])mesh(p,cap,0,y,radius,brass)
   for(let i=0;i<64;i++){
     const t=i*A,h=(i+1)*dy
-    sector(p,1.49,i===63?3.345:3.426,t,t+A,h,.216,i%2?'#aba99e':'#bdb8a8')
+    sector(p,1.49,i>=62?3.336:3.426,t,t+A,h,.216,i%2?'#aba99e':'#bdb8a8')
     // Project the nosing over the riser and stop the side inlays at its rear.
-    sector(p,1.643,3.345,t-.004,t+.023,h+.007,.032,i%8?white:'#f6b342',1)
+    sector(p,1.643,i>=62?3.33:3.345,t-.004,t+.023,h+.007,.032,i%8?white:'#f6b342',1)
     for(const r of [1.766,3.19])sector(p,r,r+.033,t+.023,t+A-.001,h+.005,.015,brassBlue,2)
-    if(i%2===0)cyl(p,.041,.943,...pt(t+.046,1.668,h+.368),brassBlue,8)
-    rod(p,pt(t,1.671,h+.804),pt(t+A,1.671,h+.804+dy),.041,brass,8)
+    if(i%2===0){
+      const a=t+.046,top=.804+dy*.046/A-.014
+      cyl(p,.035,top+.041,...pt(a,radius,h+(top-.041)/2),brassBlue,10)
+    }
     if(i%8===4){
       const g=group(p);g.rotation.y=t
       box(g,.182,.337,.166,0,h+1.573,1.52,brassBlue)
       board(g,.517,.529,0,h+1.573,1.608,badge(String(i).padStart(2,'0'),'/ 64',brassBlue,white,{ratio:1}),0,.326,false,brass,.033)
     }
   }
-  cyl(p,.041,.995,0,H+.482,1.671,brassBlue,8)
+  cyl(p,.035,startY+.027,0,H+(startY-.055)/2,radius,brassBlue,10)
   const start=-.569
   n.rail(...xz(start,1.583),...xz(start,3.437),.064,-.155,2.443)
   const no=group(p);no.rotation.y=start
@@ -239,10 +248,10 @@ function platform(ctx,p,n){
     return r<4.84&&(r>=3.334||u>=0)?H:-Infinity
   },'stone')
   fence(p,n,4.723,H,0,tau,44,white,H-.193)
-  fence(p,n,3.326,H,pi,tau-.097,20,red,H-.171)
+  fence(p,n,3.442,H,pi,tau-.097,20,red,H-.171)
   const rail=group(p);rail.rotation.y=pi
-  for(const h of [.208,.601,1.033])rod(rail,[0,H+h,1.51],[0,H+h,3.334],.038,red,8)
-  n.rail(0,-1.51,0,-3.333,.063,H-.184,H+1.132)
+  for(const h of [.176,.561,1.041])rod(rail,[0,H+h,1.469],[0,H+h,3.442],h>1?.047:.023,red,8)
+  n.rail(0,-1.51,0,-3.442,.063,H-.184,H+1.132)
   for(const r of [1.684,2.514])cyl(p,.047,1.101,0,H+.55,-r,red,8)
   for(let j=0;j<12;j++){
     const a=j*tau/12,[u,v]=xz(a,4.626)
