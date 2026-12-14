@@ -3,6 +3,7 @@ import {badge,board,practical} from '../world/graphics.js'
 import {beam} from '../world/joinery.js'
 
 const zRail=61.647,railY=6.822,head=.149,railOffset=(1.435+head)/2
+const piers=[-125,-101,-77,-55,-32,-10,11,34.658,51.51,74,96,118,143]
 const mortar='#908d81',stone='#ada799',shadow='#554d47',old='#848174',painted='#d3dad0'
 const green='#436f68',darkGreen='#244844',wire='#262735',soot='#302f30',ink='#20282d',gray='#5b6669'
 const black=metal('#2d3033',.437,.467),chrome=metal('#bdc7ca',.194,.85),steel=metal('#80817f',.48,.497)
@@ -105,6 +106,49 @@ function catenary(p,x,x2,j){
   }
 }
 const skyMetal='#787b7b'
+// Both outer pairs of spans enter covered maintenance sheds. Their track
+// floor is the existing viaduct and the overhead wire continues inside.
+function depot(p,entrance,end){
+  const s=Math.sign(end-entrance),length=Math.abs(end-entrance)
+  const g=group(p,(entrance+end)/2+s*1.326,0,zRail)
+  const rear=s*length/2,front=-rear,pitch=length/8
+  box(g,length,5.746,6.342,0,2.782,0,old)
+  box(g,length+.21,.767,6.417,0,5.926,0,stone)
+  for(const side of [-1,1]){
+    box(g,length,7.154,.278,0,9.763,side*2.987,painted)
+    box(g,.382,7.11,.452,front,9.774,side*2.966,green)
+    box(g,length+.17,.253,.178,0,6.451,side*3.132,darkGreen)
+    for(let i=0;i<3;i++)box(g,1.341,.103,.123,front+s*(3.1+i*4.4),10.916,side*2.809,whistle)
+  }
+  box(g,.265,7.216,6.23,rear-s*.058,9.8,0,mortar)
+  box(g,.46,.516,6.491,front,13.017,0,green)
+  box(g,length+.821,.294,6.945,0,13.351,0,darkGreen)
+  box(g,length+.525,.113,6.783,0,13.534,0,green)
+  for(const x of [-pitch*2.3,0,pitch*2.3]){
+    box(g,2.72,.578,1.247,x,13.854,0,gray)
+    box(g,2.967,.098,1.444,x,14.152,0,skyMetal)
+  }
+  // Ribbed cladding, clerestory glazing and shuttered service bays face
+  // the town. The glazing is backed so neither train can pop into view.
+  for(let i=0;i<=8;i++){
+    const post=(i-4)*pitch
+    box(g,.227,13.37,.276,post,6.62,-3.148,gray)
+    if(i===8)break
+    const x=post+pitch/2
+    box(g,pitch-.573,1.498,.088,x,11.081,-3.163,darkGreen)
+    box(g,pitch-.812,1.257,.073,x,11.084,-3.235,i%3===1?carLight[3]:'#496675')
+    for(const dx of [-1.48,0,1.48])box(g,.064,1.367,.093,x+dx,11.086,-3.246,steel)
+    box(g,pitch-.524,.094,.367,x,11.879,-3.243,gray)
+    box(g,pitch-.634,4.51,.098,x,2.312,-3.195,shadow)
+    box(g,pitch-.942,4.23,.124,x,2.074,-3.26,i%3===1?green:skyMetal)
+    for(let j=0;j<9;j++)box(g,pitch-1.047,.042,.051,x,.441+j*.421,-3.331,gray)
+    box(g,pitch-.416,.331,.446,x,4.504,-3.278,stone)
+  }
+  const badgeText=badge('山手電鉄　'+(s>0?'東':'西')+'車両区','YAMATE   •   RAIL DEPOT',darkGreen,painted,{ratio:4})
+  board(g,4.124,1.031,-pitch*.5,8.347,-3.167,badgeText,Math.PI,.28,false,green)
+  for(const y of [.69,5.29,6.63,12.47])box(g,.227,.192,6.495,rear+s*.107,y,0,green)
+  for(let j=0;j<6;j++)box(g,.167,.151,3.911,rear+s*.087,9.19+j*.264,0,gray)
+}
 function bogie(p,u){
   const g=group(p,u,0,0)
   box(g,3.311,.321,2.067,0,.576,0,black)
@@ -220,7 +264,9 @@ function local(ctx){
     const dir=back?-1:1,v=back?11.586:12.423
     const x=(time*v-120.116)*dir
     state.velocity=v*dir;state.x=x;state.direction=dir
-    state.visible=time<22&&Math.abs(x)<135.133&&Math.abs(x-p.x)<117&&p.z>-29.3&&p.y> -2.755
+    // Only spawn or retire a consist when both cars are inside a shed.
+    const onRails=x>piers[0]+18.5&&x<piers.at(-1)-18.5
+    state.visible=onRails&&Math.abs(x-p.x)<117&&p.z>-29.3&&p.y> -2.755
     t.visible=state.visible
     if(t.visible){
       t.position.x=x;t.rotation.y=back?Math.PI:0
@@ -230,19 +276,20 @@ function local(ctx){
 }
 export function railway(ctx){
   const p=group(ctx.root);p.name='山手電鉄 ・ 翡翠川橋梁'
-  const mid=[-125,-101,-77,-55,-32,-10,11,34.658,51.51,74,96,118,143]
-  const length=mid.at(-1)-mid[0],middle=mid[0]+length*.5
+  const length=piers.at(-1)-piers[0],middle=piers[0]+length*.5
   for(const s of [-1,1]){
     const z=zRail+s*railOffset
     box(p,length,.151,.122,middle,6.703,z,steel)
     box(p,length-.012,.052,head,middle,railY-.026,z,chrome)
   }
-  for(let i=0;i<mid.length;i++){
-    const x=mid[i],next=mid[i+1]
+  for(let i=0;i<piers.length;i++){
+    const x=piers[i],next=piers[i+1]
     pier(p,x,i)
     if(next)crossing(ctx,p,x,next,i)
     catenary(p,x,next,i)
   }
+  depot(p,piers[2],piers[0])
+  depot(p,piers.at(-3),piers.at(-1))
   freeze(p)
   local(ctx)
 }
