@@ -11,7 +11,7 @@ import {seaMosaic} from '../metro/coast.js'
 import {steam} from '../../world/effects.js'
 
 export const KISSA=[181.087,0,13.429,2]
-const W=12.392,D=9.123,Y=.148,H=3.718,doorX=.428
+const W=12.392,D=9.123,Y=.148,H=3.718,doorX=.428,barTop=1.1105
 const ink='#252a2e',steel=metal('#929494'),beige='#ead6a5',cream='#f6edcf',jade='#205851'
 const red='#962e27',leather='#6e322c',darkRed='#4e2723',gold='#d5a558'
 const walnut=wood('#83472a'),chestnut=wood('#7a3d25',true),cacao=wood('#532f21'),cedar=wood('#ae6735')
@@ -346,7 +346,7 @@ function display(p,n){
   n.block(x,z,w+.077,1.069,-.238,1.637)
 }
 function machine(p,x,z){
-  const g=group(p,x,1.108,z)
+  const g=group(p,x,barTop-.001,z)
   box(g,1.141,.122,.537,0,.062,0,steel,.022)
   box(g,1.162,.463,.32,0,.328,-.169,red,.039)
   box(g,1.254,.292,.578,0,.547,.014,red,.046)
@@ -365,27 +365,46 @@ function machine(p,x,z){
   for(const s of [-1,1]){
     const u=s*.262
     cyl(g,.104,.091,u,.376,.162,steel,12)
-    rod(g,[u,.379,.214],[u+.176*s,.379,.413],.022,steel,8)
-    rod(g,[u+.103*s,.379,.35],[u+.209*s,.379,.479],.031,ink,9)
+    // Form each portafilter on a single axis, anchored within its group head.
+    const grip=d=>[u+s*.6*d,.379,.162+.8*d]
+    rod(g,grip(.052),grip(.21),.022,steel,10)
+    rod(g,grip(.174),grip(.197),.032,oldGold,10)
+    rod(g,grip(.195),grip(.371),.031,ink,10)
+    mesh(g,new T.SphereGeometry(.031,10,7),...grip(.371),ink)
     cyl(g,.078,.029,u,.322,.162,black,11)
     cyl(g,.026,.051,u,.283,.167,brass,8)
     cyl(g,.07,.053,s*.473,.548,.332,oldGold,16).rotation.x=HALF
     panel(g,.127,.127,s*.473,.548,.361,dial,0,0,.199)
     for(let j=0;j<3;j++)box(g,.048,.044,.021,u+(j-1)*.071,.568,.326,j===1?jade:ink)
+    cyl(g,.034,.054,s*.535,.392,.149,oldGold,11)
     cable(g,[[s*.535,.394,.149],[s*.562,.242,.231],[s*.631,.181,.34]],.013,steel,7)
+    rod(g,[s*.621,.19,.326],[s*.641,.17,.351],.016,ink,9)
   }
   panel(g,.166,.154,0,.555,.325,roundLogo,0,0,.496)
   for(let j=-3;j<=3;j++)for(let l=0;l<(j%2===0?2:1);l++){
     cyl(g,.051,.074,j*.132,.768+l*.074,.121,cream,10)
     cyl(g,.053,.012,j*.132,.755+l*.074,.121,oldGold,10)
   }
-  const grinder=group(p,x+.826,1.108,z)
-  cyl(grinder,.133,.073,0,.039,0,jade,12)
+  const grinder=group(p,x+.826,barTop,z)
+  cyl(grinder,.133,.073,0,.0365,0,jade,12)
   cyl(grinder,.106,.34,0,.232,0,jade,12)
-  box(grinder,.122,.074,.144,0,.33,.121,steel,.015)
+  cyl(grinder,.111,.027,0,.385,0,oldGold,16)
+  // A chute over a steel dosing cup, with a separate rocker on the motor.
+  box(grinder,.134,.088,.065,0,.321,.103,ink,.012)
+  box(grinder,.119,.071,.166,0,.321,.147,steel,.012)
+  cyl(grinder,.033,.043,0,.273,.189,steel,12)
+  cyl(grinder,.027,.012,0,.252,.189,ink,12)
+  box(grinder,.159,.059,.212,0,.0295,.152,jade,.014)
+  const cup=[[0,0],[.048,0],[.059,.132],[.053,.132],[.043,.006],[0,.006]]
+  mesh(grinder,new T.LatheGeometry(cup.map(v=>new T.Vector2(...v)),16),0,.059,.189,steel)
+  cyl(grinder,.051,.025,0,.131,.189,'#482617',16)
+  const control=group(grinder);control.rotation.y=1.047
+  box(control,.074,.108,.036,0,.231,.101,ink,.009)
+  box(control,.045,.054,.02,0,.218,.124,red,.007).rotation.x=-.212
+  cyl(control,.009,.008,0,.265,.12,milk,9).rotation.x=HALF
   mesh(grinder,new T.CylinderGeometry(.162,.065,.323,12),0,.556,0,'#4a2d21')
   for(let i=0;i<52;i++){
-    const a=i*2.397,b=.42+.286*r(),k=.067+.09*(b-.41)/.306
+    const a=i*2.397,b=.42+.286*r(),k=.063+.087*(b-.41)/.306
     const bean=mesh(grinder,new T.IcosahedronGeometry(.019,0),k*Math.cos(a),b,k*Math.sin(a),i%2?'#6e4531':'#41281e')
     bean.scale.y=.76
   }
@@ -404,8 +423,10 @@ function tin(p,x,y,z,i){
 }
 function oakWall(ctx,p,n){
   const g=group(p,-1.492,.012,-8.614)
-  box(g,8.036,.996,.752,0,.559,.066,chestnut)
-  box(g,8.114,.083,.86,0,1.062,.133,cedar)
+  const sides=[-5.561,2.472],mid=(sides[0]+sides[1])/2,span=sides[1]-sides[0]
+  const height=barTop-.075-Y,cap=barTop-.0375
+  box(g,span+.188,height,.752,mid+1.492,Y+height/2-.012,.066,chestnut)
+  box(g,span+.223,.075,.86,mid+1.492,cap-.012,.133,cedar)
   box(g,8.017,2.739,.291,0,2.238,-.237,jade)
   for(let i=-2;i<=2;i++)box(g,.101,2.39,.472,i*1.958,2.274,-.035,cacao)
   for(let i=0;i<4;i++){
@@ -440,11 +461,19 @@ function oakWall(ctx,p,n){
       }
     }
   }
-  n.block(-1.492,-8.579,8.056,.907,-.21,3.733)
-  for(const x of [-5.561,2.472]){
-    box(p,.188,.963,2.99,x,.607,-7.172,chestnut)
-    box(p,.223,.057,3.012,x,1.084,-7.172,cedar)
-    n.block(x,-7.13,.223,3.012,-.241,1.113)
+  n.block(mid,-8.579,span+.223,.907,-.21,3.733)
+  // Butt the two returns into the back and service counters. The front
+  // overhang is deeper than the cabinet below it, so the cuts differ.
+  const back=-8.172,backLip=-8.051
+  for(const x of sides){
+    const front=x<0?-5.853:-5.88,frontLip=x<0?-5.853:-6.004
+    box(p,.188,height,front-back,x,Y+height/2,(back+front)/2,chestnut)
+    box(p,.223,.075,frontLip-backLip,x,cap,(backLip+frontLip)/2,cedar)
+    for(const end of [backLip,frontLip]){
+      const seam=end===frontLip&&x<0?end-.021:end
+      box(p,.226,.018,.036,x,barTop-.006,seam,oldGold)
+    }
+    n.block(x,(back+front)/2,.223,front-back,-.241,barTop)
   }
   n.block(-1.488,-6.88,7.692,2.737,-.18,1.863)
 }
@@ -472,10 +501,9 @@ function service(ctx,root,p,n){
   }
   for(const u of [-4.894,-3.34])shade(p,u,2.587,-5.128,.254,1)
   machine(p,1.244,-5.589)
-  const barTop=1.1105
   coffee(ctx,p,-.751,barTop,-5.183,cream)
   pastry(p,.404,barTop,-5.174,0,1.271)
-  creamSoda(p,1.749,barTop,-5.163,'#63be7d')
+  creamSoda(p,2.354,barTop,-5.225,'#63be7d')
   const order=group(p,-1.933,barTop-.008,-5.537)
   for(let j=0;j<3;j++){
     const x=(j-1)*.336
