@@ -91,7 +91,10 @@ export function upperWells(ctx,sites=[out1,out2],continues=false){
   for(const [i,site] of sites.entries()){
     const p=set(ctx.subway,site),n=ctx.nav.local(site,'駅階段 A'+(i+1))
     const len=7.08
-    n.hole(0,len/2,2.48,len-.012)
+    // The street ends at the first tread. Keep the far edge tucked under
+    // the rear wall and bridge the butt joint with a narrow metal threshold.
+    n.hole(0,(len-.006)/2,2.48,len-.006)
+    box(p,2.342,.017,.056,0,-.004,0,zinc)
     n.cover(0,len/2,2.78,len+.35,3.39,-3.7,'entrance')
     flight(p,n,0,9,0,.31,1.565)
     landing(p,n,2.79,4.29,-1.565)

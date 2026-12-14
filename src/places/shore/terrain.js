@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {paint,mesh,random,HALF} from '../../kit.js'
-import {noiseGL,jointsGL} from '../../render/ground.js'
+import {noiseGL,jointsGL,regionGL,wellLimits} from '../../render/ground.js'
 import {lightGL} from '../../render/lighting.js'
 import {text} from '../../world/graphics.js'
 import {SEAM} from '../../world/plan.js'
@@ -212,10 +212,13 @@ function ocean(ctx){
   sea.frustumCulled=true
 }
 export function terrain(ctx){
+  const entrance=ctx.nav.entrances?.find(h=>h.x0>SEAM)
   const road=new T.ShaderMaterial({
-    uniforms:Object.assign(ctx.uni,{roadSheet:{value:roadSheet()}}),vertexShader:landVS,
+    uniforms:Object.assign(ctx.uni,{roadSheet:{value:roadSheet()},shoreWell:{value:wellLimits(entrance)}}),vertexShader:landVS,
     fragmentShader:header+`
     uniform sampler2D roadSheet;
+    uniform vec4 shoreWell;
+    ${regionGL}
     ${jointsGL}
     void main(){
       float x=world.x,z=world.z;
@@ -252,7 +255,7 @@ export function terrain(ctx){
       vec2 scale=vec2(.15,.438)*mix(1.,.34,wet);
       vec2 baseUV=screen()+shift*scale;
       float mip=reflectionMip(stoneMirror,baseUV,2.13-1.525*wet);
-      if(z<lip||abs(x-218.)<1.235&&z>10.229&&z<17.298)discard;
+      if(z<lip||region(p,shoreWell))discard;
       vec3 reflected=textureLod(stoneMirror,clamp(baseUV+rings*vec2(.037,-.03)*scale,.002,.998),mip).rgb;
       vec3 color=base*(1.-.52*wet)+reflected*(.187*humidity+.41*wet)*(.29+.71*wetok)*(1.-daylight*.33)+vec3(.21,.48,.71)*rings*.301;
       gl_FragColor=vec4(mix(color,fogTint,fogAmount(d)),1.);

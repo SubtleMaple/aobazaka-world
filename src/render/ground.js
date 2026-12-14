@@ -160,7 +160,13 @@ vec4 tileTone(vec2 cell,vec2 span,float jump){
   return mix(seed,vec4(.5),smoothstep(.18,.55,max(span.x,span.y)));
 }
 `
-// Outdoor surfaces are cut where the open station wells meet the pavement.
+// Both districts use the actual navigation cuts at their station entrances.
+export const wellLimits=h=>h?new T.Vector4(h.x0,h.z0,h.x1,h.z1):new T.Vector4(0,0,0,0)
+export const regionGL=`
+bool region(vec2 p,vec4 limits){
+ return p.x>limits.x&&p.y>limits.y&&p.x<limits.z&&p.y<limits.w;
+}
+`
 
 const groundFS=`
 varying vec3 world;
@@ -170,9 +176,7 @@ uniform vec4 wells[4];
 ${noiseGL}
 ${lightGL}
 ${jointsGL}
-bool region(vec2 p,vec4 limits){
- return p.x>limits.x&&p.y>limits.y&&p.x<limits.z&&p.y<limits.w;
-}
+${regionGL}
 void main(){
  vec2 p=world.xz;
  vec2 pixel=max(fwidth(p),vec2(.0001));
@@ -278,10 +282,7 @@ void main(){
  gl_FragColor=vec4(mix(color,fogTint,fogAmount(range)),1.);
 }`
 export function floor(scene,reflection,nav,uniforms,extras){
-  const wells=Array.from({length:4},(_,i)=>{
-    const h=nav.entrances[i]
-    return h?new T.Vector4(h.x0,h.z0,h.x1,h.z1):new T.Vector4()
-  })
+  const wells=Array.from({length:4},(_,i)=>wellLimits(nav.entrances[i]))
   const mat=new T.ShaderMaterial({
     vertexShader:`varying vec3 world;varying vec4 clip;void main(){
      world=(modelMatrix*vec4(position,1.)).xyz;
