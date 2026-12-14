@@ -27,7 +27,7 @@ function rooms(n){
   floor(-3.365,-.41,1.48,.781,v=>.12,'stone')
   floor(-3.365,-.57,1.43,.489,.24,'wood')
   // A shorter horizontal run leaves a real landing at the foot of the stair.
-  floor(-1.855,-4.228,2.477,1.04,x=>.24+2.93*clamp((x+3.09)/2.47),'wood')
+  floor(-1.855,-4.228,2.477,1.04,x=>.24+2.93*clamp((x+3.09)/2.47),'wood',2.93/15)
   floor(1.797,-4.223,4.848,1.165,3.17,'wood')
   floor(.025,-2.286,8.11,2.797,3.17,'tatami')
   floor(-3.52,-4.223,.914,1.161,3.17,'wood')
@@ -75,6 +75,9 @@ function nursery(n){
 function exterior(n){
   const {block,floor}=n
   floor(.427,-.52,12.69,11.242,0,'stone')
+  // The rear condenser projects past the wall all the way to its fan guard.
+  // Keep the strip between the guard and the garden fence walkable.
+  block(3.489,-5.179,.864,.458,1.056,1.917,'木漏れ日・室外機')
   block(.8,4.86,7.2,.106)
   block(-5.72,-4.6,.11,2.26)
   block(-5.72,-.325,.11,4.17)

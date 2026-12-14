@@ -8,7 +8,7 @@ import {makeStation,brickwork} from '../../districts/14-st-union-square/station.
 import {makeFare} from '../../districts/14-st-union-square/fare.js'
 import {access} from './access.js'
 import {service} from './service.js'
-import {bore} from './bore.js'
+import {bore,tunnelMouth} from './bore.js'
 import {coastStation} from './coast.js'
 import {sign,ceilingSign,stationName,tube} from './art.js'
 
@@ -47,6 +47,11 @@ function surfaces(nav){
 }
 function enclosure(p){
   const glazed=brickwork()
+  // Rubber shims under the imported benches meet the finished platform.
+  for(const dx of [-1.324,0,1.324]){
+    box(p,.314,.012,.38,-9.513+dx,1.145,-5.41,M.rubber)
+    box(p,.38,.012,.314,-12.472,1.145,-2.523+dx,M.rubber)
+  }
   // An inset coffering grid closes the old open section, except over the
   // high end of the transfer stair and the upper concourse.
   function slab(a,b,c,d,h,m='#727677'){
@@ -62,19 +67,20 @@ function enclosure(p){
   box(p,10.404,2.26,.139,.71,7.072,-1.58,glazed)
   box(p,8.116,2.213,.15,-.501,7.08,-6.421,glazed)
   // An enclosed right end and a tiled turn at the upper landing.
-  box(p,.165,1.17,2.644,5.937,5.55,-5.166,glazed)
+  box(p,.15,.978,2.644,5.908,5.453,-5.166,glazed)
   box(p,.278,4.949,8.486,13.733,3.593,-2.336,glazed)
   for(const y of [1.245,4.301,4.472,5.93])box(p,.037,.115,8.482,13.578,y,-2.336,y>2?red:ink)
-  board(p,2.767,.523,13.523,2.857,-3.85,sign('川沿い・八幡社','Riverside  /  Hachiman','A2',-HALF),-HALF,.276)
-  board(p,2.51,.486,5.785,6.729,-5.059,sign('駅前広場・緑町','Station Square  /  Midoricho','A1',0),-HALF,.375)
-  board(p,2.214,.435,1.179,6.97,-6.241,sign('のりば  1','Platform  1  /  Mizunomiya','Q',Math.PI),0,.43)
-  for(const x of [-2.67,1.32,4.265])tube(p,x,7.783,-4.103,2.47,HALF)
-  tube(p,.41,5.224,.241,5.73)
+  board(p,2.767,.523,13.55,2.857,-3.85,sign('川沿い・八幡社','Riverside  /  Hachiman','A2',-HALF),-HALF,.276)
+  board(p,1.923,.397,5.789,6.86,-5.231,sign('駅前広場・緑町','Station Square  /  Midoricho','A1',Math.PI),-HALF,.375)
+  board(p,2.214,.435,1.179,6.97,-6.302,sign('のりば  1','Platform  1  /  Mizunomiya','Q',Math.PI),0,.43)
+  for(const x of [-2.67,1.32])tube(p,x,7.783,-4.103,2.47,HALF,.322)
+  tube(p,4.72,7.783,-5.23,1.42,0,.322)
+  tube(p,.41,5.224,.241,5.73,0,.814)
   ceilingSign(p,1.51,4.338,.415,0,4.201,sign('駅前広場・緑町','Station Square  /  Midoricho','A1',-HALF),
     sign('のりば  1　水ノ宮方面','Mizunomiya  /  Express','Q',-HALF),1.46)
   const arrow=sign('駅前広場','Station Square','A1',0)
-  board(p,2.21,.421,-4.815,3.404,-2.964,arrow,HALF,.42)
-  for(const z of [-4.21,-1.725])box(p,.067,1.975,.072,-4.823,4.303,z,M.black)
+  // Attach the arrow to the inside of the three central landing posts.
+  board(p,2.21,.421,-4.132,3.77,-3.97,arrow,HALF,.42)
   for(const x of [8.521,-8.149])board(p,3.39,.993,x,3.306,6.21,stationName(),Math.PI,.53)
   for(let j=0;j<3;j++)board(p,1.127,1.728,(j-1)*1.327,2.927,6.206,travelPrint(j),Math.PI,.159)
   // Frame the far side of the track with cable trays and jointed lining.
@@ -84,7 +90,10 @@ function enclosure(p){
     box(p,1.505,4.847,.039,x,3.313,6.275,'#817c70')
     box(p,.056,4.91,.076,x-.76,3.284,6.212,ink)
     for(let i=0;i<6;i++)cyl(p,.033,.086,x-.763,1.159+i*.757,6.168,M.steel,8).rotation.x=HALF
-    if(k%3===0)tube(p,x,4.534,5.95,1.701)
+    if(k%3===0){
+      tube(p,x,4.534,5.95,1.701)
+      for(const dx of [-.601,.601])box(p,.044,.052,.246,x+dx,4.58,6.161,M.iron)
+    }
   }
   for(const y of [.168,.38,.563,.731,1.148,4.718,4.91,5.032])rod(p,[-13.83,y,6.09],[13.83,y,6.09],.058,M.rubber)
   for(let i=-6;i<=6;i++){
@@ -92,13 +101,15 @@ function enclosure(p){
     for(const y of [.052,.794,1.34])box(p,.135,.092,.401,i*2,y,6.101,M.iron)
   }
   // Full-depth bores allow the complete consist to run past the platform.
+  tunnelMouth(p,1,6.032)
   for(const s of [-1,1]){
     const wall=group(p,13.793*s,0,0);wall.scale.x=s
     if(s>0)continue
     box(wall,62,5.818,.229,31,2.405,1.813,'#28282b')
     box(wall,62,5.818,.26,31,2.405,6.12,'#232329')
-    box(wall,62,.318,4.46,31,4.475,3.99,'#22252c')
-    box(wall,62,.316,4.46,31,-.493,3.99,'#292931')
+    const near=1.813+.229/2,far=6.12-.26/2
+    box(wall,62,.318,far-near,31,4.475,(near+far)/2,'#22252c')
+    box(wall,62,.316,far-near,31,-.493,(near+far)/2,'#292931')
     box(wall,.538,5.5,4.5,61.5,2.2,3.86,'#0d0e12')
     box(wall,.407,2.012,4.63,.165,5.058,4.035,ink)
     box(wall,.358,4.65,.747,.124,1.735,5.852,ink)
@@ -108,8 +119,8 @@ function enclosure(p){
       box(wall,.236,.156,3.88,x,4.22,3.88,M.iron)
       if(i<10&&i%2===0)box(wall,.681,.079,.117,x,2.28,5.777,lamp('#ffd695',.58))
     }
-    for(let j=0;j<63;j++)box(wall,.251,.172,2.5,j*.626,-.248,trackZ,ink)
-    for(const dz of [-.755,.755])box(wall,62,.141,.072,31,-.073,trackZ+dz,M.steel)
+    for(let j=0;j<99;j++)box(wall,.251,.205,2.5,.265+j*.626,-.237,trackZ,ink)
+    for(const dz of [-.72,.72])box(wall,62,.142,.072,31,-.071,trackZ+dz,M.steel)
     for(const y of [.34,.48,.64,1.45,2.95,3.08])rod(wall,[0,y,5.75],[62,y,5.75],.059,M.rubber,8)
   }
 }

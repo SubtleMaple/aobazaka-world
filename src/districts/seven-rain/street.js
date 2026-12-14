@@ -5,9 +5,17 @@ import {basic,luminous} from './store.js'
 const pi=Math.PI,metallic=metal('#a8b3c4',.39,.56),wire='#151524',white='#e1e5dc',black='#272637'
 const amber=basic('#ffa037',.81),lamp=basic('#c4faff',4),trafficYellow='#ffb823'
 
+// These three poles stand on level ground outside the bridge cheeks.
+// Share their anchors with the light field and the suspended spans.
+export const bridgePoles=[[28.69,4.785],[36.91,4.026],[35,14.973]]
 export function infrastructure(p,block,extra=null){
   const rng=random(585)
   const poleId=extra?.label||notice('青 葉 坂　2−16','#007363','#fff','Aobazaka   2-chome')
+  // On narrow sidewalks the arm cantilevers over the road like the lamp.
+  // Transform the same pin offsets into world space for the cables below.
+  const streetArm=extra?.streetArm
+  const pins=streetArm?[.235,.53,.825,1.12]:[-.81,-.48,.48,.81]
+  const heights=streetArm?[6.17,6.17,6.17,6.17,7.85,7.85,7.85,7.85]:[6.63,6.62,6.16,6.17,7.85,7.85,7.85,7.85]
   function pole(x,z,ry,light=true){
     const q=group(p,x,0,z);q.rotation.y=ry
     block(x,z,.37,.37)
@@ -18,19 +26,19 @@ export function infrastructure(p,block,extra=null){
     for(let i=0;i<13;i++)rod(q,[0,3.15+i*.39,0],[i%2?.38:-.38,3.15+i*.39,0],.016,metallic)
     panel(q,.71,.23,.067,1.98,.154,poleId).rotation.z=-pi/2
     for(const y of [5.86,7.54]){
-      box(q,.132,.11,1.93,-.16,y,0,metallic)
-      for(const dz of [-.81,-.48,.48,.81]){
+      box(q,.132,.11,streetArm?1.45:1.93,-.16,y,streetArm ? .54 : 0,metallic)
+      for(const dz of pins){
         cyl(q,.053,.34,-.16,y+.15,dz,white,8)
         for(let j=0;j<3;j++)cyl(q,.083,.041,-.16,y+.09+j*.08,dz,'#68768a',8)
       }
-      for(let s of [-1,1])rod(q,[-.12,y-.48,0],[-.16,y,s*.65],.024,metallic)
+      for(const dz of streetArm?[1.06]:[-.65,.65])rod(q,[-.12,y-.48,0],[-.16,y,dz],.024,metallic)
     }
     cyl(q,.27,.79,.413,6.98,0,'#727f8e')
     for(let dy of [-.38,-.21,.22,.36])cyl(q,.284,.05,.413,6.98+dy,0,metallic)
     box(q,.59,.095,.465,.36,6.51,0,black)
     for(let dx of [.32,.5]){
       cyl(q,.058,.21,dx,7.45,0,white,9)
-      cable(q,[[dx,7.55,0],[dx,7.8,.28],[-.16,7.84,.48]],.014,wire,7)
+      cable(q,[[dx,7.55,0],[dx,7.8,.28],[-.16,7.84,streetArm?pins[1]:.48]],.014,wire,7)
     }
     for(let s of [-1,1]){
       cable(q,[[0,6.25,0],[s*.41,5.74,.22],[s*.24,4.96,.27],[0,4.77,.18]],.014,wire,8)
@@ -45,26 +53,32 @@ export function infrastructure(p,block,extra=null){
     }
   }
   const rows=extra?.rows||[
-    [[-41,5.38],[-24,5.38],[-9.23,5.38],[10.54,5.38],[29,5.38],[37,5.38]],
-    [[-40,13.67],[-15.521,13.67],[1.23,13.67],[19.46,13.67],[35,13.67]],
+    [[-41,5.38],[-24,5.38],[-9.23,5.38],[10.54,5.38],bridgePoles[0],bridgePoles[1]],
+    [[-40,13.67],[-15.521,13.67],[1.23,13.67],[19.46,13.67],bridgePoles[2]],
     [[10.54,-32.2],[10.54,-24],[10.54,-10.5],[10.54,5.38],[10.54,23],[10.54,44]],
     [[17.62,-33.7],[17.62,-21.7],[17.62,-.85],[17.62,17],[17.62,38]]
   ]
   rows.forEach((row,k)=>{
+    const ry=(extra?.rotations||[0,pi,pi/2,-pi/2])[k]
     row.forEach(([x,z],j)=>{
       if(!(k===2&&z===5.38)){
-        const ry=(extra?.rotations||[0,pi,pi/2,-pi/2])[k]
         const lit=j%3!==0||k===0
         pole(x,z,ry,lit)
         if(lit&&extra?.lamp)extra.lamp(x+1.08*Math.sin(ry),4.756,z+1.08*Math.cos(ry),'#c1e9ff',2.481,8.109,1.14)
       }
       if(j===0)return
       const [a,b]=row[j-1]
-      for(const [n,y] of [6.63,6.62,6.16,6.17,7.85,7.85,7.85,7.85].entries()){
-        const sag=.35+rng()*.56,offset=[.16,-.81,-.48,.81,-.81,-.48,.48,.81][n]
-        const flat=extra?Math.abs(a-x)>Math.abs(b-z):k<2
-        const dx=flat?0:offset,dz=flat?offset:0
-        const pts=Array.from({length:6},(_,i)=>[a+dx+(x-a)*i/5,y-sag*(1-((i-2.5)/2.5)**2),b+dz+(z-b)*i/5])
+      const flat=extra?Math.abs(a-x)>Math.abs(b-z):k<2
+      // Tension the cross-street runs above the longer north-south spans.
+      const span=Math.hypot(a-x,b-z)
+      for(const [n,y] of heights.entries()){
+        const onPins=streetArm||(!extra&&bridgePoles.includes(row[j]))
+        const sag=streetArm ? span*(flat ? .026 : .048)+rng()*.07 : .35+rng()*.56
+        const offset=[.16,-.81,-.48,.81,-.81,-.48,.48,.81][n]
+        const dx=onPins?pins[n%4]*Math.sin(ry)-.16*Math.cos(ry):flat?0:offset
+        const dz=onPins?pins[n%4]*Math.cos(ry)+.16*Math.sin(ry):flat?offset:0
+        const height=onPins?(n<4?6.17:7.85):y
+        const pts=Array.from({length:6},(_,i)=>[a+dx+(x-a)*i/5,height-sag*(1-((i-2.5)/2.5)**2),b+dz+(z-b)*i/5])
         cable(p,pts,n===0?.032:n===1?.021:.012,wire,10)
       }
     })

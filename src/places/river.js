@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {group,box,cyl,rod,mesh,panel,paint,glow,freeze,metal,random,surface,lamp,HALF} from '../kit.js'
+import {group,box,cyl,rod,mesh,panel,paint,glow,freeze,metal,random,surface,mineral,lamp,HALF} from '../kit.js'
 import {badge,board,practical} from '../world/graphics.js'
-import {clamp,CROSSINGS} from '../world/plan.js'
+import {clamp,CROSSINGS,ROAD_BRIDGE,bridgeHeight} from '../world/plan.js'
 import {noiseGL} from '../render/ground.js'
 import {lightGL} from '../render/lighting.js'
 
@@ -39,11 +39,13 @@ function water(ctx,source){
         vec3 fine=noise(q*vec2(4.3,13.4)-vec2(.18,.96)*worldTime+low.rb*.76).rgb-.5;
         vec3 tiny=noise(q*vec2(28.,46.)+low.gb*.26+vec2(.53,-2.4)*worldTime).rgb-.5;
         float rings=rain*sky*(circle(q,1.18,worldTime)+.58*circle(q+1.43,1.73,worldTime*.8));
-        vec2 slope=low.rb*.68+fine.gb*.46+tiny.rb*(.216+rain*.29)+rings*vec2(.67,-.71);
+        vec2 waves=low.rb*.68+fine.gb*.46+tiny.rb*(.216+rain*.29);
+        vec2 slope=waves+rings*vec2(.67,-.71);
         vec3 n=normalize(vec3(slope.x*.18,1.,slope.y*.19));
         float fresnel=pow(1.-max(0.,dot(n,v)),3.);
-        vec2 disturb=slope*vec2(.052,.18)*(.56+rain*.29)*clamp(8./d,.32,1.);
-        vec3 ref=textureLod(reflectMap,clamp(uv+disturb,.002,.998),.46+.11*fresnel+.76*rain).rgb;
+        vec2 scale=vec2(.052,.18)*(.56+rain*.29)*clamp(8./d,.32,1.);
+        float mip=reflectionMip(reflectMap,uv+waves*scale,.46+.11*fresnel+.76*rain);
+        vec3 ref=textureLod(reflectMap,clamp(uv+slope*scale,.002,.998),mip).rgb;
         vec3 light=pools(world)+sunlight(world,n);
         vec3 color=mix(vec3(.006,.028,.049),vec3(.029,.162,.168),daylight);
         color*=.57+.43*sky;
@@ -110,7 +112,7 @@ function bankFence(ctx,root,x,z1,z2){
   const n=Math.max(1,Math.ceil(len/2.05)),s=len/n
   ctx.nav.rail(x,z1,x,z2,.093,-.35,1.12,'川の柵')
   box(root,.26,.157,len,x,.063,(z1+z2)/2,slate)
-  box(root,.078,.082,len+.07,x,1.04,(z1+z2)/2,iron)
+  box(root,.078,.082,len+.07,x,1.025,(z1+z2)/2,iron)
   for(const y of [.39,.72])box(root,.04,.048,len,x,y,(z1+z2)/2,iron)
   for(let j=0;j<=n;j++){
     const z=z1+s*j
@@ -122,46 +124,117 @@ function bankFence(ctx,root,x,z1,z2){
   }
 }
 function motorBridge(ctx,root){
-  const z=9.5
   const {nav}=ctx
-  box(root,10.44,.364,10.2,43,-.196,z,'#737873')
-  for(let j=-2;j<=2;j++){
-    box(root,10.44,.213,.14,43,-.43,z+j*2.37,iron)
-    box(root,10.44,.042,.244,43,-.552,z+j*2.37,slate)
-  }
-  nav.cover(43,z,10,10.2,-.55,-3.3,'underbridge')
-  for(const s of [-1,1]){
-    const edge=z+s*4.897
-    box(root,10.7,.21,1.55,43,-.028,z+s*4.28,'#ada798')
-    nav.floor(43,z+s*4.28,10.7,1.55,.077,'stone')
-    nav.rail(37.87,edge,48.13,edge,.1,-.11,1.21,'翡翠橋')
-    box(root,10.55,.31,.29,43,.092,edge,slate)
-    box(root,10.55,.078,.102,43,1.13,edge,iron)
-    box(root,10.55,.06,.071,43,.64,edge,iron)
-    for(let j=0;j<=60;j++){
-      const x=37.88+10.24*j/60
-      if(j%10===0)bollard(root,x,.11,edge,1.04,false,j%30===0)
-      else box(root,.027,.87,.032,x,.67,edge,post)
+  const {west,top,end,east,rise,curb}=ROAD_BRIDGE
+  const [north,south]=CROSSINGS[1],z=(north+south)/2,depth=south-north
+  const cx=(west+east)/2,width=east-west,H=bridgeHeight
+  root.name='翡翠橋'
+  const under=group(ctx.root)
+  under.name='翡翠橋・桁下'
+  // Shear each solid, including its end faces, to the road profile.
+  // Mitres then meet on a vertical plane even at the two changes of grade.
+  function band(start,finish,high,low,d,at,mat,parent=root){
+    const cuts=[start,...[top,end].filter(x=>x>start&&x<finish),finish]
+    for(let j=1;j<cuts.length;j++){
+      const a=cuts[j-1],b=cuts[j],delta=H(b)-H(a)
+      const x=(a+b)/2,y=(H(a)+H(b)+high+low)/2
+      if(Math.abs(delta)<.00001)box(parent,b-a,high-low,d,x,y,at,mat)
+      else{
+        const geo=new T.BoxGeometry(b-a,high-low,d)
+        geo.applyMatrix4(new T.Matrix4().makeShear(delta/(b-a),0,0,0,0,0))
+        mesh(parent,geo,x,y,at,mat)
+      }
     }
-    for(const x of [37.86,43,48.14])ctx.lamp(x,1.26,edge,'#ffb970',1.37,4)
-    for(const x of [38.94,42.77,47.06]){
-      box(root,1.24,.073,.177,x,-.213,edge+s*.225,lampMat)
-      ctx.lamp(x,-.44,edge+s*.38,'#ffc47d',1,3.8)
+  }
+  const soffit=(...args)=>band(...args,under)
+  // The full-depth girders run from a bearing over the water to the
+  // east abutment. A much shorter slab spans the walk on the west side.
+  nav.hole(cx,z,width,depth)
+  nav.floor(cx,z,width,depth,H,'road')
+  nav.cover(39.29,z,2.58,depth,rise-.29,-3.3,'underbridge')
+  nav.cover(44.29,z,7.42,depth,-.55,-3.3,'underbridge')
+  soffit(west,east,-.012,-.232,depth,z,'#878c83')
+  // Fill the landings down to grade without filling the path or river.
+  for(const [a,b] of [[west,top],[top,38],[48,east]]){
+    const geo=new T.BoxGeometry(b-a,1,depth-.016)
+    const pos=geo.attributes.position
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i)<0?a:b
+      pos.setY(i,pos.getY(i)>0?H(x)-.157:-.24)
+    }
+    geo.computeVertexNormals()
+    mesh(under,geo,(a+b)/2,0,z,'#727972')
+  }
+  box(under,.134,.586,depth-.034,37.997,.14,z,slate)
+  const pier=40.945
+  box(under,.509,.395,depth-.048,pier,.239,z,slate)
+  for(const Z of [z-4.64,z,z+4.64]){
+    box(under,.368,3.38,.531,pier,-1.637,Z,'#858783',.021)
+    box(under,.554,.25,.683,pier,-2.987,Z,'#4d5a55',.019)
+    box(under,.471,.148,.74,pier,-.022,Z,iron)
+  }
+  for(let j=-2;j<=2;j++){
+    soffit(pier,48.074,-.215,-.54,.149,z+j*2.37,iron)
+    soffit(pier,48.089,-.534,-.582,.244,z+j*2.37,slate)
+  }
+  // Low-profile luminaires sit flat against the soffit. Conduit runs
+  // along the margin of the wall instead of across the walking line.
+  for(const X of [38.64,39.895])for(const Z of [6.9,11.97]){
+    box(under,.606,.025,.241,X,rise-.241,Z,slate)
+    box(under,.534,.034,.187,X,rise-.269,Z,lamp('#ffeac9',1.69))
+    ctx.lamp(X,rise-.81,Z,'#ffd08e',.8,3.3)
+  }
+  for(const s of [-1,1]){
+    const edge=z+s*4.897,walk=z+s*4.28
+    band(west,east,curb,-.058,1.55,walk,'#ada798')
+    nav.floor(cx,walk,width,1.55,x=>H(x)+curb,'stone')
+    nav.rail(west+.04,edge,east-.04,edge,.1,-.11,rise+1.21,'翡翠橋')
+    // Kerb and fascia terminate inside the approach, not flush with the
+    // end faces of the wider stone pavement.
+    band(west+.026,east-.026,.246,.059,.29,edge,slate)
+    band(west,east,1.169,1.091,.102,edge,iron)
+    band(west,east,.67,.61,.071,edge,iron)
+    // Splice the approach railings into the stone name posts.
+    for(const [a,b,n] of [[west+.096,37.66,5],[37.66,48.34,6],[48.34,east-.096,1]]){
+      for(let j=0;j<=n*10;j++){
+        const x=a+(b-a)*j/(n*10),h=H(x)
+        if(Math.min(Math.abs(x-37.66),Math.abs(x-48.34))<.28)continue
+        if(j%10===0){
+          const lit=(a===37.66&&j===30)
+          bollard(root,x,h+.112,edge,1.04,false,lit)
+          if(lit)ctx.lamp(x,h+1.327,edge,'#ffb970',1.37,4)
+        }else box(root,.027,.87,.032,x,h+.67,edge,post)
+      }
     }
     for(const x of [37.66,48.34]){
-      box(root,.51,1.01,.551,x,.511,edge,'#777978',.018)
-      box(root,.589,.111,.622,x,1.054,edge,'#878379',.019)
+      const h=H(x)
+      box(root,.51,1.293,.551,x,h+.583,edge,'#777978',.018)
+      box(root,.589,.111,.622,x,h+1.266,edge,'#878379',.019)
       const t=badge('翡翠橋','KAWASEMI','#232f37','#d6ba72',{ratio:1.57,mincho:true})
-      panel(root,.402,.255,x,.79,edge-s*.278,t,s>0?Math.PI:0,0,.17)
+      panel(root,.402,.255,x,h+.85,edge-s*.278,t,s>0?Math.PI:0,0,.17)
     }
-    box(root,10.31,.455,.11,43,-.212,z+s*5.114,post)
-    box(root,10.31,.059,.135,43,-.354,z+s*5.118,iron)
-    for(let j=0;j<=10;j++)box(root,.048,.4,.164,38+j,-.199,z+s*5.115,iron)
+    // Return the approach cheek plates into the bank rather than leaving
+    // an open lip between the asphalt, kerb and sloped rails.
+    band(west+.045,east-.045,.088,-.071,.095,z+s*5.068,slate)
+    soffit(37.75,48.25,.017,-.259,.109,z+s*5.115,post)
+    // The folded lower flange projects beneath the slab. Its ends
+    // return into the deeper edge channel without a shared end cap.
+    soffit(37.782,48.218,-.187,-.248,.137,z+s*5.12,iron)
+    for(let j=0;j<=10;j++){
+      const x=38+j
+      box(under,.044,.249,.152,x,H(x)-.112,z+s*5.115,iron)
+    }
+    for(const x of [39.45,42.5,46.49]){
+      // Keep the light and housing clear of the bands and the rivet ribs.
+      soffit(x-.4,x+.4,-.023,-.161,.118,z+s*5.191,iron)
+      soffit(x-.344,x+.344,-.05,-.129,.051,z+s*5.261,lampMat)
+      ctx.lamp(x,H(x)-.29,z+s*5.52,'#ffc47d',1,3.8)
+    }
   }
-  for(const x of [38.76,39.78])for(const z of [6.9,11.97]){
-    box(root,.51,.043,.195,x,-.377,z,lamp('#ffeac9',1.69))
-    ctx.lamp(x,-.94,z,'#ffd08e',.76,3)
-  }
+  // The street mirror looks up through the pavement. It must not see
+  // the underside of its own deck. The river reflection still needs it.
+  freeze(under)
+  under.traverse(o=>{if(o.isMesh)o.userData.belowRoad=true})
 }
 
 function moonBridge(ctx,p,z,red){
@@ -230,15 +303,22 @@ function walkByWater(ctx,p,wall){
   const n=15,dz=.328,run=n*dz
   const ends=[[-10.05,1],[27.96,-1]]
   const lo=ends[0][0]+run,hi=ends[1][0]-run
-  box(p,width,.89,hi-lo,center,QUAY-.445,(hi+lo)/2,wall)
-  box(p,width,.088,hi-lo,center,QUAY-.044,(hi+lo)/2,'#8e9291')
+  // Inset masonry ends at the underside of the pavement. Sharing its
+  // top face made the revetment flash through the path under the bridge.
+  box(p,width-.032,.809,hi-lo-.022,center,QUAY-.4925,(hi+lo)/2,wall)
+  const paving=surface('川沿いの敷石','#918d84',.82,.03,mineral(171,1.42),[1.96,1.96],.006)
+  box(p,width,.088,hi-lo,center,QUAY-.044,(hi+lo)/2,paving)
   nav.floor(center,(hi+lo)/2,width,hi-lo+.015,QUAY,'stone')
   nav.rail(left,lo,left,hi,.047,-3,-.064,'護岸')
   nav.rail(right-.057,lo,right-.057,hi,.082,-3,QUAY+.852,'水辺の柵')
   const rep=Math.ceil((hi-lo)/1.404)
   for(let j=0;j<=rep;j++){
     const z=lo+j*(hi-lo)/rep
-    if(j<rep)box(p,width-.01,.046,.016,center,QUAY-.016,z,'#5e6866')
+    if(j<rep){
+      const pitch=(hi-lo)/rep
+      box(p,width-.01,.016,.015,center,QUAY-.004,z,'#5e6866')
+      for(const k of [-1,1])box(p,.012,.014,pitch-.022,center+k*.434,QUAY-.004,z+pitch/2,'#697173')
+    }
     box(p,.083,.759,.083,right-.103,QUAY+.362,z,quayRail)
     box(p,.152,.057,.144,right-.103,QUAY+.732,z,post)
     if(j%4===2){
@@ -250,8 +330,8 @@ function walkByWater(ctx,p,wall){
   for(const h of [.36,.63])cyl(p,.024,hi-lo,right-.103,QUAY+h,(hi+lo)/2,post,7).rotation.x=HALF
   for(const [start,sgn] of ends){
     const landing=start-sgn*.948
-    box(p,width,3.53,1.9,center,-1.791,landing,wall)
-    box(p,width,.115,1.9,center,-.056,landing,'#989c93')
+    box(p,width-.032,3.417,1.878,center,-1.8235,landing,wall)
+    box(p,width,.115,1.9,center,-.0575,landing,paving)
     nav.floor(center,landing,width+.13,1.91,0,'stone')
     nav.rail(left,landing-sgn*.942,right,landing-sgn*.942,.112,-.2,1.16,'川の階段')
     for(const x of [left+.035,right-.06])bollard(p,x,0,landing-sgn*.888,1.04,false,x>39)
@@ -261,7 +341,7 @@ function walkByWater(ctx,p,wall){
     nav.floor(center,start+sgn*run/2,width,run+.01,(x,z)=>H(z),'stone')
     for(let j=0;j<n;j++){
       const z=start+sgn*(j+.5)*dz,y=H(z)
-      box(p,width,y+3.54,dz+.002,center,(y-3.54)/2,z,granite[j%6])
+      box(p,width,y+3.54,dz,center,(y-3.54)/2,z,granite[j%6])
       box(p,width-.059,.012,.056,center,y+.002,z+sgn*(dz/2-.042),j%14===0?'#e3b050':'#c0bba7')
     }
     for(const x of [left+.144,right-.096]){
@@ -282,10 +362,17 @@ function walkByWater(ctx,p,wall){
     for(const x of [-.369,.369])box(stand,.046,1.18,.051,x,.59,0,iron)
   }
   // Small flood-depth plaques, drain inlets, tie rings and damp marks.
+  const bankFace=37.693+.61/2
+  // Bed each backplate into the masonry, keeping the scales and grilles
+  // on the same outer plane regardless of the mounting depth.
+  const mount=(front,h,d,y,z,mat)=>{
+    const back=bankFace-.008
+    box(p,front-back,h,d,(front+back)/2,y,z,mat)
+  }
   for(const z of [-4,1.41,17.41,21.72]){
-    box(p,.163,1.761,.195,38.085,-1.526,z,'#80877f')
+    mount(38.1665,1.761,.195,-1.526,z,'#80877f')
     for(let j=0;j<16;j++)box(p,.017,.064,.151,38.173,-2.307+j*.1,z,j%5?'#f4e9cb':'#b5442d')
-    box(p,.102,.35,.542,38.072,-2.146,z+.496,'#232421')
+    mount(38.123,.35,.542,-2.146,z+.496,'#232421')
     for(let j=0;j<6;j++)box(p,.118,.364,.031,38.089,-2.146,z+.27+.09*j,'#615e5a')
   }
 }

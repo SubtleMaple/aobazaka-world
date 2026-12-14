@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>青叶坂 · 场景巡检</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2e8;color:#163b40;font:15px/1.7 "Microsoft YaHei",sans-serif}
+main{max-width:1060px;margin:0 auto;padding:34px 28px 80px}
+header{display:flex;gap:16px;align-items:center;border-bottom:2px solid;padding-bottom:14px}
+h1,h2,p{margin:0} h1{font:600 32px "Yu Mincho","SimSun",serif;letter-spacing:.08em}
+header i{background:#b74633;border:3px double #f6f2e8;color:#fff5db;font:18px/1 "Yu Mincho",serif;padding:7px 8px;transform:rotate(-5deg);flex-shrink:0}
+header a{margin-left:auto}
+a,button,select,input{font:inherit;color:inherit}
+a:hover,button:hover{color:#a63524}
+small{display:block;font:12px/1.7 "Microsoft YaHei",sans-serif;color:#4e675f}
+code{font:13px Consolas,monospace}
+#summary{padding:21px 0 14px;font-size:17px}
+#facts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #c2cabc;background:#eeede1}
+#facts div{padding:13px 18px}
+#facts div+div{border-left:1px solid #c2cabc}
+#facts b{display:block;font:29px/1.46 Georgia,serif}
+details{margin:16px 0;font-size:13px;color:#486157}summary{cursor:pointer}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #637f76;padding:12px 0}
+button,select,input{padding:6px 10px;border:1px solid #98a99c;background:transparent;border-radius:3px;cursor:pointer;font-size:14px}
+button[aria-pressed=true]{color:#fff5db;background:#1a4849;border-color:#1a4849}
+input{cursor:text;background:white;width:154px;margin-left:auto}
+section{display:grid;grid-template-columns:94px 1fr auto;align-items:center;gap:10px;border-bottom:1px dashed #a9b8ae;padding:16px 5px}
+section a,header a{font-size:14px;display:inline-block;text-decoration:none;padding:7px 12px;border-radius:3px;background:#194446;color:#fcf6e5;white-space:nowrap}
+section a:hover,header a:hover{background:#a53a2a;color:#fff}
+section b{font-weight:600}section code{color:#426a63}
+.tag{font-size:13px;color:#2d635d}.error{color:#b9331c}.warning{color:#8f5410}
+#empty{padding:22px 0}footer{margin-top:22px;overflow-wrap:anywhere}
+@media(max-width:680px){main{padding:20px 14px}header{gap:9px}h1{font-size:21px}header a,section a{font-size:13px;padding:6px 8px}#facts div{padding:8px}#facts b{font-size:19px}#facts{font-size:13px}section{grid-template-columns:1fr auto;gap:7px}section .tag{grid-column:1/3}input{margin-left:0;flex:1}nav button{padding:6px 8px}section p{font-size:14px}}
+</style>
+<main>
+<header><i>青<br>葉</i><h1>青叶坂 · 场景巡检</h1><a href="../../dist/index.html" target="aobazaka">进入小镇 ↗</a></header>
+<p id="summary"></p>
+<div id="facts"></div>
+<details><summary>检查范围与局限</summary>
+<p id="range"></p>
+<p>净空检查在多层步行网格上从出生点和地图落点向外搜索，按静态模型检查肩部以上的阻挡。支撑检查根据原始部件形状估计家具底脚，检查它们与周边实体的接触。重面检查从可站立位置取样，查找同向、异材质的近共面重叠。开启空中检查时，还会测试有空间从上方飞下来的机位。</p>
+<p>这些检查可能漏掉小于采样间距的细节、动态物件及材质着色后的变化。网格连通性不能替代实际步行，薄片、吊装件、贴图透明区和设计比例仍需目视复核。固定机位不计入异常。</p>
+</details>
+<small>点「查看现场」会在游玩页打开对应机位。按 V 落地，C 看坐标，Y 复制链接。下方 XYZ 是待查位置，净空项记录脚下坐标。单位为米。</small>
+<nav aria-label="筛选巡检记录"><input type="search" aria-label="搜索位置" placeholder="地名或坐标"><select aria-label="等级"><option value="">全部等级</option><option value="error">需修复</option><option value="warning">待复核</option></select></nav>
+<div id="results"></div>
+<footer><p><a href="tour.html" target="inspection">打开带可移动定位栏的复查版 ↗</a>　F8 隐藏或恢复定位栏</p><small id="version"></small><small><a href="results.json">下载检查数据</a></small></footer>
+</main>
+<script>
+const data=/*@data*/
+const el=s=>document.querySelector(s)
+const add=(p,tag,text,cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;p.append(n);return n}
+const fmt=n=>n.toLocaleString('zh-CN')
+const {clearance:c,support:s,surface:r,navigation:m}=data.stats
+const total=data.errors+data.warnings
+el('#summary').textContent=(total?'需修复 '+data.errors+' 项，待复核 '+data.warnings+' 项。':'这次扫描未发现超出阈值的项目。')+'　'+new Date(data.time).toLocaleString('zh-CN',{hour12:false})
+for(const [label,n,note] of [
+ ['可达站位',c.reachable,fmt(c.multilevel)+' 个网格含多层地面'],
+ ['支撑采样',s.probes,fmt(s.contacts)+' 个接触位置'],
+ ['重面检查',r.indexedTriangles,fmt(r.rays)+' 条可见性检测射线']
+]){const d=add(el('#facts'),'div',label);add(d,'b',fmt(n));add(d,'small',note)}
+el('#range').textContent='步行表面 '+m.floors+' 个，静态碰撞体 '+fmt(m.blocks)+' 个，净空采样间距 '+Math.round(c.spacing*100)+' 厘米。共检查 '+fmt(s.primitives)+' 个组装前的部件，重面检查将 '+fmt(r.indexedTriangles)+' 个三角形纳入索引。'+(r.flightChecks?'本次已含空中机位。':'本次仅统计步行视线。')
+el('#version').textContent='构建 '+(data.revision||'本地')+' · 巡检用时 '+data.elapsed+' 秒 · SHA-256 '+data.dist
+const types={all:'全部异常',clearance:'净空',support:'支撑',surface:'重面',view:'固定机位'}
+const levels={error:'需修复',warning:'待复核',manual:'手动'}
+let filter=total?'all':'view'
+const search=el('input'),level=el('select'),nav=el('nav')
+const rows=k=>k==='view'?data.checkpoints:data.findings.filter(f=>k==='all'||f.kind===k)
+for(const k of Object.keys(types)){
+  const b=document.createElement('button')
+  b.textContent=types[k]+' '+rows(k).length
+  b.dataset.kind=k
+  b.onclick=()=>{filter=k;draw()}
+  nav.insertBefore(b,search)
+}
+function draw(){
+  for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.kind===filter)
+  const output=el('#results')
+  output.replaceChildren()
+  level.disabled=filter==='view'
+  for(const f of rows(filter)){
+    if(!level.disabled&&level.value&&f.severity!==level.value)continue
+    const pos=f.position.map((x,i)=>'XYZ'[i]+' '+x.toFixed(3)).join('   ')
+    if(![pos,f.title,f.message].join(' ').toLowerCase().includes(search.value.toLowerCase().trim()))continue
+    const row=add(output,'section','')
+    add(row,'span',types[f.kind]+' · '+levels[f.severity],'tag '+f.severity)
+    const body=add(row,'div','')
+    if(f.title)add(body,'b',f.title)
+    add(body,'p',f.message)
+    add(body,'code',pos)
+    const info=f.kind==='surface'?(f.flying?'空中视线　':'步行视线　')+f.materials.map(m=>m.color).join(' × ')+'　'+f.pairs+' 组面片':f.kind==='clearance'?f.samples+' 处站位':''
+    if(info)add(body,'small',info)
+    const link=add(row,'a','查看现场 ↗')
+    link.href='../../dist/index.html'+f.view
+    link.target='aobazaka'
+  }
+  if(!output.children.length)add(output,'p',search.value?'没有符合搜索条件的记录。':'这个分类没有相应记录。').id='empty'
+}
+search.oninput=level.onchange=draw
+draw()
+</script></html>

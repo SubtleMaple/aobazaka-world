@@ -14,6 +14,7 @@ const tau=2*Math.PI,ball=new T.SphereGeometry(1,10,7)
 const names=['潮丸','ふく丸','みやび','第三朝日丸','新幸丸','みなみ','初雁丸']
 const colors=[blue,red,'#266460','#3685a7','#264765','#608645','#c56e29']
 const deckwood=[cedar,'#8e6149','#97684b','#886144']
+const dockX=1.956,firstPost=-8.643,postSpacing=2.091,dockEnd=-29.772
 function ring(p,r,s,x,y,z,col,n=17){
   return mesh(p,new T.TorusGeometry(r,s,7,n),x,y,z,col)
 }
@@ -23,7 +24,7 @@ export function basket(p,x,y,z,c=blue,d=.494){
   for(const s of [-1,1]){
     for(let j=0;j<3;j++){
       box(a,.767,.055,.031,0,.064+.085*j,s*d*.48,c)
-      box(a,.028,.055,d,s*.367,.064+.085*j,0,c)
+      box(a,.028,.055,d*.96-.031,s*.367,.064+.085*j,0,c)
     }
     for(let i=-3;i<=3;i++)box(a,.021,.276,.063,i*.12,.131,d*.46*s,c)
     box(a,.79,.039,.05,0,.289,s*d*.466,c)
@@ -42,7 +43,7 @@ export function floats(p,x,y,z,length=2.277){
     cyl(p,.111,.045,u,y,z,navy,9).rotation.z=HALF
   }
 }
-function rigging(p,tint,v,detail){
+function rigging(p,tint,v,detail,section){
   const f=group(p,0,0,-.799)
   cyl(f,.066,2.477,0,3.919,0,white,9)
   for(const h of [2.951,3.361,4.326,4.937])cyl(f,.081,.079,0,h,0,navy,9)
@@ -51,10 +52,12 @@ function rigging(p,tint,v,detail){
   mesh(f,new T.CylinderGeometry(.069,.139,.093,10),0,5.294,0,vermilion)
   for(const s of [-1,1]){
     rod(f,[s*.911,2.909,-.054],[0,4.741,0],.023,navy,6)
-    rod(f,[0,4.117,0],[s*1.117,1.274,-2.619],.014,rope,5)
-    rod(f,[0,4.317,0],[s*1.037,1.171,3.072],.012,ink,5)
+    const stern=section(.125,s),bow=section(.75,s)
+    stern[1]+=.352;bow[1]+=.352
+    rod(p,[0,4.117,-.799],stern,.014,rope,5)
+    rod(p,[0,4.317,-.799],bow,.012,ink,5)
     if(detail){
-      cable(f,[[s*1.194,3.92,0],[s*.94,3.19,1.512],[s*1.112,1.21,3.410]],.012,ink,12)
+      cable(p,[[s*1.194,3.92,-.799],[s*.94,3.19,.713],bow],.012,ink,12)
       for(let j=0;j<4;j++){
         const x=s*(.383+.278*j)
         cyl(f,.031,.273,x,3.792,0,ink,8)
@@ -100,20 +103,21 @@ function hull(p,tint,detail){
   }
   quilt(p,2,4,(u,v)=>at(0,v,2*u-1),tint)
   quilt(p,n,4,(u,v)=>section(u,v*2-1),'#99a198')
-  const edges=[[-2.937,1.251],[-1.14,1.496],[.907,1.503],[2.449,1.174]]
   for(const s of [-1,1]){
-    for(const [z,w] of edges){
-      const x=s*w
+    for(const u of [.125,.333,.583,.792]){
+      const [railX,railY,z]=section(Math.round(n*u)/n,s)
+      const x=railX*.93+s*.062
       const f=group(p,x,.51,z)
       f.rotation.y=s*HALF
       ring(f,.211,.073,0,0,0,M.rubber,12)
-      for(const a of [-1,1])rod(f,[a*.116,.212,0],[a*.017,.676,-.128],.013,rope,5)
+      for(const a of [-1,1])rod(p,[x,.724,z+a*.116],[railX,railY+.352,z],.013,rope,5)
     }
   }
   box(p,1.479,.307,1.04,0,1.247,2.38,white,.056)
   box(p,1.541,.048,1.047,0,1.422,2.38,tint)
-  cyl(p,.157,.246,0,1.491,3.317,ink,10)
+  cyl(p,.157,.407,0,1.425,3.317,ink,10)
   rod(p,[-.321,1.638,3.317],[.321,1.638,3.317],.056,steel,8)
+  return section
 }
 function bridge(p,tint,v,detail){
   const g=group(p,0,1.049,-.631)
@@ -133,31 +137,71 @@ function bridge(p,tint,v,detail){
       box(g,.082,.811,.053,s*.914,1.143,(j-1)*.733+.349,white)
     }
     box(g,.083,.071,2.433,.933*s,1.568,0,tint)
-    panel(g,1.457,.347,.943*s,.318,.163,badge(names[v],'',white,navy,{ratio:4.17,mincho:true}),s*HALF,0,.231)
+    box(g,.019,.356,1.338,.931*s,.318,.377,white)
+    panel(g,1.291,.329,.943*s,.318,.377,badge(names[v],'',white,navy,{ratio:4.17,mincho:true}),s*HALF,0,.231)
     if(detail)lifeRing(g,s*1.057,.457,-.699,s,false)
   }
   box(g,2.209,.141,2.771,0,1.673,0,white,.042)
   box(g,2.212,.069,2.787,0,1.749,0,tint)
   box(g,.951,.177,.25,0,1.872,.719,ink,.022)
   box(g,.894,.096,.142,0,1.901,.802,cool)
-  cyl(g,.211,.245,-.557,1.917,.024,white,11)
-  box(g,.278,.266,.387,.653,1.919,-.859,navy,.021)
-  for(const s of [-1,1])cyl(g,.075,.125,s*.931,1.881,1.001,s>0?cool:warm,8)
+  cyl(g,.211,.279,-.557,1.911,.024,white,11)
+  box(g,.278,.266,.387,.653,1.912,-.859,navy,.021)
+  for(const s of [-1,1]){
+    cyl(g,.066,.076,s*.931,1.797,1.001,navy,8)
+    cyl(g,.075,.125,s*.931,1.881,1.001,s>0?cool:warm,8)
+  }
   if(detail){
-    const aft=group(p,0,1.13,-2.818)
+    // Level cargo boards above the curved hull; keep tubs alongside the chest.
+    const aft=group(p,0,1.094,-2.818)
+    box(aft,2.126,.093,1.563,0,-.0465,.174,cedar)
     for(let k=-1;k<=1;k++){
       basket(aft,k*.678,0,-.251,tint).scale.set(.783,1,1)
       if(k!==1)basket(aft,k*.678,.311,-.251,k?white:blue).scale.set(.78,1,1)
     }
-    floats(aft,-.944,.352,.463,1.868)
-    for(const u of [-.601,-.215]){
-      cyl(aft,.146,.423,u,.217,.327,'#095761',10)
-      cyl(aft,.156,.041,u,.449,.327,white,10)
+    box(aft,1.066,.332,.784,.36,.166,.569,'#b3cbca')
+    floats(aft,-.944,.434,.63,1.868)
+    for(const u of [-.781,-.418]){
+      cyl(aft,.146,.423,u,.211,.327,'#095761',10)
+      cyl(aft,.156,.041,u,.44,.327,white,10)
     }
-    const q=group(p,.617,1.071,1.057)
-    for(let j=0;j<5;j++)ring(q,.359,.039,0,.057+.067*j,0,rope).rotation.x=HALF
-    box(p,1.317,.254,.948,0,1.206,-2.062,'#b3cbca')
+    const q=group(p,.617,1.081,1.057)
+    cyl(q,.414,.11,0,-.055,0,navy,18)
+    for(let j=0;j<5;j++)ring(q,.359,.039,0,.038+.067*j,0,rope).rotation.x=HALF
     board(g,1.132,.304,0,.341,1.236,badge('水ノ宮  •  '+(470+v*23),'',tint,white,{ratio:3.6}),0,.238)
+  }
+}
+// A line stays pinned to its dock post and a rail stanchion as the boat rolls.
+// Shear a prebuilt sagging tube instead of rebuilding its mesh every frame.
+function moor(ctx,p,section){
+  p.updateMatrix()
+  const side=Math.sign(p.position.x-DOCK[0])
+  const gunwale=-side*Math.sign(Math.cos(p.rotation.y))
+  const x=DOCK[0]+side*dockX,y=DOCK_Y+.773
+  const ties=[.25,.75].map(u=>{
+    const anchor=new T.Vector3(...section(u,gunwale))
+    anchor.y+=.352
+    cyl(p,.052,.071,anchor.x,anchor.y,anchor.z,ink,9)
+    const end=anchor.clone().applyMatrix4(p.matrix)
+    const z=firstPost-postSpacing*Math.round((firstPost-end.z)/postSpacing)
+    const length=Math.hypot(end.x-x,end.z-z)
+    const line=cable(ctx.root,[[0,0,0],[length*.25,-.107,0],[length*.5,-.147,0],[length*.75,-.107,0],[length,0,0]],.024,rope,10)
+    line.matrixAutoUpdate=false
+    line.userData.noShadow=true
+    return ()=>{
+      end.copy(anchor).applyMatrix4(p.matrix)
+      const dx=end.x-x,dz=end.z-z,d=Math.hypot(dx,dz)
+      line.matrix.set(
+        dx/length,0,-dz/d,x,
+        (end.y-y)/length,1,0,y,
+        dz/length,0,dx/d,z,
+        0,0,0,1)
+      line.matrixWorldNeedsUpdate=true
+    }
+  })
+  return ()=>{
+    p.updateMatrix()
+    for(const tie of ties)tie()
   }
 }
 function boat(ctx,x,z,v,a=0,scale=1,detail=true){
@@ -165,15 +209,15 @@ function boat(ctx,x,z,v,a=0,scale=1,detail=true){
   p.name='漁船 ・ '+names[v]
   p.rotation.y=a
   p.scale.setScalar(scale)
-  hull(p,tint,detail)
+  const section=hull(p,tint,detail)
   bridge(p,tint,v,detail)
-  rigging(p,tint,v,detail)
+  rigging(p,tint,v,detail,section)
   ctx.lamp(x,WATER+2.519,z,'#ffe4ac',1.573,5.637,1.316)
   if(detail){
     const pole=group(p,0,0,-3.388)
     for(const s of [-1,1]){
-      rod(pole,[s*1.079,1.092,0],[s*1.046,3.218,.116],.044,steel,8)
-      rod(pole,[s*1.117,1.192,.654],[s*1.046,3.218,.116],.021,ink,7)
+      rod(pole,[s*1.079,1.03,0],[s*1.046,3.218,.116],.044,steel,8)
+      rod(pole,[s*1.117,1.037,.654],[s*1.046,3.218,.116],.021,ink,7)
       const skin=mesh(p,ball,s*.974,3.123,-3.279,cool);skin.scale.set(.094,.122,.094)
     }
     rod(pole,[-1.094,3.233,.121],[1.094,3.233,.121],.054,tint,8)
@@ -181,43 +225,46 @@ function boat(ctx,x,z,v,a=0,scale=1,detail=true){
       quilt(pole,3,5,(u,w)=>[(u-.5)*2.253,3.246-.336*w-.117*Math.sin(w*Math.PI),.077+1.888*w],tint)
     }else floats(pole,-1.031,3.145,.149,2.04)
   }
+  const ropes=v<4?moor(ctx,p,section):null
   freeze(p)
+  ropes?.()
   ctx.update.push(t=>{
     p.position.y=WATER+.045*Math.sin(t*.903+v)+.048*Math.sin(t*1.317+x)
     p.rotation.set(.021*Math.sin(.691*t+z),a+.014*Math.sin(.541*t+v),.046*Math.sin(1.107*t+x),'YXZ')
+    ropes?.()
   })
 }
 
 function gangway(ctx,p){
   const u=DOCK[0],y=DOCK_Y
   const site=[u,y,0,0],n=ctx.nav.local(site,'港の桟橋')
-  const hi=-4.483,lo=-8.625,d=hi-lo,w=4.074,k=12
+  const hi=-4.496,lo=-8.625,d=hi-lo,w=4.074,k=12
   for(let j=0;j<k;j++){
     const h=-(j+1)*(-y/k),z=hi-(j+.5)*d/k
-    box(p,w,.183,d/k+.005,u,h-.093,z,deckwood[j%4])
-    box(p,w,.039,.057,u,h-.013,z-d/(2*k)+.028,j%3?white:yellow)
+    box(p,w,.183,d/k,u,h-.093,z,deckwood[j%4])
+    box(p,w-.023,.039,.057,u,h-.013,z-d/(2*k)+.018,j%3?white:yellow)
   }
   n.floor(0,(hi+lo)/2,w+.086,d+.095,(_,z)=>-y*(1-clamp((hi-z)/d)),'wood')
   for(const i of [-1,1]){
-    const x=u+i*1.956
+    const x=u+i*dockX
     for(const h of [.247,.847])rod(p,[x,h,hi],[x,y+h,lo],.043,ink,8)
-    for(let j=0;j<=k;j+=3){
+    for(let j=0;j<k;j+=3){
       const z=hi-j*d/k,h=y*j/k
       box(p,.114,1.091,.126,x,h+.337,z,cedar)
       box(p,.131,.127,.131,x,h+.861,z,white)
     }
     beam(p,[x,-.262,hi],[x,y-.212,lo-.131],.231,.247,ink)
-    n.rail(i*1.956,hi,i*1.956,lo,.069,-.644,3.278)
+    n.rail(i*dockX,hi,i*dockX,lo,.069,-.644,3.278)
     for(const h of [.316,.816]){
-      rod(p,[x,y+h,lo],[x,y+h,-29.627],.033,ink,7)
+      rod(p,[x,y+h,lo],[x,y+h,dockEnd],.033,ink,7)
     }
-    n.rail(i*1.956,lo,i*1.956,-29.627,.089,-.464,1.142)
+    n.rail(i*dockX,lo,i*dockX,dockEnd,.089,-.464,1.142)
   }
   const g=group(p,u,y,0)
   const deck=(x,z,a,b,rot=0)=>{
     const q=group(g,x,0,z);q.rotation.y=rot
     const count=Math.ceil(b/.242)
-    box(q,a-.06,.123,b,0,-.179,0,ink)
+    box(q,a-.06,.123,b-.019,0,-.179,0,ink)
     for(let i=0;i<count;i++){
       const v=b*((i+.5)/count-.5)
       box(q,a,.135,b/count-.012,0,-.069,v,deckwood[(i*7+(i%6))%4])
@@ -226,8 +273,9 @@ function gangway(ctx,p){
     for(const s of [-1,1])box(q,.183,.252,b,a*.359*s,-.257,0,cedar)
     n.floor(x,z,rot?b:a,rot?a:b,0,'wood')
   }
-  deck(0,-19.11,4.116,21.027)
-  deck(.379,-30.952,2.685,13.414,HALF)
+  const head=-30.952,depth=2.685,joint=head+depth/2
+  deck(0,(lo+joint)/2,4.116,lo-joint)
+  deck(.379,head,depth,13.414,HALF)
   function post(x,z,light=false){
     cyl(g,.131,2.542,x,-.344,z,cedar,9)
     cyl(g,.153,.241,x,.81,z,ink,10)
@@ -241,8 +289,8 @@ function gangway(ctx,p){
     n.rail(x,z,x,z,.146,-1.457,light?3.041:1.066)
   }
   for(const i of [-1,1]){
-    for(let j=0;j<=10;j++){
-      const x=i*1.956,z=-8.643-j*2.091
+    for(let j=0;j<10;j++){
+      const x=i*dockX,z=firstPost-j*postSpacing
       post(x,z,j%5===2)
       if(j%2===0){
         ring(g,.241,.089,i*2.229,-.469,z,M.rubber,13).rotation.y=HALF
@@ -251,27 +299,27 @@ function gangway(ctx,p){
       if(j===4)lifeRing(g,x-i*.152,1.091,z,-i,false)
     }
   }
-  for(const [a,b,c,d,k] of [[-6.22,-29.772,-6.22,-32.131,1],[-6.22,-32.131,6.978,-32.131,7],[6.978,-32.131,6.978,-29.772,1],[-6.22,-29.772,-1.961,-29.772,2],[1.963,-29.772,6.978,-29.772,2]]){
-    for(let i=0;i<k;i++)post(a+(c-a)*i/k,b+(d-b)*i/k,(a===-6.22||a===6.978)&&b===-32.131&&i===0)
+  // Walk around the T once, sharing the corner posts with adjoining spans.
+  const edge=[[-dockX,dockEnd],[-6.22,dockEnd],[-6.22,-32.131],[6.978,-32.131],[6.978,dockEnd],[dockX,dockEnd]]
+  // The outer run has seven bays. A gull perches on its fifth post.
+  const bays=[2,1,7,1,2]
+  post(-dockX,dockEnd)
+  for(let j=1;j<edge.length;j++){
+    const [a,b]=edge[j-1],[c,d]=edge[j],k=bays[j-1]
+    for(let i=1;i<=k;i++)post(a+(c-a)*i/k,b+(d-b)*i/k,(j===2||j===3)&&i===k)
     for(const h of [.363,.811])rod(g,[a,h,b],[c,h,d],.037,ink,7)
     n.rail(a,b,c,d,.1,-.446,1.121)
   }
   const coil=group(g,-1.253,0,-24.583)
   for(let k=0;k<6;k++)ring(coil,.364,.048,0,.051+k*.072,0,rope).rotation.x=HALF
-  cable(coil,[[.341,.409,0],[.486,.053,.422],[.293,.012,1.042],[-.553,.073,1.239],[-.648,.653,1.321]],.031,rope,16)
+  cable(coil,[[.341,.409,0],[.486,.053,.422],[.293,.04,1.042],[-.553,.073,1.239],[-.648,.653,1.321]],.031,rope,16)
   n.block(-1.253,-24.583,.79,.814,-.34,.55)
-  for(const [x,z,c,num] of [[1.413,-10.943,blue,2],[-1.431,-16.658,yellow,3],[1.34,-23.786,red,2],[-4.673,-30.111,blue,1],[5.836,-31.414,'#42634e',3]]){
+  for(const [x,z,c,num] of [[1.413,-10.943,blue,2],[-1.321,-16.286,yellow,3],[1.34,-23.786,red,2],[-4.673,-30.111,blue,1],[5.836,-31.414,'#42634e',3]]){
     for(let j=0;j<num;j++){
       const q=basket(g,x,j*.31,z,j%2?white:c)
       q.rotation.y=HALF+.071*j
     }
     n.block(x,z,.543,.814,-.21,.317*num)
-  }
-  for(const [i,v] of [[1,-13.391],[-1,-14.151],[1,-23.141],[-1,-24.25]]){
-    for(const s of [-1,1]){
-      const zz=v+s*2.61
-      cable(g,[[i*1.996,.871,zz],[i*2.43,.224,zz-.434*s],[i*2.892,.131,zz-.61*s],[i*3.778,.182,zz-.531*s]],.024,rope,9)
-    }
   }
   for(const [x,z] of [[-3.17,-30.153],[-3.985,-30.273],[4.975,-31.511]]){
     const q=group(g,x,0,z)
@@ -283,9 +331,11 @@ function gangway(ctx,p){
     n.block(x,z,.719,.748,-.17,.741)
   }
   const plaque=badge('水ノ宮漁港','MIZUNOMIYA   /   FISHING PORT',blue,white,{ratio:3.729})
-  board(p,1.823,.497,u-2.193,2.001,-4.031,plaque,0,.488,true,navy)
-  cyl(p,.067,2.443,u-2.193,1.163,-4.09,navy,9)
-  n.rail(-2.193,-4.09,-2.193,-4.09,.084,.92,4.255)
+  // A bottom socket leaves both faces readable from the boardwalk.
+  board(p,1.823,.497,u-2.193,2.3,-4.031,plaque,0,.488,true,navy)
+  cyl(p,.067,2.085,u-2.193,1,-4.031,navy,9)
+  cyl(p,.084,.044,u-2.193,2.01,-4.031,steel,12)
+  n.rail(-2.193,-4.031,-2.193,-4.031,.067,-y-.043,2.043-y)
   lifeRing(p,u+2.687,1.077,-4.109)
   ctx.lamp(u,1.411,-5.721,'#ffe6bc',1.364,5.837,1.518)
 }

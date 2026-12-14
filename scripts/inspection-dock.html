@@ -1,0 +1,126 @@
+<style>
+#visit-bar,#visit-bar *{box-sizing:border-box}
+#visit-bar{position:fixed;left:max(19px,env(safe-area-inset-left));z-index:9;bottom:max(22px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;font:13px/1.4 "Microsoft YaHei",sans-serif;color:#fff8e7;border-radius:7px;background:#102e32eb;border:1px solid #f6e8c538;padding:4px 6px;box-shadow:0 3px 20px #0c253830}
+#visit-bar[hidden],#visit-bar.folded>*:not(.fold,.grip,.hide),body:has(#ui:not(.on),#hud[hidden],#ui[hidden]) #visit-bar{display:none}
+#visit-bar button.grip{touch-action:none;cursor:grab;letter-spacing:-.2em;padding:0 6px 0 2px;font-size:19px;color:#ffdfad}
+#visit-bar button.grip:active{cursor:grabbing}
+#visit-bar button.hide{font-size:18px;line-height:1}
+#visit-bar button:focus-visible,#visit-bar select:focus-visible{outline:2px solid #efc597}
+#visit-bar select,#visit-bar button{font:inherit;color:inherit;background:transparent;padding:5px 7px;cursor:pointer;border:0;border-radius:4px}
+#visit-bar select{max-width:min(35vw,275px);color:#f8dfaa}
+#visit-bar option{background:#123237;color:white}
+#visit-bar button{min-width:28px;flex-shrink:0;white-space:nowrap;text-align:center;height:30px}
+#visit-bar button:hover{background:#ffffff26}
+#visit-bar button.fold{color:#facf86}
+#visit-bar.folded{opacity:.83}
+#visit-bar.folded:hover{opacity:1}
+@media(max-width:850px){#visit-bar{left:12px;bottom:92px;max-width:calc(100vw - 24px);padding:3px 4px;gap:1px}#visit-bar select{max-width:35vw;min-width:0;text-overflow:ellipsis}#visit-bar button{padding:5px 3px}}
+@media(max-height:500px){#visit-bar{bottom:56px}}
+</style>
+<section id="visit-bar" aria-label="本地复查机位" hidden>
+<button type="button" class="grip" aria-label="拖动定位栏" title="按住拖动">⠿</button>
+<button type="button" class="prev" title="上一个机位 [" aria-label="上一个机位">‹</button>
+<select aria-label="选择要去的机位"></select>
+<button type="button" class="next" title="下一个机位 ]" aria-label="下一个机位">›</button>
+<button type="button" class="reset" title="回到此机位">复位</button>
+<button type="button" class="fold" title="收起机位选择">−</button>
+<button type="button" class="hide" title="完全隐藏定位栏，F8 恢复" aria-label="隐藏定位栏">×</button>
+</section>
+<script>
+(()=>{
+ const points=__VISITS__
+ const bar=document.querySelector('#visit-bar'),select=bar.querySelector('select')
+ const button=c=>bar.querySelector('.'+c)
+ points.forEach(({id,title,time},i)=>select.add(new Option((time?time.slice(0,2)+':'+time.slice(2,4)+':'+time.slice(4)+' · ':'')+title,id)))
+ let idx=0
+ function choose(i) {
+   const q=window.qa
+   if(q.ui.view||q.world.nav.ride){
+     select.selectedIndex=idx
+     q.handlers.notice('请先合上手帖或下车')
+     return
+   }
+   idx=(i+points.length)%points.length
+   const p=points[idx]
+   select.selectedIndex=idx
+   q.travel.cancel()
+   q.walk.stop()
+   q.sky.state.flow=false
+   q.sky.hour(p.h,true)
+   q.sky.weather(p.w,true)
+   if(p.lens)q.walk.fly(p.lens)
+   else q.stand(...p.pose)
+   q.ui.show()
+   q.step(.033)
+   q.handlers.notice('复查 · '+p.title+'　[ ] 切换机位',2300)
+   document.title='青葉坂 · '+p.title
+   history.replaceState(null,'','#'+p.id)
+ }
+ function place(x,y){
+   const pad=8
+   bar.style.left=Math.max(pad,Math.min(innerWidth-bar.offsetWidth-pad,x))+'px'
+   bar.style.top=Math.max(pad,Math.min(innerHeight-bar.offsetHeight-pad,y))+'px'
+   bar.style.bottom='auto'
+ }
+ function fit(){
+   if(bar.offsetWidth&&bar.style.left)place(bar.offsetLeft,bar.offsetTop)
+ }
+ function fold() {
+   const locked=bar.classList.toggle('folded')
+   button('fold').textContent=locked?'复查机位':'−'
+   fit()
+ }
+ let grab
+ const grip=button('grip')
+ grip.onpointerdown=e=>{
+   if(e.button!==0)return
+   e.preventDefault()
+   grip.setPointerCapture(e.pointerId)
+   grab={id:e.pointerId,x:e.clientX-bar.offsetLeft,y:e.clientY-bar.offsetTop}
+ }
+ grip.onpointermove=e=>{if(grab?.id===e.pointerId)place(e.clientX-grab.x,e.clientY-grab.y)}
+ grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=()=>{grab=null}
+ button('hide').onclick=()=>{bar.hidden=true;window.qa.handlers.notice('定位栏已隐藏 · F8 恢复')}
+ addEventListener('resize',fit)
+ // Only re-fit on visibility changes. Many game HUD children update every frame.
+ const visibility=new MutationObserver(fit)
+ visibility.observe(bar,{attributeFilter:['hidden']})
+ select.addEventListener('change',()=>{choose(select.selectedIndex);select.blur()})
+ button('prev').onclick=()=>choose(idx-1)
+ button('next').onclick=()=>choose(idx+1)
+ button('reset').onclick=()=>choose(idx)
+ button('fold').onclick=fold
+ bar.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')e.target.blur()})
+ addEventListener('keydown',e=>{
+   if(!window.qa||e.repeat||e.altKey||e.ctrlKey||e.metaKey||window.qa.ui.view)return
+   if(e.code==='F8'){
+     e.preventDefault()
+     bar.hidden=!bar.hidden
+     select.blur()
+     fit()
+     return
+   }
+   if(bar.hidden||e.target===select)return
+   if(e.code==='BracketLeft')choose(idx-1)
+   if(e.code==='BracketRight')choose(idx+1)
+ })
+ addEventListener('hashchange',()=>{
+   const n=points.findIndex(p=>p.id===location.hash.slice(1))
+   if(!bar.hidden&&n>=0)choose(n)
+ })
+ function ready(){
+   if(!document.getElementById('failure').hidden)return
+   if(!window.qa||!document.getElementById('world').dataset.ready)return requestAnimationFrame(ready)
+   const q=window.qa
+   visibility.observe(document.getElementById('ui'),{attributeFilter:['hidden','class']})
+   visibility.observe(document.getElementById('hud'),{attributeFilter:['hidden']})
+   if(innerWidth*innerHeight* Math.min(1.6,devicePixelRatio)**2>4000000)q.display.set('fine')
+   bar.hidden=false
+   choose(Math.max(0,points.findIndex(v=>v.id===window.firstVisit)))
+   if(innerWidth<600)fold()
+   if(window.firstVisit.startsWith('view='))location.hash=window.firstVisit
+   q.stop(false)
+ }
+ ready()
+})()
+</script>

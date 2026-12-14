@@ -14,6 +14,13 @@ export const POND = [60.246,23.528,3.579,4.221]
 export const RIVER = [38,48]
 export const CROSSINGS = [[-20.3,-16.7],[4.4,14.6],[34.1,37.9]]
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
+// The high part spans the west-bank footpath. The longer east descent
+// clears the striped crossing at x=50.04 before reaching the junction.
+export const ROAD_BRIDGE={west:29.45,top:37.7,end:41.1,east:49.9,rise:.66,curb:.077}
+export function bridgeHeight(x){
+  const {west,top,end,east,rise}=ROAD_BRIDGE
+  return rise*clamp(Math.min((x-west)/(top-west),(east-x)/(east-end)))
+}
 export const ease=x=>x*x*(3-2*x)
 export const smooth=(a,b,t)=>ease(clamp((t-a)/(b-a)))
 export const inside=(x,z,[x0,x1,z0,z1],pad=0)=>x>x0-pad&&x<x1+pad&&z>z0-pad&&z<z1+pad

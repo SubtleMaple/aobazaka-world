@@ -1,4 +1,5 @@
 import {open} from './session.mjs'
+import {views} from './views.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const dir=process.env.OUT||'work/umbrella'
@@ -45,7 +46,7 @@ try{
   await shot('corner',1,start)
   await shot('canopy',.48,[9.52,13.44,1.60,7.1,0])
   await shot('up',.867,[9.52,13.44,7.41,10.637,11.033])
-  await shot('canal',1.23,[44.31,5.19,43.28,-.611,-13,.077])
+  await shot('canal',1.23,views.canal)
   await shot('shrine',1.27,[61,-8.938,61,3.54,-27,.037])
   await shot('dry',1,[61,-8.938,61,6.38,-27,.037],0,13)
   await shot('day',1,[9.52,13.44,1.6,6.38,0],2,13)

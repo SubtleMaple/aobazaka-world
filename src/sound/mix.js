@@ -11,10 +11,11 @@ function listener(nav){
   const ear={x:0,y:0,z:0,kind:'open',level:0,exposure:1,interior:false}
   let right=1,sin=0
   ear.move=walk=>{
-    const {x,y,z}=walk.feet
+    const {x,y,z}=walk.observer??walk.feet
+    ear.flying=!!walk.flying
     ear.x=x;ear.y=y;ear.z=z;right=Math.cos(walk.yaw);sin=Math.sin(walk.yaw)
     const kind=nav.shelter(x,y+1.351,z)
-    const level=nav.ride?1:x<34||x>178&&z>10?smooth(-.181,-4.72,y):0
+    const level=nav.ride&&!ear.flying?1:x<34||x>178&&z>10?smooth(-.181,-4.72,y):0
     ear.level=level;ear.kind=kind
     ear.interior=!['open','eave','entrance','underbridge'].includes(kind)
     ear.exposure=(1-level)*(kind==='open'?1:kind==='eave'?.61:kind==='entrance'?.45:

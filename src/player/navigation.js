@@ -65,8 +65,9 @@ export class Navigation {
     return this.solids.add(b,b.x0,b.x1,b.z0,b.z1,.64)
   }
   hole(x,z,w,d){this.holes.push(makeRect(x,z,w,d))}
-  floor(x,z,w,d,h=0,kind='stone'){
-    const f={...makeRect(x,z,w,d),h,kind}
+  floor(x,z,w,d,h=0,kind='stone',riser=kind==='stair'?.18:0){
+    // Footstep material and physical tread height are independent.
+    const f={...makeRect(x,z,w,d),h,kind,riser}
     this.floors.push(f)
     return this.surfaces.add(f,f.x0,f.x1,f.z0,f.z1)
   }
@@ -80,7 +81,7 @@ export class Navigation {
     const block=(u,v,w,d,lo=-.38,hi=16,name=label)=>this.block(...at(u,v),...size(w,d),y+lo,y+hi,name)
     const rail=(a,b,c,d,r=.04,lo=-.38,hi=16)=>this.rail(...at(a,b),...at(c,d),r,y+lo,y+hi,label)
     const hole=(u,v,w,d)=>this.hole(...at(u,v),...size(w,d))
-    const floor=(u,v,w,d,h,kind)=>this.floor(...at(u,v),...size(w,d),typeof h==='function'?(x,z)=>y+h(...back(x,z)):y+h,kind)
+    const floor=(u,v,w,d,h,kind,riser)=>this.floor(...at(u,v),...size(w,d),typeof h==='function'?(x,z)=>y+h(...back(x,z)):y+h,kind,riser)
     const cover=(u,v,w,d,h,lo=-.5,kind)=>this.cover(...at(u,v),...size(w,d),h+y,lo+y,kind)
     return {at,back,block,rail,hole,floor,cover}
   }

@@ -112,7 +112,7 @@ function sash(p,x,y,w) {
     const offset=side>0?.044:.057
     box(frame,w*.49,.677,.024,side*w*.246,0,offset,glass)
     box(frame,w*.498,.043,.042,side*w*.246,.067,offset+.025,wood)
-    for(const x of [0,.25,.48])box(frame,.038,.764,.043,side*w*x,0,offset+.028,upright)
+    for(const x of [0,.25,.48])box(frame,.038,.709,.043,side*w*x,0,offset+.028,upright)
     box(frame,w+.104,.067,.133,0,side*.388,.027,wood)
   }
   box(frame,w+.24,.041,.246,0,.5,.09,tin).rotation.x=.19

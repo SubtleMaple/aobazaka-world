@@ -58,9 +58,10 @@ function makeRoof(p,rng) {
     box(pitch,9.1,.095,.12,0,-.072,length-.066,'#615764')
     flat(pitch,9.08,.045,.07,0,-.138,length-.09,'#d5b896')
     for(const sign of [-1,1]){
-      // The gable fascia has a cream keyline under the tile verge.
-      box(pitch,.136,.177,length,sign*4.48,-.076,length/2,'#716467')
-      flat(pitch,.022,.058,length,sign*4.55,-.084,length/2,'#efdec2')
+      // Let the last tile overhang the gable fascia and its cream trim.
+      const fascia=length-.012
+      box(pitch,.136,.177,fascia,sign*4.48,-.076,fascia/2,'#716467')
+      flat(pitch,.022,.058,fascia,sign*4.55,-.084,fascia/2,'#efdec2')
       box(pitch,.097,.088,length+.035,sign*4.532,.023,length/2,'#53627a')
     }
     for(let i=0;i<24;i++){
@@ -300,7 +301,7 @@ function sash(p,x,y,w,h,style,inserts) {
     const xx=w*(i/n-.5)
     flat(pane,width+.029,h-.056,.082,xx,0,-.046,dark)
     flat(pane,width,h-.046,.109,xx,0,-.019,trim)
-    flat(pane,.017,h-.036,.027,xx-.012,0,.042,zinc)
+    flat(pane,.017,h-.046,.027,xx-.012,0,.049,zinc)
     if(sliding) flat(pane,.018,.19,.027,xx+.041,-.08,.028,'#c99e65')
   }
   if(style.includes('shoji')){
@@ -345,10 +346,10 @@ function frontDoor(p,x,y,w,h,inserts) {
   // Warm timber lantern beside the door jamb.
   const lamp=group(p,x-.636,y+.55,.129)
   flat(lamp,.11,.32,.156,0,0,-.069,walnut)
-  box(lamp,.128,.277,.127,0,0,.051,'#ffe3aa')
+  box(lamp,.128,.245,.127,0,0,.051,'#ffe3aa')
   for(const t of [-1,1]){
     flat(lamp,.177,.043,.181,0,t*.144,.051,'#544946')
-    for(const side of [-1,1]) flat(lamp,.014,.277,.014,t*.057,0,.051+side*.057,'#735645')
+    for(const side of [-1,1]) flat(lamp,.014,.245,.014,t*.068,0,.051+side*.067,'#735645')
   }
   const token=paint(128,256,(c,w,h)=>{
     c.fillStyle='#4b615a'; c.fillRect(0,0,w,h)
@@ -380,7 +381,9 @@ function casing(p,w,lo,hi){
     flat(p,w,.014,.01,0,capY,-.005,wall)
     flat(p,w-.013,.014,.018,0,capY,-.151,'#815d48')
     flat(p,.022,h-.028,.141,end*(w/2-.011),(hi+lo)/2,-.07,'#af855f')
-    flat(p,.034,h-.036,.032,end*(w/2-.017),(hi+lo)/2,-.143,walnut)
+    // The walnut return starts inside the 22 mm outer casing. Its end
+    // grain no longer shares the side wall's exposed corner plane.
+    flat(p,.034,h-.036,.032,end*(w/2-.022-.017),(hi+lo)/2,-.143,walnut)
   }
   flat(p,w-.049,.083,.041,0,hi-.061,-.148,wood)
   flat(p,w-.059,.018,.048,0,hi-.112,-.147,'#c69d77')

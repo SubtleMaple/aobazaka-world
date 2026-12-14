@@ -17,8 +17,9 @@
 #hud {position:fixed;inset:0;pointer-events:none;color:#fff6e0; font-size:13px}
 #hud button{pointer-events:auto;touch-action:manipulation}
 #hud .hud-item {display:flex; align-items:center; border:1px solid #fff2ca44; background:#0c2029ae; backdrop-filter:blur(10px); border-radius:5px; box-shadow:0 3px 13px #050d1e1f; text-shadow:0 1px 4px #12192b77}
-#hud #atlas,#hud #bearing {position:absolute;top:max(18px,env(safe-area-inset-top))}
-#hud #atlas{left:max(19px,env(safe-area-inset-left));height:41px;padding:0 11px;gap:8px}
+#hud #trail-tools,#hud #bearing {position:absolute;top:max(18px,env(safe-area-inset-top))}
+#hud #trail-tools{display:flex;gap:8px;left:max(19px,env(safe-area-inset-left))}
+#hud #trail-tools button{height:41px;padding:0 11px;gap:8px}
 #atlas span {font-size:14px;letter-spacing:.09em}
 #hud kbd {padding:0 4px; min-width:19px;text-align:center; border:1px solid #faebd599; border-radius:3px; font:11px/17px Arial,sans-serif}
 #hud #bearing {right:max(19px,env(safe-area-inset-right));height:58px;padding:0 6px 0 10px;gap:1px}
@@ -184,13 +185,14 @@
 }
 @media (max-width:766px){
   #shade {padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-  #hud #atlas,#hud #bearing {top:max(12px,env(safe-area-inset-top))}
+  #hud #trail-tools,#hud #bearing {top:max(12px,env(safe-area-inset-top))}
   #hud #bearing {right:max(12px,env(safe-area-inset-right)); height:52px; padding:0 3px 0 9px; gap:0}
   #hud .lead {margin:0 4px 0 7px}
   #hud .lead b {font-size:12px}
   #hud #run-desc {font-size:10.5px}
-  #hud #atlas {left:max(12px,env(safe-area-inset-left));padding:0 9px;gap:7px}
-  #hud #atlas kbd {display:none}
+  #hud #trail-tools {left:max(12px,env(safe-area-inset-left))}
+  #hud #trail-tools button {padding:0 9px;gap:7px}
+  #hud #trail-tools kbd {display:none}
   #journal {width:min(487px,100%)}
   #journal header {height:52px;padding:0 11px;gap:12px}
   #journal .logo div {display:none}
@@ -231,7 +233,7 @@
 }
 @media (pointer:coarse){
   #hud kbd {display:none}
-  #hud #atlas, #hud #bearing button {min-width:40px;min-height:43px}
+  #hud #trail-tools button, #hud #bearing button {min-width:40px;min-height:43px}
 }
 @media (prefers-reduced-motion:reduce){
   #ui * {animation:none!important;transition:none!important}

@@ -142,8 +142,10 @@ function beachcomb(ctx){
   for(let j=0;j<24;j++){
     const x=160.384+r()*58.24,z=sandLine(x)+3.642+r()*4.557
     const w=.326+r()*.89,a=r()*.791-.283
-    rod(p,[x,beachY(x,z)+.041,z],[x+w,beachY(x+w,z+a)+.011,z+a],.018+r()*.06,'#7b5b42',6)
-    rod(p,[x+.26*w,beachY(x,z)+.029,z+.25*a],[x+.51*w,beachY(x,z)+.075,z+.53*a-.137],.016,'#654c37',5)
+    const radius=.018+r()*.06
+    const y0=beachY(x,z)+radius*.68,y1=beachY(x+w,z+a)+radius*.54
+    rod(p,[x,y0,z],[x+w,y1,z+a],radius,'#7b5b42',6)
+    rod(p,[x+.26*w,y0+.26*(y1-y0),z+.26*a],[x+.51*w,(y0+y1)*.5+.061,z+.53*a-.137],.016,'#654c37',5)
   }
   const tread=paint(84,176,(c,w,h)=>{
     c.beginPath();c.ellipse(42,44,31,41,.11,0,tau);c.fillStyle='#9c7956';c.fill()
@@ -151,11 +153,14 @@ function beachcomb(ctx){
     c.globalCompositeOperation='destination-out'
     for(let i=1;i<14;i++)rectangle(c,4,i*12,72,2,'#222')
   })
-  // A staggered pair of footprints winds down to the tide line.
+  // Keep each print tangent to the local slope as the shoreline bends.
+  const up=new T.Vector3(0,1,0),normal=new T.Vector3(),tilt=new T.Quaternion()
   for(let i=0;i<56;i++){
     const u=214.344-.463*i-.291*Math.cos(i*.74),v=-9.017-.201*i+Math.sin(i*.234)*.691+(i%2?.095:-.12)
-    const piece=panel(p,.124,.291,u,beachY(u,v)+.009,v,tread,0,-HALF-.058)
+    const piece=panel(p,.124,.291,u,beachY(u,v)+.004,v,tread,0,-HALF)
     piece.rotation.z=1.172+.157*Math.sin(.198*i)
+    normal.set(beachY(u-.05,v)-beachY(u+.05,v),.1,beachY(u,v-.05)-beachY(u,v+.05)).normalize()
+    piece.quaternion.premultiply(tilt.setFromUnitVectors(up,normal))
   }
   for(const x of [158.293,221.742]){
     for(let i=0;i<38;i++){

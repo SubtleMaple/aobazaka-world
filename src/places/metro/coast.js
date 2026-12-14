@@ -2,6 +2,7 @@ import {box,group,rod,cyl,paint,freeze,M,metal,HALF,panel,lamp,random} from '../
 import {COAST} from '../../world/plan.js'
 import {board,badge,text,rectangle,circle,poly,line,arrow,serif,travelPrint} from '../../world/graphics.js'
 import {tube,ceilingSign,sign} from './art.js'
+import {tunnelMouth} from './bore.js'
 import {upperWells,streetPortal,landing,flight,sides,tactile,baseRoof} from './access.js'
 import {brickwork} from '../../districts/14-st-union-square/station.js'
 
@@ -77,7 +78,7 @@ function mizunomiya(){
   })
 }
 function descend(ctx){
-  upperWells(ctx,[entrance]);streetPortal(ctx,entrance,'B1',true)
+  upperWells(ctx,[entrance],true);streetPortal(ctx,entrance,'B1',true)
   const site=[COAST,-3.13,17.305,0],g=group(ctx.subway,site[0],site[1],site[2])
   g.name='水ノ宮駅 B1'
   const n=ctx.nav.local(site,g.name)
@@ -96,20 +97,17 @@ function descend(ctx){
     for(const s of [-1,1]){
       const rail=box(g,.082,.164,len,s*1.103,y+1.802,z+1.824,metalwork)
       rail.rotation.x=slab.rotation.x
-      for(let i=0;i<12;i++){
-        const h=y-(i+.5)/12*2.065
-        box(g,.029,.151,.304,s*1.155,h+1.475,z+(i+.5)*.304,tile)
-        box(g,.035,.046,.304,s*1.151,h+1.619,z+(i+.5)*.304,light)
-      }
+      box(g,.036,.132,len+.017,s*1.155,y+1.557-2.065/2,z+1.824,tile).rotation.x=slab.rotation.x
+      box(g,.04,.04,len+.017,s*1.153,y+1.721-2.065/2,z+1.824,light).rotation.x=slab.rotation.x
     }
-    for(const d of [.732,2.782])tube(g,0,y+2.73-d*.566,z+d,1.737)
-    tube(g,0,y+2.828,z-.61,1.821)
-    tactile(g,0,y+.014,z-.41,2.109)
+    for(const d of [.732,2.782])tube(g,0,y+2.73-d*2.065/3.648,z+d,1.737,0,.15)
+    tube(g,0,y+2.828,z-.61,1.821,0,.096)
+    tactile(g,0,y,z-.41,2.109)
     for(const s of [-1,1]){
       const a=k?5.097:0
-      rod(g,[1.016*s,y+.971,a],[1.016*s,y+.971,z],.03,M.chrome,10)
-      box(g,.029,.151,z-a,1.155*s,y+1.557,(z+a)/2,tile)
-      box(g,.035,.046,z-a,1.151*s,y+1.721,(z+a)/2,light)
+      for(const h of [.73,.97])rod(g,[1.016*s,y+h,a],[1.016*s,y+h,z],.029,M.chrome,12)
+      box(g,.034,.151,z-a,1.155*s,y+1.557,(z+a)/2,tile)
+      box(g,.038,.046,z-a,1.154*s,y+1.721,(z+a)/2,light)
     }
   }
   for(const s of [-1,1]){
@@ -119,8 +117,8 @@ function descend(ctx){
   box(g,2.631,1.769,.179,0,-.247,9.216,tile)
   ceilingSign(g,0,2.344,.37,Math.PI,2.04,sign('青葉坂方面','Express  /  Aobazaka','Q15',HALF),
     sign('海岸通り・灯台','Seafront & Lighthouse','B1',-HALF))
-  ctx.update.push((t,dt,{x,y,z})=>{g.visible=x>COAST-19&&x<COAST+19&&z>4&&z<39})
   freeze(g)
+  return g
 }
 function platform(ctx,p){
   const n=ctx.nav.local([COAST,-8.4,33,0],'水ノ宮駅')
@@ -137,20 +135,23 @@ function platform(ctx,p){
       box(g,12.511,size,.069,x,h,-6.371,tint)
     }
     const end=13.71*s
+    tunnelMouth(g,s,5.599)
     box(g,.244,4.563,8.608,end,3.36,-2.294,porcelain)
     block(end,-2.36,.205,8.638)
     for(const h of [1.352,4.737,5.102])box(g,.086,.173,8.471,end-s*.163,h,-2.282,teal)
-    board(g,3.323,.955,end-s*.192,3.294,-2.365,mizunomiya(),-s*HALF,.413,false,ink)
+    board(g,3.323,.955,end-s*.166,3.294,-2.365,mizunomiya(),-s*HALF,.413,false,ink)
     for(let j=-1;j<=1;j++)box(g,.13,.035,.971,end-s*.159,1.709,-2.347+1.221*j,pearl)
     for(const j of [1,2]){
       const u=(2.15+j*1.333)*s
-      board(g,1.07,1.531,u,2.771,-6.243,travelPrint(j+(s<0?-1:1)),0,.211,false,metalwork,.062)
+      board(g,1.07,1.531,u,2.771,-6.374,travelPrint(j+(s<0?-1:1)),0,.211,false,metalwork,.062)
     }
-    board(g,6.842,1.798,9.202*s,3.019,-6.267,seaMosaic(),0,.157,false,tile,.076)
-    board(g,3.776,1.073,s*8.759,3.14,6.088,mizunomiya(),Math.PI,.58,false,blue)
+    board(g,6.842,1.798,9.202*s,3.019,-6.368,seaMosaic(),0,.157,false,tile,.076)
+    board(g,3.776,1.073,s*8.759,3.14,6.201,mizunomiya(),Math.PI,.58,false,blue)
   }
   box(g,2.617,1.933,.238,0,4.623,-6.524,porcelain)
-  board(g,2.812,.573,0,4.242,-6.31,sign('出口　海岸通り','Seafront  /  B1','B1',-HALF),0,.57)
+  // The sloping soffit projects past the tile wall. Fix the sign to the
+  // two jambs at its leading edge, clear of the beam and its side braces.
+  board(g,2.812,.573,0,4.16,-5.742,sign('出口　海岸通り','Seafront  /  B1','B1',-HALF),0,.57,false,ink,.12)
   for(let i=-6;i<=6;i++){
     const x=i*2.105
     box(g,.132,.211,12.686,x,5.524,-.004,blue)
@@ -174,41 +175,47 @@ function platform(ctx,p){
   for(let j=-2;j<=2;j++)for(let k=0;k<4;k++){
     const z=k*3.116-4.159
     tube(g,5.124*j,5.162,z,4.718)
-    for(const d of [-1.779,1.779])box(g,.034,.369,.052,5.124*j+d,5.372,z,metalwork)
+    for(const d of [-1.779,1.779])box(g,.032,.43,.052,5.124*j+d,5.396,z,metalwork)
   }
   for(let i=0;i<44;i++)box(g,27.649,.063,.039,0,5.561,-6.327+i*.294,ink)
   box(g,27.738,5.858,.302,0,2.628,6.427,porcelain)
   for(let j=0;j<25;j++){
     const x=1.131*(j-12)
-    box(g,1.086,3.864,.036,x,3.052,6.252,j%2===0?'#92aca7':'#85a7a7')
-    for(let k=0;k<4;k++)box(g,1.087,.076,.018,x,1.257+k*.122,6.217,[ink,teal,light,pearl][k])
-    if(j%3===0)tube(g,x,4.597,6.078,1.373)
+    box(g,1.086,3.864,.036,x,3.052,6.263,j%2===0?'#92aca7':'#85a7a7')
+    for(let k=0;k<4;k++)box(g,1.087,.076,.018,x,1.257+k*.122,6.24,[ink,teal,light,pearl][k])
+    if(j%3===0)tube(g,x,4.597,6.117,1.373)
   }
   for(let s of [-1,1]){
     const x=s*7.853
     block(x,-5.727,3.077,.776)
+    // One continuous beam carries all four seats and the five armrests.
+    const row=group(g,x,1.14,-5.719)
+    box(row,2.89,.05,.36,0,.364,0,metalwork)
     for(let j=0;j<4;j++){
-      const q=group(g,x+(j-1.5)*.709,1.14,-5.719)
+      const q=group(row,(j-1.5)*.709,0,0)
       box(q,.662,.17,.587,0,.467,0,j===2?dawn:teal,.065)
       box(q,.662,.632,.107,0,.797,-.264,j===2?dawn:teal,.065).rotation.x=-.113
       box(q,.296,.318,.315,0,.193,0,alloy)
-      box(q,.433,.058,.456,0,.029,0,metalwork)
-      rod(q,[.348,.467,.214],[.348,.729,.214],.021,alloy)
-      rod(q,[.348,.729,.214],[.348,.729,-.225],.021,alloy)
+      box(q,.433,.058,.456,0,.027,0,metalwork)
+    }
+    for(let j=0;j<=4;j++){
+      const dx=(j-2)*.709
+      for(const z of [-.151,.151])rod(row,[dx,.364,z],[dx,.728,z],.018,alloy,10)
+      rod(row,[dx,.73,-.165],[dx,.73,.165],.022,alloy,12)
     }
     const stamp=group(g,s*1.112,1.14,-5.271)
     box(stamp,.28,1.013,.424,0,.499,0,alloy,.047)
     box(stamp,.301,.16,.47,0,1.019,0,ink,.036)
-    cyl(stamp,.109,.02,0,1.114,0,lamp('#53d8d8',.9),20)
+    cyl(stamp,.109,.02,0,1.106,0,lamp('#53d8d8',.9),20)
     panel(stamp,.212,.21,0,.746,.225,badge('IC','','#207087',pearl,{ratio:1}),0,0,.42)
     block(s*1.112,-5.271,.29,.433)
-    ceilingSign(g,s*6.1,4.034,-1.821,0,3.711,sign('海岸通り・灯台','Seafront  /  Lighthouse','B1',s<0?0:Math.PI),sign('青葉坂方面','Express  /  Aobazaka','Q15',HALF),1.104)
+    ceilingSign(g,s*6.1,4.034,-1.821,0,3.711,sign('海岸通り・灯台','Seafront  /  Lighthouse','B1',s<0?0:Math.PI),sign('青葉坂方面','Express  /  Aobazaka','Q15',HALF),1.21)
   }
-  tactile(g,0,1.155,-5.343,1.723)
+  tactile(g,0,1.14,-5.343,1.723)
   for(let i=-4;i<=4;i++){
     const x=i*3.111
-    box(g,.912,.018,.211,x,1.153,1.147,i%2?tile:teal)
-    for(let j=0;j<4;j++)box(g,.108,.022,.032,x+j*.142-.231,1.155,1.133,pearl)
+    box(g,.912,.018,.211,x,1.148,1.147,i%2?tile:teal)
+    for(let j=0;j<4;j++)box(g,.108,.012,.032,x+j*.142-.231,1.16,1.133,pearl)
   }
   freeze(g)
   let ping=false
@@ -220,12 +227,18 @@ function platform(ctx,p){
 }
 
 export function coastStation(ctx,reused,departures){
-  descend(ctx)
+  const stairs=descend(ctx)
   const station=group(ctx.subway,COAST,-8.4,33)
   station.name='Q15 水ノ宮駅 ・ 終点'
   for(const part of reused)station.add(part.clone())
   platform(ctx,station)
   departures(ctx,station,1)
-  ctx.update.push((t,dt,{x,y,z})=>{station.visible=x>COAST-39&&x<COAST+42&&y<-.767})
+  ctx.update.push((t,dt,{x,y,z})=>{
+    // B1 has no turn between the street and the platform. Keep both
+    // sections visible along the approach, including the first flight.
+    const approach=Math.abs(x-entrance[0])<4&&z>entrance[2]-12&&z<entrance[2]+8
+    stairs.visible=approach||Math.abs(x-COAST)<19&&z>4&&z<39
+    station.visible=approach||x>COAST-39&&x<COAST+42&&y<-.767
+  })
 }
 

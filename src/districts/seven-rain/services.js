@@ -353,8 +353,8 @@ function checkout(p,art,block,rng){
     box(e,.639,.206,.204,x,2.43,.005,dark,.014)
     box(e,.617,.188,.211,x,2.43,.006,white,.008)
     art(e,'register',.608,.139,x,2.444,.116,0,0,.11)
-    box(e,.594,.012,.211,x,2.351,.006,emerald)
-    for(let side of [-1,1])rod(e,[x+side*.216,2.531,.003],[x+side*.216,3.24,.003],.006,slate)
+    box(e,.594,.012,.219,x,2.351,.006,emerald)
+    for(let side of [-1,1])rod(e,[x+side*.216,2.531,.003],[x+side*.216,3.248,.003],.006,slate)
     art(e,'queue',.376,.528,x,.008,1.109,0,-half)
   }
   coffee(desk,art,-2.646)
@@ -449,6 +449,7 @@ function kiosk(p,art,block){
   box(g,.667,.726,.072,0,1.262,.074,dark,.02)
   box(g,.74,.173,.372,0,1.819,-.127,white,.015)
   art(g,'pay',.726,.144,0,1.819,.063,0,0,.38)
+  box(g,.278,.195,.127,0,1.347,.115,slate,.009)
   monitor(g,art,'screen1',0,1.347,.183,.546,-.202)
   box(g,.754,.11,.482,0,.938,.191,dark,.011)
   box(g,.453,.079,.044,0,.813,.391,slate)

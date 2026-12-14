@@ -50,25 +50,34 @@ function pavement(p) {
   })
   flat(p,7.04,7.71,-1.48,.182,-1.145,paving)
   const curb=group(p)
-  for(let i=0;i<10;i++){
+  for(let i=0;i<9;i++){
     box(curb,.647,.198,.18,-4.6725+.655*i,.099,2.634,i%3===0?'#dbd5d9':'#d1cacf',false)
     box(curb,.18,.198,.714,1.962,.099,-4.639+.722*i,i%3===1?'#d1cacf':'#dbd5d9',false)
   }
-  box(curb,.688,.198,.18,1.739,.099,2.41,'#d7cfd4',false).rotation.y=pi/4
+  // Mitred ends around the chamfer keep the same 8 mm joints as the run.
+  function corner(points,color){
+    const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)))
+    const geo=new T.ExtrudeGeometry(shape,{depth:.198,bevelEnabled:false})
+    solid(curb,geo.rotateX(-half),0,0,0,color,false)
+  }
+  corner([[.899,2.724],[1.533,2.724],[1.459,2.544],[.899,2.544]],'#dbd5d9')
+  corner([[1.541,2.724],[2.052,2.213],[1.872,2.139],[1.467,2.544]],'#d7cfd4')
+  corner([[2.052,1.502],[2.052,2.205],[1.872,2.131],[1.872,1.502]],'#dbd5d9')
   for(let i=0;i<10;i++){
     box(curb,.014,.15,.18,-5+.655*i,.104,2.635,'#958e9e',false)
     box(curb,.18,.15,.014,1.963,.104,-5+.722*i,'#958e9e',false)
   }
-  // Raised tactile guidance tiles.
+  // Finish the guidance bars one pitch before the warning tiles.
   const mustard=['#f6bc35','#fac747','#ffcd4f']
-  for(let i=0;i<17;i++){
-    const z=-4.78+.411*i, col=mustard[i%3]
-    box(p,.405,.026,.404,1.26,.198,z,col,false)
-    for(let k=-1;k<=1;k++) box(p,.055,.018,.31,1.26+k*.107,.219,z,'#ffdf67',false)
+  const pathX=1.25,pitch=.411,start=-4.78,rows=15
+  for(let i=0;i<rows;i++){
+    const z=start+pitch*i, col=mustard[i%3]
+    box(p,.405,.03,.404,pathX,.196,z,col,false)
+    for(let k=-1;k<=1;k++) box(p,.055,.018,.31,pathX+k*.107,.219,z,'#ffdf67',false)
   }
   for(let i=0;i<2;i++)for(let j=0;j<2;j++){
-    const x=1.26+.411*i,z=2.207-.411*j
-    box(p,.406,.024,.404,x,.198,z,'#ffca3e',false)
+    const x=pathX+pitch*i,z=start+pitch*(rows+j)
+    box(p,.406,.029,.404,x,.1955,z,'#ffca3e',false)
     for(let k=-1;k<=1;k++)for(let l=-1;l<=1;l++)
       cyl(p,.029,.02,x+k*.114,.215,z+l*.114,'#ffe777',6,false)
   }
@@ -129,9 +138,11 @@ function crossing(p) {
   const housing='#464356'
   shade(post,.57,.61,0,.006,0)
   cyl(post,.131,.109,0,.056,0,'#87808c')
-  cyl(post,.071,2.715,0,1.37,0,'#b4b1ba')
-  for(const y of [.366,1.309,1.81,2.52,2.703])cyl(post,.084,.049,0,y,0,'#736977',10,false)
-  const signal=group(post,.127,2.184,-.021)
+  // The cap sleeves over the pole. Its top is the only visible disc.
+  const cap=3.035
+  cyl(post,.071,cap,0,cap/2,0,'#b4b1ba')
+  for(const y of [.366,1.309,2.142,2.852,cap])cyl(post,.084,.049,0,y,0,'#736977',10,false)
+  const signal=group(post,.127,2.516,-.021)
   signal.rotation.y=half
   box(signal,.523,1,.282,0,0,.048,housing)
   box(signal,.461,.931,.047,0,0,.207,'#242437',false)

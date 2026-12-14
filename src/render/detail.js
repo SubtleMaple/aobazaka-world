@@ -81,7 +81,9 @@ function pattern(g,scale){
     const torus=g.type==='TorusGeometry'
     const thick=(torus?p.tube:p.radius)*scale
     const a=Math.min(r,thick>.274?9:thick>.081?6:4)
-    const b=Math.min(s,Math.max(torus?10:5,Math.ceil(s*.57)))
+    // On a cable, skipping path samples cuts across bends and moves the
+    // silhouette at the LOD boundary. Only thin its circular cross section.
+    const b=torus?Math.min(s,Math.max(10,Math.ceil(s*.57))):s
     if(a*b===r*s)return null
     key='t:'+r+':'+s+':'+a+':'+b+':'+Number(torus)
     make=()=>torus?grid(s,r,b,a,true,quad):grid(r,s,a,b,false,quad)

@@ -10,6 +10,14 @@ const green='#215866',sea='#479792',red='#b44429',cream='#ede7cc',sand='#c4b892'
 const lit=lamp('#ffebb1',1.384)
 const z=TUNNEL_Z
 const arch=(r,a)=>[r*Math.sin(a),2.081+r*Math.cos(a)]
+// True radial joints. Adjacent rectangular bricks would overlap on both
+// end faces, especially where the vault curves away from the springing.
+function archSegment(p,inner,outer,a,b,depth,start,mat){
+  const s=new T.Shape()
+  s.moveTo(...arch(inner,a));s.lineTo(...arch(inner,b))
+  s.lineTo(...arch(outer,b));s.lineTo(...arch(outer,a));s.closePath()
+  mesh(p,new T.ExtrudeGeometry(s,{depth,bevelEnabled:false}),0,0,start,mat)
+}
 function lintel(ctx,p,x,s){
   const g=group(p,x,0,z)
   g.rotation.y=s*HALF
@@ -30,39 +38,42 @@ function lintel(ctx,p,x,s){
     box(g,.54,.217,.346,2.111*v,2.096,.037,slate)
     box(g,.568,.851,.209,v*2.543,1.443,.081,damp)
     panel(g,.512,.792,v*2.543,1.44,.191,badge(v*s<0?'徐行':'遊歩道','',v*s<0?red:green,cream,{vertical:true,ratio:.652}),0,0,.314)
+    box(g,.157,.419,.171,v*2.54,2.371,.069,damp)
     box(g,.247,.432,.31,v*2.54,2.371,.217,lit,.031)
     for(const y of [2.167,2.59])box(g,.283,.054,.352,v*2.54,y,.217,damp)
     ctx.lamp(x+.46*s,2.371,z-2.54*s*v,'#ffdb9c',2.374,4.243)
   }
   for(let i=0;i<21;i++){
-    const a=(i-10)*Math.PI/21
-    const stone=group(g,...arch(2.095,a),.013)
-    stone.rotation.z=-a
-    box(stone,.292,i===10?.669:.467,i===10?.377:.285,0,0,0,['#b8b098','#998f84','#a89d86'][i%3])
+    const a=(i-10)*Math.PI/21,half=Math.PI/42-.0022
+    const h=i===10?.3345:.2335,d=i===10?.377:.285
+    archSegment(g,2.095-h,2.095+h,a-half,a+half,d,.013-d/2,['#b8b098','#998f84','#a89d86'][i%3])
   }
   const label=badge('八 幡 隧 道',s<0?'水ノ宮海岸　・　MIZUNOMIYA':'青葉八幡宮　・　AOBAZAKA',green,cream,{ratio:4.782,mincho:true})
+  for(const u of [-.973,.973])box(g,.123,.357,.159,u,4.563,.067,damp)
   board(g,2.573,.54,0,4.563,.153,label,0,.476,false,damp)
   box(g,2.597,.056,.284,0,4.873,.147,slate)
 }
 function inside(ctx,p){
   const r=random(388)
   const span=3.928
+  // Stop inside each 568 mm deep portal. Only the stone lintel and
+  // voussoirs are meant to show from the street.
+  const vault=group(p,hi-.31,0,z)
+  vault.rotation.y=-HALF
   for(let j=0;j<22;j++){
-    const a=-HALF+(j+.5)/22*Math.PI
-    const [v,y]=arch(2.047,a)
-    const q=group(p,middle,y,z+v);q.rotation.x=a
-    box(q,len,.163,.321,0,0,0,j%2?'#837f77':'#817f78')
+    const a=-HALF+j*Math.PI/22,b=-HALF+(j+1)*Math.PI/22
+    archSegment(vault,1.9655,2.1285,a,b,len-.62,0,j%2?'#837f77':'#817f78')
   }
   for(const s of [-1,1]){
     const w=z+2.046*s
-    box(p,len,2.161,.198,middle,1.023,w,'#908b7b')
-    box(p,len,.213,.236,middle,.094,w,slate)
+    box(p,len-.019,2.181,.198,middle,1.013,w,'#908b7b')
+    box(p,len-.037,.213,.236,middle,.094,w,slate)
     for(let i=0;i<5;i++)box(p,len,.081,.018,middle,1.236+.089*i,z+s*1.937,[green,green,sea,cream,sand][i])
     for(let i=0;i<84;i++)box(p,.014,1.831,.016,lo+.346+i*.35,1.16,z+s*1.947,'#615f52')
     for(const h of [.342,.685,1.027,1.884])box(p,len,.014,.019,middle,h,z+s*1.945,'#716c5f')
     for(const h of [2.106,2.223,2.31])rod(p,[lo+.13,h,z+s*1.851],[hi-.14,h,z+s*1.851],.036,damp,8)
     for(let j=0;j<15;j++)box(p,.045,.48,.15,lo+1.123+j*1.983,2.192,z+s*1.924,iron)
-    box(p,len,.049,.153,middle,.074,z+s*1.649,damp)
+    box(p,len-.031,.049,.153,middle,.074,z+s*1.649,damp)
     for(let i=0;i<180;i++)box(p,.038,.018,.155,lo+.21+i*.1632,.105,z+s*1.649,iron)
     ctx.nav.block(middle,w,len,.283,-.26,4.617,'八幡隧道')
   }

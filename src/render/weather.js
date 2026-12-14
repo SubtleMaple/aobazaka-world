@@ -1,24 +1,27 @@
 import * as T from 'three'
 import {noiseGL} from './ground.js'
 import {random} from '../kit.js'
+import {atlasGL} from './depth.js'
 import {skyGL} from './lighting.js'
 
 export function wetGlass(grain,time,wet){
-  return new T.ShaderMaterial({uniforms:{grain:{value:grain},time,wet},side:T.DoubleSide,depthWrite:false,transparent:true,forceSinglePass:true,
+  return new T.ShaderMaterial({userData:{solid:true},uniforms:{grain:{value:grain},time,wet},side:T.DoubleSide,depthWrite:false,transparent:true,forceSinglePass:true,
     vertexShader:`varying vec3 world,n;void main(){world=(modelMatrix*vec4(position,1.)).xyz;n=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
     fragmentShader:`uniform float time,wet;uniform sampler2D grain;varying vec3 world,n;
     ${noiseGL}
     vec2 droplet(vec2 uv, float speed){
+      vec2 span=fwidth(uv);
+      float coverage=1.-smoothstep(.105,.46,max(span.x,span.y));
       float row=floor(uv.x);
-      vec4 k=noise(vec2(row,3.));
+      vec4 k=fixedSeed(vec2(row,3.));
       uv.y+=k.r*54.+speed*time*(.21+1.18*k.b)+.1*sin(time*2.+row);
       vec2 d=fract(uv)-.5;
-      vec4 seed=noise(floor(uv)*4.);
+      vec4 seed=fixedSeed(floor(uv)*4.);
       d.x-=seed.g*.61-.3;
       float tail=(1.-smoothstep(.006,.024,abs(d.x)*.23))*smoothstep(-.12,.0,d.y)*(1.-smoothstep(0.,.47,d.y));
       d.y*=speed>.0?9.:1.23;
       float a=(1.-smoothstep(.06,.142,length(d)))*seed.r;
-      return vec2(a+tail*min(speed*1.4,.41),a*smoothstep(-.017,.06,d.y));
+      return coverage*vec2(a+tail*min(speed*1.4,.41),a*smoothstep(-.017,.06,d.y));
     }
     void main(){
       vec3 v=normalize(cameraPosition-world);
@@ -89,6 +92,7 @@ export function weather(scene,uniforms,covers){
   const curtain=new T.LineSegments(geo,new T.ShaderMaterial({
     uniforms,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
     vertexShader:`
+    ${atlasGL}
     attribute vec4 drop;uniform float worldTime,rain,daylight,umbrellaOpen;
     uniform sampler2D roofMap;uniform mat4 roofProject;
     varying float intensity;varying vec3 hue;
@@ -102,8 +106,8 @@ export function weather(scene,uniforms,covers){
         if((p.x>38.&&p.x<48.)||(p.x>96.&&p.z<5.))p.y=p.y*1.2-3.1;
       }else p.y=(1.-(1.-t)*(1.-t))*drop.w;
       float dist=distance(p,cameraPosition);
-      vec3 uv=(roofProject*vec4(p,1.)).xyz*.5+.5;
-      float openSky=float(uv.z-.00008<texture2D(roofMap,uv.xy).r);
+      vec3 uv=atlasCoords(roofProject,p);
+      float openSky=float(uv.z-.00008<atlasDepth(roofMap,uv.xy));
       if(drop.z>.5)openSky=1.;
       intensity=(.058+.121*d)*(1.-.76*drop.y)*smoothstep(.28,2.5,dist)*(1.-smoothstep(6.,19.8,dist));
       intensity*=mix(1.,.48,drop.z)*rain*openSky*(1.+.69*daylight);

@@ -2,10 +2,24 @@ import * as T from 'three'
 
 const quadVS='varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}'
 const blurFS=`varying vec2 v; uniform sampler2D src; uniform vec2 stride; uniform float prefilter;
-vec3 sampleLight(vec2 q) {
+vec3 highlight(vec2 q) {
  vec3 s=texture2D(src,q).rgb;
- if(prefilter>.5) s*=smoothstep(.46,1.35,max(max(s.r,s.g),s.b));
+ s*=smoothstep(.46,1.35,max(max(s.r,s.g),s.b));
  return min(s,vec3(3.1));
+}
+vec3 sampleLight(vec2 q) {
+ vec3 light=vec3(0.);
+ if(prefilter<.5){
+   light=min(texture2D(src,q).rgb,vec3(3.1));
+ }else{
+   // The first target is one quarter of the source width and height.
+   // Cover all four rows and columns so a thin moving light cannot fall
+   // between taps. Apply the threshold before combining the samples.
+   vec2 d=1./vec2(textureSize(src,0));
+   vec2 e=vec2(d.x,-d.y);
+   light=.25*(highlight(q-d)+highlight(q+d)+highlight(q-e)+highlight(q+e));
+ }
+ return light;
 }
 void main(){
  vec3 s=sampleLight(v)*.216;
@@ -21,7 +35,11 @@ uniform vec2 texel;
 uniform float nearPlane,farPlane;
 float distAt(vec2 q){
  float d=texture2D(depth,q).x;
- return nearPlane*farPlane/(farPlane-(farPlane-nearPlane)*d);
+ #ifdef USE_REVERSED_DEPTH_BUFFER
+   return nearPlane*farPlane/(nearPlane+(farPlane-nearPlane)*d);
+ #else
+   return nearPlane*farPlane/(farPlane-(farPlane-nearPlane)*d);
+ #endif
 }
 float occ(float d,float bias){
  return smoothstep(bias,bias+.034,d)*(1.-smoothstep(.045,.51,d));
@@ -55,13 +73,33 @@ void main(){
  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5;
  gl_FragColor.rgb+=grain*.013;
 }`
+export function createView(canvas,scene,climate){
+  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false,reversedDepthBuffer:true})
+  // On D24 a near plane of 10 cm preserves more distant detail and stays
+  // inside the player's 20.7 cm collision radius. With reversed D32F we
+  // can also keep the original close-up distance.
+  const near=renderer.capabilities.reversedDepthBuffer ? .039 : .10
+  const camera=new T.PerspectiveCamera(57,1,near,340)
+  return {renderer,camera,pass:pipeline(renderer,scene,camera,climate)}
+}
+
 export function pipeline(renderer,scene,camera,climate,quality=1) {
   const hdr=renderer.extensions.has('EXT_color_buffer_float')
   const fmt=hdr?T.HalfFloatType:T.UnsignedByteType
-  const depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
-  const base=new T.WebGLRenderTarget(1,1,{type:fmt,depthTexture,samples:quality>0?4:0})
-  const mirror=new T.WebGLRenderTarget(1,1,{type:fmt,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
-  const river=new T.WebGLRenderTarget(1,1,{type:fmt,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+  // Integer depth has uniform spacing, so reversing it alone cannot
+  // improve distant precision. Use D32F for each perspective view when
+  // EXT_clip_control is available. Keep conventional D24 on older devices.
+  const reverse=renderer.capabilities.reversedDepthBuffer
+  const depth=()=>new T.DepthTexture(1,1,reverse?T.FloatType:T.UnsignedIntType)
+  const gl=renderer.getContext()
+  const counts=type=>gl.getInternalformatParameter(gl.RENDERBUFFER,type,gl.SAMPLES)
+  const colors=counts(hdr?gl.RGBA16F:gl.RGBA8)
+  const depths=counts(reverse?gl.DEPTH_COMPONENT32F:gl.DEPTH_COMPONENT24)
+  const samples=quality>0 ? [4,2].find(n=>depths.includes(n)&&colors.includes(n))||0 : 0
+  const depthTexture=depth()
+  const base=new T.WebGLRenderTarget(1,1,{type:fmt,depthTexture,samples})
+  const reflection=()=>new T.WebGLRenderTarget(1,1,{type:fmt,depthTexture:depth(),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+  const mirror=reflection(),river=reflection()
   const eye=camera.clone()
   const waterEye=camera.clone()
   waterEye.layers.enable(2)

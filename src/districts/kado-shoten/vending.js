@@ -231,10 +231,10 @@ function recycling(parent) {
   box(g, .595, .866, .574, 0, .487, 0, shell)
   // Wedge supports a sloped lid facing the street.
   const section = new THREE.Shape()
-  section.moveTo(-.287, .919)
+  section.moveTo(-.287, .92)
   section.lineTo(-.287, .952)
   section.lineTo(.287, 1.209)
-  section.lineTo(.287, .919)
+  section.lineTo(.287, .92)
   section.closePath()
   const mesh = solid(g,
     new THREE.ExtrudeGeometry(section, { depth: .587, bevelEnabled: false }),

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>青叶坂 · 远景小步对照</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#173f3d;--paper:#f7f4ea;--line:#b9c7bb;--red:#a03829}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{width:min(1440px,100%);margin:auto;padding:24px clamp(14px,3vw,44px)}
+header,.bar,.line,.timeline,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-bottom:12px;border-bottom:2px solid}
+header i{font:18px/1 "Yu Mincho",serif;background:#b74633;color:var(--paper);transform:rotate(-5deg);padding:7px 8px;border:3px double}
+h1,h2,p,figure{margin:0}
+h1,h2{font:600 clamp(21px,2.2vw,32px) "Yu Mincho","SimSun",serif;letter-spacing:.07em}
+h2{font-size:21px;margin-bottom:12px}
+.bar{margin:16px 0 12px}
+.bar strong{margin-right:auto;font-size:17px}
+button,select,a{font:inherit;cursor:pointer;line-height:1.45;background:transparent;border:1px solid var(--line);padding:6px 11px;border-radius:4px;color:inherit;text-decoration:none}
+select{max-width:100%;min-width:0}
+header a{margin-left:auto}
+a,#play,button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover,select:hover,a:hover{outline:2px solid #bc7049;outline-offset:1px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.picture{position:relative;aspect-ratio:16/9;background:#193734;border-radius:5px;overflow:hidden}
+img,canvas{position:absolute;width:100%;height:100%;object-fit:contain}
+canvas{display:none}
+.mark img{filter:brightness(.42)}
+.mark canvas{display:block}
+figcaption{display:flex;justify-content:space-between;gap:8px;font-weight:600;padding:6px 0}
+.value{font-variant-numeric:tabular-nums}
+.timeline{padding:8px 0 9px}
+#frame{flex:1;min-width:85px;accent-color:var(--ink)}
+#step{font:14px/1.2 Consolas,monospace;min-width:55px}
+small{display:block;color:#536e63;font-size:13px}
+details{font-size:14px;padding:12px 0;margin:4px 0 19px;border-bottom:1px solid var(--line)}
+summary{cursor:pointer}details p{max-width:71em;margin:8px 0}
+.line{justify-content:space-between;gap:6px 15px}
+#total{font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:6px;margin:10px 0 20px}
+nav button{display:flex;align-items:center;justify-content:space-between;font-size:14px;text-align:left;padding:9px;gap:8px}
+nav span{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+.more{color:var(--red)}
+nav [aria-pressed=true] .more{color:#ffc7a5}
+footer{word-break:break-all;font-size:12px;color:#597164;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:740px){main{padding-top:13px}.views{grid-template-columns:1fr;gap:3px}header i{display:none}header a{font-size:13px;padding:4px 6px}
+ .timeline,.bar{gap:7px}figcaption{padding:3px 0;font-size:13px}.bar{margin:10px 0}.bar strong{width:100%}.bar button,.bar select,.timeline button{font-size:14px;padding:5px 8px}}
+@media(max-width:374px){header h1{font-size:18px}header{gap:5px}nav{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<header><i>青<br>葉</i><h1>青叶坂 · 远景对照</h1><a id="open" target="aobazaka">去这个机位 ↗</a></header>
+<div class="bar">
+<strong id="name"></strong>
+<select id="point" aria-label="选择机位"></select>
+<select id="range" aria-label="筛选景深"><option value="far">8 米及以远</option><option value="remote">20 米及以远</option></select>
+<button id="mark" aria-pressed="false">标出波动</button>
+</div>
+<div class="views">
+<figure><div class="picture"><img id="a" alt="基准版的取景"><canvas></canvas></div><figcaption>基准版<span class="value"></span></figcaption></figure>
+<figure><div class="picture"><img id="b" alt="本次构建的取景"><canvas></canvas></div><figcaption>本次构建<span class="value"></span></figcaption></figure>
+</div>
+<div class="timeline"><button id="play">往返</button><input id="frame" type="range" min="0" max="8" value="4" aria-label="相机前后偏移"><output id="step"></output><button id="reset">居中</button></div>
+<small id="info"></small>
+<details><summary>为什么会标出这些地方</summary>
+<p>相机面向同一方向，沿地面从后方 20 毫米移至前方 20 毫米，每隔 5 毫米取一帧。时钟、雨滴和列车等场景状态保持不变。最后重新绘制中心帧，检查静止画面是否可重复。</p>
+<p>对同一屏幕像素，若连续两步出现先变亮再变暗或先变暗再变亮，且两次明暗差均达到 12 级（满量程 255），就计入波动。每个像素每段只计一次。标记叠加在中心帧，黄色表示较小的变化，红色表示两侧变化均达到 24 级。点击「往返」查看原画面。</p>
+<p>统计只用两版中心帧中都达到所选景深的像素。距离按镜头朝向计算。数字来自显卡回读，预览图另作压缩。细线、纹理、物体边缘、雨天倒影和模型改动都可能影响结果。这项检查用于寻找值得复看的位置，不能直接判定重面或统计人眼看到的闪烁次数。</p>
+</details>
+<div class="line"><h2>所有机位</h2><p id="total"></p></div>
+<small>每一项显示基准版和本次构建的波动像素数。数字增加的机位排在前面，方便先复查。</small>
+<nav aria-label="机位对照"></nav>
+<footer id="version"></footer>
+</main>
+<script>
+const data=/*@report*/
+const {points,pixels,before:{w,h}}=data
+const el=id=>document.getElementById(id)
+const fmt=n=>n.toLocaleString('zh-CN')
+const n=points.length
+const range=el('range'),select=el('point'),slider=el('frame'),views=document.querySelector('.views')
+let current=0,playing=0,direction=1,marked=false
+const row=i=>points[i][range.value]
+const diff=i=>row(i).after-row(i).before
+function frame(j){
+  slider.value=j
+  el('step').textContent=((j-4)*5>0?'+':'')+(j-4)*5+' mm'
+  for(const [id,stage] of [['a','before'],['b','after']]){
+    const file=stage+'-'+current+'-'+j+'.jpg'
+    el(id).src=file
+  }
+}
+function stop(){
+  clearInterval(playing);playing=0;el('play').textContent='往返'
+}
+function mark(on){
+  marked=on
+  views.classList.toggle('mark',on)
+  el('mark').setAttribute('aria-pressed',String(on))
+  el('mark').textContent=on?'查看原图':'标出波动'
+  if(!on)return
+  stop();frame(4)
+  document.querySelectorAll('canvas').forEach((c,j)=>{
+    c.width=w;c.height=h
+    const ctx=c.getContext('2d'),image=ctx.createImageData(w,h)
+    const list=pixels[current]
+    for(let k=0;k<list.length;k+=4){
+      const value=list[k+j+1]
+      if(value<12||range.value==='remote'&&list[k+3]<2)continue
+      const offset=4*list[k]
+      image.data.set([255,value>=24?54:205,45,255],offset)
+    }
+    ctx.putImageData(image,0,0)
+  })
+}
+function choose(i){
+  stop();current=i
+  const p=points[i],r=row(i)
+  select.value=i
+  el('name').textContent=p.title
+  el('open').href='../../dist/index.html'+p.view
+  history.replaceState(null,'','#'+(i+1))
+  frame(4);mark(marked)
+  document.querySelectorAll('.value').forEach((v,j)=>v.textContent=fmt(j?r.after:r.before)+' 像素')
+  el('info').textContent='两版共有 '+fmt(r.sample)+' 个符合景深的像素。其中 '+fmt(r.cleared)+' 个不再达到阈值，'+fmt(r.added)+' 个新达到阈值。'
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(+b.value===i))
+}
+function render(){
+  const order=points.map((_,i)=>i).sort((i,j)=>diff(j)-diff(i)||i-j)
+  const total=k=>fmt(points.reduce((s,p)=>s+p[range.value][k],0))
+  const reduced=order.filter(i=>diff(i)<0).length,added=order.filter(i=>diff(i)>0).length
+  el('total').textContent=total('before')+' → '+total('after')+' 像素　'+reduced+' 处减少，'+added+' 处增加，'+(n-reduced-added)+' 处持平'
+  const nav=document.querySelector('nav')
+  nav.replaceChildren()
+  for(const i of order){
+    const b=document.createElement('button'),value=document.createElement('span'),r=row(i)
+    b.textContent=points[i].title;b.value=i
+    value.textContent=fmt(r.before)+' → '+fmt(r.after)
+    if(diff(i)>0)value.className='more'
+    b.append(value)
+    b.onclick=()=>{choose(i);scrollTo(0,0)}
+    nav.append(b)
+  }
+  choose(current)
+}
+for(const [i,p] of points.entries())select.add(new Option(String(i+1).padStart(2,'0')+' · '+p.title,i))
+select.onchange=()=>choose(+select.value)
+range.onchange=render
+el('mark').onclick=()=>mark(!marked)
+slider.oninput=()=>{stop();mark(false);frame(+slider.value)}
+el('reset').onclick=()=>{stop();mark(false);frame(4)}
+el('play').onclick=()=>{
+  if(playing){stop();return}
+  mark(false)
+  el('play').textContent='暂停'
+  playing=setInterval(()=>{
+    const j=+slider.value
+    if(j===8||!j)direction=j?-1:1
+    frame(j+direction)
+  },195)
+}
+document.addEventListener('visibilitychange',stop)
+el('version').textContent='SHA-256　'+data.hashes.join('　→　')
+if(+location.hash.slice(1)>0&&+location.hash.slice(1)<=n&&Number.isInteger(+location.hash.slice(1)))current=+location.hash.slice(1)-1
+render()
+</script></html>

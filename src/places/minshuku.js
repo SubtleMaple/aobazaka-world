@@ -54,6 +54,8 @@ function space(ctx,p,n){
   const edge=-.03
   n.block(-4.173,-2.973,.237,6.112,-.24,6.38)
   n.block(4.092,-2.973,.251,6.112,-.24,6.38)
+  // The ground-floor sill projects past the gable at shoulder height.
+  n.block(4.361,-4.368,.228,1.905,1.3965,1.4875,'民宿・窓台')
   n.block(-.04,-5.883,8.534,.233,-.24,6.38)
   n.block(-2.658,.021,3.297,.256,-.228,6.287)
   n.block(2.593,.021,3.298,.254,-.228,6.287)
@@ -110,7 +112,7 @@ function space(ctx,p,n){
   }
   box(p,.143,2.028,.159,-1.034,1.438,-.135,old)
   box(p,.146,2.027,.152,1.022,1.438,-.135,old)
-  box(p,2.189,.141,.176,0,2.414,-.117,cedar)
+  box(p,2.24,.141,.176,0,2.414,-.117,cedar)
   const pane=mesh(p,new T.PlaneGeometry(3.217,1.647),-1.764,4.656,.123,wetGlass(ctx.uni.grain.value,ctx.uni.worldTime,ctx.uni.humidity))
   pane.renderOrder=3
   // Retain the opening through to the original exterior balcony.
@@ -122,13 +124,15 @@ function steps(p,n){
   const count=15,dx=run/count,rise=(up-down)/count
   for(let j=0;j<count;j++){
     const x=stairA+(j+.5)*dx,y=down+(j+1)*rise
-    box(p,dx+.009,y-down,1.014,x,(down+y)/2,-5.176,j%3?old:cedar)
+    // The tread noses overhang, but the risers meet exactly. Overlapping
+    // riser blocks put two different timbers on the same side face.
+    box(p,dx,y-down,1.014,x,(down+y)/2,-5.176,j%3?old:cedar)
     box(p,dx+.036,.047,1.045,x-.014,y-.019,-5.176,drift)
     box(p,.019,.012,1.036,x-dx*.424,y+.009,-5.176,beamDark)
     if(j%3===0)box(p,.054,.822,.059,x,y+.367,-4.694,old)
   }
   beam(p,[stairA,down+.84,-4.71],[stairB,up+.84,-4.71],.066,.057,rich)
-  n.floor((stairA+stairB)/2,-5.176,run+.018,1.167,(u)=>down+(up-down)*clamp((u-stairA)/run),'wood')
+  n.floor((stairA+stairB)/2,-5.176,run+.018,1.167,(u)=>down+(up-down)*clamp((u-stairA)/run),'wood',rise)
   n.block((stairA+stairB)/2,-4.617,run+.066,.143,down-.1,up+.876)
   n.block(stairB-.032,-5.174,.066,1.149,down-.12,up-.336)
   n.block(stairA+.012,-5.172,.082,1.081,up-.241,up+.9)
@@ -143,7 +147,8 @@ const agedTrim='#734529'
 
 function light(p,x,y,z,k=1){
   const g=group(p,x,y,z);g.scale.setScalar(k)
-  rod(g,[0,.12,0],[0,.526,0],.011,black,7)
+  const ceiling=y<up?up-.134:tall
+  rod(g,[0,.12,0],[0,(ceiling-y)/k,0],.011,black,7)
   box(g,.636,.296,.629,0,0,0,warmLight,.014)
   for(const y of [-.174,.146])box(g,.69,.053,.691,0,y,0,old)
   for(const s of [-1,1])for(const j of [-1,1])box(g,.031,.316,.031,s*.311,0,j*.311,cedar)
@@ -193,8 +198,9 @@ function chest(p,x,y,z,w,levels=3,h=.251){
     for(const t of [-1,1])box(g,.021,.037,.062,x+.048*t,Y,.276,oldGold)
     box(g,.136,.031,.024,x,Y,.301,brass)
   }
-  box(g,w+.064,.049,.522,0,h*levels+.169,0,cedar)
-  return g
+  const top=h*levels+.169,thickness=.049
+  box(g,w+.064,thickness,.522,0,top,0,cedar)
+  return y+top+thickness/2
 }
 function hearth(ctx,p,n){
   const x=2.257,z=-2.58
@@ -264,10 +270,10 @@ function hearth(ctx,p,n){
 
 function corner(p,n){
   const bay=group(p,-2.539,down,-.594);bay.rotation.y=Math.PI
-  chest(bay,0,0,0,2.351,2,.26)
+  const shoeTop=chest(bay,0,0,0,2.351,2,.26)
   n.block(-2.539,-.593,2.437,.562,down-.11,down+.706)
   for(let j=0;j<6;j++){
-    const t=group(bay,-.82+j*.323,.713,.041)
+    const t=group(bay,-.82+j*.323,shoeTop-.004,.041)
     t.rotation.y=(r()-.5)*.33
     for(const s of [-1,1]){
       box(t,.084,.026,.206,.046*s,.017,0,clay,.013)
@@ -275,9 +281,9 @@ function corner(p,n){
     }
   }
   const side=group(p,-3.723,down,-2.221);side.rotation.y=HALF
-  chest(side,0,0,0,1.627,3,.213)
+  const sideTop=chest(side,0,0,0,1.627,3,.213)
   n.block(-3.724,-2.227,.552,1.681,down-.112,down+.814)
-  const vase=group(side,-.389,.844,0)
+  const vase=group(side,-.389,sideTop+.026,0)
   ball(vase,0,.143,0,.126,.171,.126,teal)
   cyl(vase,.054,.231,0,.269,0,teal,14)
   cyl(vase,.061,.019,0,.383,0,brass,12)
@@ -286,15 +292,15 @@ function corner(p,n){
     rod(vase,[0,.277,0],[x,y,z],.004,'#526534',5)
     ball(vase,x,y,z,.036,.038,.036,j%3?'#ecb69e':'#cc6351')
   }
-  for(let i=0;i<4;i++)box(side,.251,.039,.164,.351,.869+i*.04,.09,colors[i]).rotation.y=.268*i
+  for(let i=0;i<4;i++)box(side,.251,.039,.164,.351,sideTop+(i+.5)*.039,.09,colors[i]).rotation.y=.268*i
   for(let i=0;i<2;i++)panel(side,.671,.924,(i-.5)*.725,1.591,-.225,travelPrint(i+1),0,0,.154)
   box(p,.631,.057,.447,-1.917,down+.036,-2.31,rust,.037)
   const counter=group(p,1.42,down,-5.338)
-  chest(counter,.516,0,0,1.721,2,.246)
+  const counterTop=chest(counter,.516,0,0,1.721,2,.246)
   n.block(1.937,-5.338,1.751,.57,down-.076,down+.812)
   for(let j=0;j<10;j++){
     const h=.251+r()*.139
-    box(counter,.081,h,.231,.133+j*.089,.681+h*.5,0,colors[j%8])
+    box(counter,.081,h,.231,.133+j*.089,counterTop+h*.5,0,colors[j%8])
     box(counter,.053,.033,.004,.133+j*.089,.816,.119,paper)
   }
   pot(p,3.619,down,-5.167,.92,2)
@@ -313,7 +319,7 @@ function upper(ctx,p,n){
   for(const s of [-1,1])box(desk,.321,.041,.408,.171*s,.564,0,linen,.015).rotation.z=.067*s
   box(desk,.013,.018,.274,.109,.606,-.057,deep).rotation.y=-.611
   for(let j=0;j<9;j++)box(desk,.206,.007,.008,-.178,.583,-.134+j*.031,'#a89c84')
-  const light0=group(desk,.501,.571,-.018)
+  const light0=group(desk,.501,.499+.084/2-.007,-.018)
   cyl(light0,.109,.028,0,.021,0,teal,14)
   rod(light0,[0,.03,0],[.058,.328,0],.013,brass)
   rod(light0,[.058,.327,0],[-.107,.441,0],.017,brass)
@@ -321,7 +327,8 @@ function upper(ctx,p,n){
   cyl(light0,.081,.011,-.126,.363,0,warmLight,12)
   box(g,.561,.107,.543,-2.443,.094,-1.964,check,.051)
   pot(g,-3.493,.043,-.594,.562,3)
-  const futon=group(g,2.63,.071,-2.264)
+  const matTop=.041-.019+.042/2
+  const futon=group(g,2.63,matTop-(.076-.146/2),-2.264)
   box(futon,1.51,.146,2.467,0,.076,0,linen,.057)
   box(futon,1.624,.17,1.866,0,.167,.231,check,.069)
   box(futon,1.624,.083,.284,0,.252,-.632,linen,.037)
@@ -337,10 +344,10 @@ function upper(ctx,p,n){
   screen(g,3.873,1.226,-2.241,2.681).rotation.y=-HALF
   screen(g,2.341,1.238,-5.635,2.748)
   const unit=group(g,-3.619,0,-3.192);unit.rotation.y=HALF
-  chest(unit,0,0,0,1.743,2,.184)
+  const unitTop=chest(unit,0,0,0,1.743,2,.184)
   n.block(-3.62,-3.17,.533,1.823,up-.053,up+.886)
-  for(let j=0;j<6;j++)box(unit,.264,.056,.196,-.567,.578+j*.056,0,colors[j])
-  gramophone(ctx,unit)
+  for(let j=0;j<6;j++)box(unit,.264,.056,.196,-.567,unitTop+(j+.5)*.056,0,colors[j])
+  gramophone(ctx,unit,unitTop)
   board(unit,.314,.734,.498,1.479,-.314,badge('山水長閑','','#e2cd9a','#483526',{vertical:true,mincho:true}),0,.102,false,ink)
   board(unit,.726,.994,-.139,1.508,-.315,travelPrint(2),0,.141,false,agedTrim)
   const boxLamp=group(g,1.366,.039,-3.119)
@@ -351,8 +358,8 @@ function upper(ctx,p,n){
   n.block(1.376,-3.119,.318,.323,up-.057,up+.702)
 }
 
-function gramophone(ctx,base){
-  const g=group(base,.184,.575,.024)
+function gramophone(ctx,base,top){
+  const g=group(base,.184,top-(.069-.123/2),.024)
   box(g,.731,.123,.409,0,.069,0,rich,.012)
   box(g,.677,.03,.401,0,.144,0,'#5a5753')
   for(let i=0;i<11;i++)box(g,.013,.083,.009,-.298+i*.028,.071,.206,black)
@@ -399,10 +406,10 @@ export function minshuku(ctx,house){
   space(ctx,inner,n)
   steps(inner,n);corner(inner,n)
   hearth(ctx,inner,n);upper(ctx,inner,n)
-  light(inner,-1.761,2.567,-2.363,.894)
-  light(inner,1.947,2.583,-.83,.615)
-  light(inner,-1.271,5.329,-2.536,.923)
-  light(inner,2.514,5.261,-2.071,1.03)
+  light(inner,-1.761,2.79,-2.363,.894)
+  light(inner,1.947,2.746,-.83,.615)
+  light(inner,-1.271,5.524,-2.536,.923)
+  light(inner,2.514,5.533,-2.071,1.03)
   clockFace(ctx,inner,-3.289,2.077,-5.552,.226,0,'山里')
   for(const [u,h,v,k] of [
     [0,1.786,-.743,1.712],[-1.865,2.236,-2.64,1.827],[2.231,2.091,-2.434,1.124],

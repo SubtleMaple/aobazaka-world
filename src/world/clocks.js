@@ -37,7 +37,7 @@ export function clockFace(ctx,parent,x,y,z,r=.42,angle=0,caption='青葉時計')
   const minute=group(hands),hour=group(hands)
   box(minute,.042*r,.932*r,.018*r,0,.367*r,.267*r,'#192326')
   box(hour,.074*r,.638*r,.024*r,0,.246*r,.298*r,'#262227')
-  cyl(hands,.069*r,.051*r,0,0,.331*r,'#ab3028',12).rotation.x=HALF
+  cyl(hands,.069*r,.162*r,0,0,.277*r,'#ab3028',12).rotation.x=HALF
   ctx.update.push(()=>{
     const t=ctx.climate.state.hour
     minute.rotation.z=-t*2*Math.PI

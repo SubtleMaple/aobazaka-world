@@ -35,7 +35,9 @@ export function paving(ctx){
       vec3 c=vColor.rgb*(sunlight(pos,n)+pools(pos)+vec3(.079,.14,.27)*(1.-daylight));
       c*=.91+.32*pores.b+.36*sand.x+.146*base.r;
       float drop=exposed*rain*(circle(p,1.76,worldTime)+.57*circle(p+1.,2.33,worldTime*.81));
-      vec3 refl=textureLod(stoneMirror,clamp(uv+bump*vec2(.19,.91)*(.82-pool*.36)+vec2(.008,-.022)*drop,.001,.999),1.46-pool*.75).rgb;
+      vec2 baseUV=uv+bump*vec2(.19,.91)*(.82-pool*.36);
+      float mip=reflectionMip(stoneMirror,baseUV,1.46-pool*.75);
+      vec3 refl=textureLod(stoneMirror,clamp(baseUV+vec2(.008,-.022)*drop,.001,.999),mip).rgb;
       float fres=1.-min(1.,abs(cameraPosition.y-pos.y)/d);
       float sheen=(.157+.31*pool)*humidity*exposed*(.35+.55*fres);
       c=c*(1.-.36*pool)+refl*sheen*(1.-.25*daylight);

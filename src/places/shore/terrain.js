@@ -1,10 +1,10 @@
 import * as T from 'three'
 import {paint,mesh,random,HALF} from '../../kit.js'
-import {noiseGL} from '../../render/ground.js'
+import {noiseGL,jointsGL,regionGL,wellLimits} from '../../render/ground.js'
 import {lightGL} from '../../render/lighting.js'
 import {text} from '../../world/graphics.js'
-import {SEAM} from '../../world/plan.js'
-import {beachY,quay,strand,WATER} from './plan.js'
+import {COAST,SEAM} from '../../world/plan.js'
+import {beachY,quay,strand,WATER,groyneTip} from './plan.js'
 
 const header=`varying vec3 world;varying vec4 clip;uniform sampler2D grain,reflectMap,stoneMirror;
 ${lightGL}
@@ -38,9 +38,9 @@ function roadSheet(){
     for(const z of [3.181,9.083]){
       for(const [a,b] of [[156,161.002],[164.621,195.134],[205.881,214.136],[220.117,251.441]])rect((a+b)/2,z,b-a,.126)
     }
-    for(const x of [162.649,196.817,204.12,217.82])cross(x,6.12,false)
+    for(const x of [162.649,196.817,204.12,COAST])cross(x,6.12,false)
     for(let x=157.442;x<251;x+=4.18){
-      if([162.65,196.82,204.11,217.87].some(t=>Math.abs(t-x)<2.57))continue
+      if([162.65,196.82,204.11,COAST].some(t=>Math.abs(t-x)<2.57))continue
       rect(x,6.137,2.22,.124,'#e7a344')
     }
     for(const x of [197.733,203.267]){
@@ -87,14 +87,27 @@ function roadSheet(){
 }
 function foreshore(ctx){
   const [lo,hi]=strand
-  const geometry=new T.PlaneGeometry(hi-lo+.098,34,203,81)
+  // Two extra columns turn the beach down below low water. The return
+  // stays inside the concrete and flares into a bank past the last bay,
+  // closing the view through the stones without a separate draw call.
+  const cells=203,span=hi-lo+.098
+  const geometry=new T.PlaneGeometry(span*(cells+2)/cells,34,cells+2,81)
   geometry.rotateX(-HALF)
   geometry.translate((lo+hi)*.5,0,-21.495)
   const pos=geometry.attributes.position
-  for(let i=0;i<pos.count;i++)pos.setY(i,beachY(pos.getX(i),pos.getZ(i)))
+  for(let i=0;i<pos.count;i++){
+    const col=i%(cells+3),z=pos.getZ(i)
+    const side=col===0?-1:col===cells+2?1:0
+    if(side){
+      const x=side<0?lo-.049:hi+.049
+      const width=.052+.726*T.MathUtils.smoothstep(groyneTip-z,0,1.64)
+      pos.setX(i,x+side*width)
+      pos.setY(i,Math.min(WATER-.45,beachY(x,z)-.24))
+    }else pos.setY(i,beachY(pos.getX(i),z))
+  }
   geometry.computeVertexNormals()
   const sand=mesh(ctx.root,geometry,0,0,0,new T.ShaderMaterial({
-    uniforms:ctx.uni,vertexShader:landVS,fragmentShader:header+`
+    userData:{solid:true},uniforms:ctx.uni,vertexShader:landVS,fragmentShader:header+`
     void main(){
       vec2 p=world.xz;
       float d=length(cameraPosition-world);
@@ -102,7 +115,8 @@ function foreshore(ctx){
       float t=noise(p*.693).b*.36+noise(p*.127).a*.48+noise(p*3.61).b*.16;
       float water=p.y-foamZ(p.x);
       float damp=1.-smoothstep(.19,4.912,water+fine.r*.059);
-      damp=max(damp,.58*humidity);
+      float bank=smoothstep(.049,.466,max(${lo}.-p.x,p.x-${hi}.));
+      damp=max(max(damp,.58*humidity),bank);
       vec3 shore=mix(vec3(.43,.307,.196),vec3(.89,.742,.466),t);
       vec2 st=p+vec2(noise(p*.22).r*.31,sin(p.x*.66)*.214);
       float comb=.25+.75*smoothstep(-.87,.72,sin(st.y*27.+.33*st.x+noise(st*5.11).a*3.171));
@@ -123,7 +137,21 @@ function foreshore(ctx){
   },'sand')
 }
 function ocean(ctx){
-  const sea=mesh(ctx.root,new T.PlaneGeometry(316,219,224,165),246,WATER,-104.951,new T.ShaderMaterial({
+  // Put one column of the wave mesh on each side of both sand edges.
+  // The change in water height then happens under the breakwaters, not
+  // across a whole ocean cell (1.41 m) on the open-water side.
+  const cx=246,width=316,cols=224,rows=165
+  const surface=new T.PlaneGeometry(width,219,cols,rows)
+  const [lo,hi]=strand
+  for(const [edge,left,right] of [[lo,lo-.04,lo+.245],[hi,hi-.22,hi+.04]]){
+    const col=Math.floor(((edge-cx)/width+.5)*cols)
+    for(let row=0;row<=rows;row++){
+      const k=row*(cols+1)+col
+      surface.attributes.position.setX(k,left-cx)
+      surface.attributes.position.setX(k+1,right-cx)
+    }
+  }
+  const sea=mesh(ctx.root,surface,cx,WATER,-104.951,new T.ShaderMaterial({
     uniforms:ctx.uni,
     vertexShader:`varying vec3 world;varying vec4 clip;uniform float worldTime;
       void main(){
@@ -136,17 +164,19 @@ function ocean(ctx){
         // against the same run-up function as the dark wet band below.
         float line=22.71+2.061*cos(p.x*.176)+1.317*sin(p.x*.329);
         float sand=-1.896+1.084*(p.y+4.5)/(line-4.5);
-        float shore=smoothstep(155.,157.,p.x)*(1.-smoothstep(223.,225.,p.x));
-        world.y=mix(world.y,max(world.y,sand+.018),shore);
+        // Run-up extends at most 1.59 m inland. Leave another two grid
+        // rows for interpolation without lifting the sea up to the road.
+        float onSand=step(${lo}.,p.x)*(1.-step(${hi}.,p.x));
+        float crest=onSand*(1.-smoothstep(4.,6.,p.y+line));
+        world.y=mix(world.y,max(world.y,sand+.018),crest);
         clip=projectionMatrix*viewMatrix*vec4(world,1.);
         gl_Position=clip;
       }`,
     fragmentShader:header+`
       void main(){
         vec2 p=world.xz;
-        if(p.x<89.||p.y>edge(p.x)+.097)discard;
         float d=distance(cameraPosition,world);
-        float strand=smoothstep(157.86,158.28,p.x)*(1.-smoothstep(221.71,222.091,p.x));
+        float strand=smoothstep(${lo}.,${lo+.28},p.x)*(1.-smoothstep(${hi-.28},${hi}.,p.x));
         float reach=foamZ(p.x);
         float surf=reach-p.y;
         vec2 q=p+vec2(.291*worldTime,-.742*worldTime);
@@ -156,9 +186,9 @@ function ocean(ctx){
         vec2 detail=noise(p*vec2(73.,114.)+worldTime*.31).gb-.5;
         float froth=Sw.g*.243+n.r*.443+fine.g*.188+detail.r*.066;
         float rim=surf+froth;
-        if(strand>.1&&rim<0.)discard;
         float rings=rain*(circle(p,1.37,worldTime)+.51*circle(p+.331,2.12,worldTime*.76));
-        vec2 shift=.37*Sw.rg+.711*n.rb+.336*fine.gb+.032*detail+vec2(1.,-.7)*rings*.443;
+        vec2 waves=.37*Sw.rg+.711*n.rb+.336*fine.gb+.032*detail;
+        vec2 shift=waves+vec2(1.,-.7)*rings*.443;
         vec3 normal=normalize(vec3(shift.x*.264,1.,shift.y*.31));
         vec3 v=normalize(cameraPosition-world);
         float fres=pow(1.-max(0.,dot(normal,v)),3.);
@@ -166,8 +196,10 @@ function ocean(ctx){
         vec3 water=mix(vec3(.034,.219,.274),vec3(.015,.067,.152),smoothstep(-2.,18.,surf+(1.-strand)*9.));
         water+=vec3(.016,.213,.158)*(1.-smoothstep(0.,6.,rim))*strand;
         water*=sky*(1.+.551*froth+.13*Sw.b);
-        vec2 uv=clamp(screen()+shift*vec2(.09,.17)*(.294+.764*clamp(11./d,.04,1.)),.002,.998);
-        vec3 reflected=textureLod(reflectMap,uv,.43+.73*fres+.76*rain).rgb;
+        vec2 scale=vec2(.09,.17)*(.294+.764*clamp(11./d,.04,1.));
+        float mip=reflectionMip(reflectMap,screen()+waves*scale,.43+.73*fres+.76*rain);
+        if(p.x<89.||p.y>edge(p.x)+.097||(p.x>${lo}.&&p.x<${hi}.&&rim<0.))discard;
+        vec3 reflected=textureLod(reflectMap,clamp(screen()+shift*scale,.002,.998),mip).rgb;
         float show=(1.-smoothstep(14.,19.,cameraPosition.z))*smoothstep(91.,100.,cameraPosition.x);
         vec3 hue=mix(horizon,zenith,.16);
         water+=mix(hue,reflected,show)*(.238+.413*fres);
@@ -194,19 +226,19 @@ function ocean(ctx){
   sea.frustumCulled=true
 }
 export function terrain(ctx){
+  const entrance=ctx.nav.entrances?.find(h=>h.x0>SEAM)
   const road=new T.ShaderMaterial({
-    uniforms:Object.assign(ctx.uni,{roadSheet:{value:roadSheet()}}),vertexShader:landVS,
+    uniforms:Object.assign(ctx.uni,{roadSheet:{value:roadSheet()},shoreWell:{value:wellLimits(entrance)}}),vertexShader:landVS,
     fragmentShader:header+`
     uniform sampler2D roadSheet;
-    float grid(vec2 p){
-      vec2 d=abs(fract(p+.5)-.5)/max(fwidth(p),vec2(.001));
-      return 1.-smoothstep(.11,1.27,min(d.x,d.y));
-    }
+    uniform vec4 shoreWell;
+    ${regionGL}
+    ${jointsGL}
     void main(){
       float x=world.x,z=world.z;
       vec2 p=world.xz;
+      vec2 pixel=max(fwidth(p),vec2(.0001));
       float lip=edge(x);
-      if(z<lip||abs(x-218.)<1.235&&z>10.229&&z<17.298)discard;
       float d=distance(world,cameraPosition);
       float wetok=1.-sheltered(world);
       vec3 n=noise(p*91.).rgb-.5;
@@ -216,16 +248,16 @@ export function terrain(ctx){
       float wet=humidity*wetok*puddle;
       float asphalt=1.-smoothstep(-.036,.022,min(max(abs(z-6.12)-3.371,abs(x-203.97)-47.36),
         min(max(abs(x-200.5)-3.112,abs(z-27.841)-21.992),max(abs(z-28.961)-2.851,abs(x-206.19)-48.22))));
-      vec2 wall=vec2(x*.921,z*1.857);
+      vec2 rate=vec2(.921,1.857),wall=p*rate;
       wall.x+=mod(floor(wall.y),2.)*.5;
-      vec3 base=vec3(.314,.276,.224)*(.815+.22*noise(floor(wall)*2.44).b);
-      base*=1.-.24*grid(wall);
+      vec3 base=vec3(.314,.276,.224)*(.815+.22*tileTone(wall,pixel*rate,2.44).b);
+      base*=1.-.24*joints(wall,pixel*rate,1.27,true);
       if(x<157.){
-        vec2 deck=vec2(x*1.254,z*1.63);
+        vec2 deckRate=vec2(1.254,1.63),deck=p*deckRate;
         base=mix(vec3(.241,.25,.218),vec3(.297,.2,.131),smoothstep(9.97,10.575,z));
-        base*=.97-.279*grid(deck)+.169*noise(floor(deck)).r;
+        base*=.97-.279*joints(deck,pixel*deckRate,1.27,false)+.169*tileTone(deck,pixel*deckRate,1.).r;
       }
-      if(z>10.&&x>207.&&x<228.&&z<26.)base=vec3(.227,.254,.26)*(.86+.25*low-.27*grid(p*1.821));
+      if(z>10.&&x>207.&&x<228.&&z<26.)base=vec3(.227,.254,.26)*(.86+.25*low-.27*joints(p*1.821,pixel*1.821,1.27,false));
       base=mix(base,vec3(.071,.077,.093),asphalt);
       vec2 st=vec2((x-91.)/176.,1.-(z+8.)/72.);
       vec4 stripe=texture2D(roadSheet,st);
@@ -233,8 +265,12 @@ export function terrain(ctx){
       vec3 light=sunlight(world,vec3(0.,1.,0.))*.996+pools(world)+vec3(.126,.227,.34)*(1.-daylight);
       base*=light*(.82+.468*n.r+.263*low+.33*ripple.b);
       float rings=rain*wetok*puddle*(circle(p,1.56,worldTime)+.48*circle(p+3.32,2.044,worldTime*.801));
-      vec2 shift=.053*n.rg+.034*ripple.rb+.051*(noise(p*vec2(12.,48.)+worldTime*.36).rg-.5)+rings*vec2(.037,-.03);
-      vec3 reflected=textureLod(stoneMirror,clamp(screen()+shift*vec2(.15,.438)*mix(1.,.34,wet),.002,.998),2.13-1.525*wet).rgb;
+      vec2 shift=.053*n.rg+.034*ripple.rb+.051*(noise(p*vec2(12.,48.)+worldTime*.36).rg-.5);
+      vec2 scale=vec2(.15,.438)*mix(1.,.34,wet);
+      vec2 baseUV=screen()+shift*scale;
+      float mip=reflectionMip(stoneMirror,baseUV,2.13-1.525*wet);
+      if(z<lip||region(p,shoreWell))discard;
+      vec3 reflected=textureLod(stoneMirror,clamp(baseUV+rings*vec2(.037,-.03)*scale,.002,.998),mip).rgb;
       vec3 color=base*(1.-.52*wet)+reflected*(.187*humidity+.41*wet)*(.29+.71*wetok)*(1.-daylight*.33)+vec3(.21,.48,.71)*rings*.301;
       gl_FragColor=vec4(mix(color,fogTint,fogAmount(d)),1.);
     }`

@@ -1,6 +1,6 @@
 import {dwelling,mansion} from '../world/houses.js'
 import {box,cyl,group,freeze,HALF,random} from '../kit.js'
-import {awning,pot,ac} from '../world/shopkit.js'
+import {awning,pot,wallAC} from '../world/shopkit.js'
 import {badge,board,practical} from '../world/graphics.js'
 
 const homes=[
@@ -46,38 +46,42 @@ function rearDetails(ctx){
   for(const [x,z,w,h] of [[30.15,-.99,8.71,2],[31.51,-11.73,10.493,4],[31.30,-24.68,10.473,2]]){
     const g=group(p,x,0,z);g.rotation.y=HALF
     const U=-w*.203
-    box(g,1.21,2.336,.097,U,1.173,.082,'#3a4449')
+    box(g,1.21,2.336,.153,U,1.173,.055,'#3a4449')
     box(g,1.107,2.187,.068,U,1.172,.15,'#767f7e')
     box(g,.786,.615,.044,U,1.737,.191,'#404a57')
     for(let i=-2;i<=2;i++)box(g,.039,.614,.044,U+i*.146,1.737,.231,'#898c85')
-    box(g,.103,.074,.057,U+.381,1.081,.224,'#b9b9b4')
-    box(g,1.371,.129,.574,U,.071,.248,'#838489')
+    box(g,.103,.074,.057,U+.381,1.081,.205,'#b9b9b4')
+    box(g,1.371,.136,.574,U,.068,.248,'#838489')
     ctx.nav.floor(x+.231,z-U,.581,1.414,.136,'stone')
     awning(g,1.73,.717,U,2.478,.332,{gutter:false,rafters:false})
+    box(g,.395,.119,.203,U,2.409,.298,'#494c52')
     box(g,.34,.061,.164,U,2.331,.298,lamp)
     ctx.lamp(x+.236,2.322,z-U,'#f5d790',.897,3.583)
     for(let i=0;i<h;i++){
       const y=1.518+i*2.876
       for(const x of (i===0?[w*.219]:[U,w*.219])){
         const m=group(g,x,y,0)
-        box(m,2.141,1.143,.1,0,0,.094,'#585960')
+        box(m,2.141,1.143,.164,0,0,.062,'#585960')
         box(m,2.057,1.047,.039,0,0,.148,(i+Math.round(z))%3!==0?'#34404f':lamp)
         for(let j=-2;j<=2;j++)box(m,.038,1.083,.041,j*.509,0,.166,'#6c6c6f')
-        box(m,2.434,.071,.341,0,.592,.206,'#494c52')
-        if(i<3)ac(m,1.567,-.441,.277,.756)
+        box(m,2.434,.071,.389,0,.592,.176,'#494c52')
+        if(i<3)wallAC(m,1.567,-.441,.277,.756)
       }
     }
     for(const j of [-1,1]){
       const t=j*(w/2-.239)
       cyl(g,.066,h*2.757,t,h*1.375,.143,'#695952',8)
-      for(let i=0;i<2*h;i++)cyl(g,.081,.055,t,.537+i*1.323,.143,'#828785',8)
+      for(let i=0;i<2*h;i++){
+        const y=.537+i*1.323
+        cyl(g,.081,.055,t,y,.143,'#828785',8)
+        box(g,.061,.046,.155,t,y,.069,'#695952')
+      }
     }
-    board(g,.29,.59,-w*.392,1.961,.136,badge('青葉坂','','#244f55','#fff9e2',{vertical:true,ratio:.465}),0,.133)
+    board(g,.29,.59,-w*.392,1.961,.044,badge('青葉坂','','#244f55','#fff9e2',{vertical:true,ratio:.465}),0,.133)
     ctx.nav.block(x+.305,z-(w*.219+1.567),.433,.814,-.034,1.573,'室外機')
     pot(g,U-1.04,0,.396,.581,2)
   }
   freeze(p)
-  ctx.range(p,31,-11,51)
 }
 export function quarters(ctx){
   for(let i=0;i<homes.length;i++)dwelling(ctx,homes[i],13+i)

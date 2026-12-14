@@ -33,13 +33,15 @@ function architecture(g) {
     const segments=i?[[-w/2,w/2]]:[[-13.8,3.55],[3.55,5.89],[5.89,10.64],[10.64,12.94],[12.94,13.8]]
     for(const [a,b] of segments){
       const x=(a+b)/2,len=b-a,lo=a===10.64?3.85:1.134,hi=a===3.55?5.27:6.043
-      box(wall,len,hi-lo,.239,x,(lo+hi)/2,-.124,M.concrete)
+      // End the concrete at the back of the tile. At the A2 opening the
+      // exposed return otherwise has two finishes on the very same plane.
+      box(wall,len,hi-lo,.2095,x,(lo+hi)/2,-.13875,M.concrete)
       box(wall,len,hi-lo,.036,x,(lo+hi)/2,-.016,glazed)
-      if(lo<2)box(wall,len,.194,.059,x,1.237,.009,structural)
+      if(lo<2)box(wall,len-.006,.194,.059,x,1.237,.009,structural)
       for(const [y,height,mat] of [[1.38,.056,grey],[4.217,.026,bronze],[4.289,.07,red],[4.457,.164,red],[4.58,.041,bronze],[4.694,.094,red],[5.931,.054,red]]){
         if(y>lo&&y<hi)box(wall,len,height,.046,x,y,.023,mat)
       }
-      if(hi>6)box(wall,len,.088,.315,x,5.999,-.09,grey)
+      if(hi>6)box(wall,len-.01,.088,.315,x,5.999,-.09,grey)
     }
     const n=i?4:11
     for(let k=0;k<n;k++) {

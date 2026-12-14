@@ -45,7 +45,9 @@ import {komorebi} from './places/komorebi.js'
 import {yamasato} from './places/yamasato.js'
 import {metro} from './places/metro/platform.js'
 
-export async function createModel(renderer,scene,pass,climate,progress){
+// Build the same districts and collision surfaces for WebGL and the
+// offline geometry audits. The latter stop before GPU lighting and culling.
+export async function buildWorldGeometry(scene,pass,climate,progress=()=>{}){
   const root=group(scene),subway=group(scene)
   const nav=new Navigation(),field=new LightField()
   const uni={...climate.uni,umbrellaOpen:{value:0},trainPosition:{value:.78},grain:{value:noiseTex()}}
@@ -112,11 +114,17 @@ export async function createModel(renderer,scene,pass,climate,progress){
   ctx.garden.finish()
   await progress(84,'街灯と木漏れ日')
   scene.updateMatrixWorld(true)
+  return {ctx,field,ranges}
+}
+
+export async function createModel(renderer,scene,pass,climate,progress){
+  const {ctx,field,ranges}=await buildWorldGeometry(scene,pass,climate,progress)
+  const {root,subway,nav,uni,update}=ctx
   const atlas=visibility(renderer,root,nav.covers)
   Object.assign(uni,atlas.uni,{lightField:{value:field.bake()}})
   // Moving birds are deliberately absent from the baked shadow atlas.
   gulls(ctx)
-  const light=lighting(uni)
+  const light=lighting(uni,renderer.capabilities.reversedDepthBuffer)
   light.apply(root);light.apply(subway,true)
   subway.traverse(o=>o.layers.set(1))
   floor(scene,pass.reflection,nav,uni,parkingLines)

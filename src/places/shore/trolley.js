@@ -83,7 +83,7 @@ function wheels(p){
     for(const q of [-1,1]){
       box(p,2.248,.156,.188,4.121*s,.587,q*.835,iron)
       box(p,1.284,.174,.309,4.121*s,.324,q*.826,grey)
-      for(let j=0;j<5;j++)box(p,.691-j*.047,.028,.288,s*4.16,.387+.039*j,q*.991,iron)
+      for(let j=0;j<5;j++)box(p,.691-j*.047,.039,.288,s*4.16,.387+.039*j,q*.991,iron)
     }
     box(p,1.874,.517,1.328,s*1.691,.51,0,grey)
     for(let i=-6;i<=6;i++)box(p,.056,.389,1.44,s*1.691+i*.123,.524,0,dark)
@@ -107,9 +107,9 @@ function window(p,w,x,y,z,angle=0){
 }
 function front(ctx,p,n,s){
   const cab=group(p,s*halfLen,0,0);cab.rotation.y=s*HALF
-  box(cab,2.382,.364,.154,0,.149,-.021,green,.04)
+  box(cab,2.382,.364,.154,0,.149,-.026,green,.04)
   box(cab,2.421,.47,.144,0,.515,-.016,green,.038)
-  box(cab,2.451,.139,.187,0,.768,-.016,cream,.018)
+  box(cab,2.448,.139,.187,0,.768,-.02,cream,.018)
   box(cab,2.431,.056,.182,0,.679,.015,straw,.019)
   box(cab,2.418,.57,.164,0,2.136,-.011,cream,.046)
   box(cab,2.449,.056,.218,0,2.389,-.011,green)
@@ -127,7 +127,7 @@ function front(ctx,p,n,s){
       box(cab,.463,.128,.068,x,-.146,.012,iron,.025)
     }
   }
-  for(const u of [-1.146,-.375,.375,1.146])box(cab,Math.abs(u)>1?.136:.054,1.167,.126,u,1.344,0,cream)
+  for(const u of [-1.146,-.375,.375,1.146])box(cab,Math.abs(u)>1?.149:.054,1.167,.126,u,1.344,0,cream)
   board(cab,1.111,.327,0,2.126,.097,head,0,.574,false,deep,.076)
   panel(cab,.617,.284,0,.448,.062,letters,0,0,.273)
   for(const u of [-.934,.934])box(cab,.329,.154,.03,u,2.107,.084,green)
@@ -138,7 +138,7 @@ function front(ctx,p,n,s){
   box(cab,2.229,.761,.416,0,.384,-.272,darkOak)
   box(cab,2.288,.067,.514,0,.787,-.283,oak,.019)
   n.block(s*(halfLen-.326),0,.723,2.345,-.01,1.269)
-  const console=group(cab,.586,.827,-.283)
+  const console=group(cab,.586,.813,-.283)
   box(console,.463,.142,.334,0,.078,0,deep,.017)
   cyl(console,.133,.057,0,.163,0,steel,15)
   cyl(console,.066,.093,0,.218,0,brass,12)
@@ -150,14 +150,14 @@ function front(ctx,p,n,s){
     cyl(dial,.106,.014,0,.116,0,cream,16)
     panel(dial,.213,.213,0,.126,0,gauges[u>-.6?0:1],pi,-HALF,.154)
   }
-  for(let i=-1;i<=1;i++)cyl(cab,.042,.083,i*.107,.869,-.387,i===0?ruby:brass,10)
+  for(let i=-1;i<=1;i++)cyl(cab,.042,.083,i*.107,.858,-.387,i===0?ruby:brass,10)
   const [x,z]=n.at(s*5.944,0)
   ctx.actions.push({id:'tram',x,z,y:level,radius:1.648,hint:'拉响旧电车铃',tip:'潮见坂 · 302 号保存电车',
     run(){ctx.events.push({id:'tram',x,y:level+1.084,z});ctx.tramBell[s]=0}})
 }
 function body(p,n){
   box(p,13.552,.153,2.426,0,-.083,0,deep)
-  for(let j=-9;j<=9;j++)box(p,13.331,.021,.118,0,-.006,j*.123,j%3?oak:cherry)
+  for(let j=-9;j<=9;j++)box(p,13.331,.021,.114,0,-.006,j*.123,j%3?oak:cherry)
   for(const s of [-1,1]){
     const z=s*1.162
     const g=group(p,0,0,z);g.rotation.y=s<0?pi:0
@@ -166,18 +166,18 @@ function body(p,n){
     for(const [x,w,num] of [[0,7.37,8],[-5.845,1.727,2],[5.845,1.727,2]]){
       n.block(x,z,w,.131,-.341,2.352)
       box(g,w,.762,.127,x,.351,0,green)
-      box(g,w,.073,.162,x,.681,.017,straw)
-      box(g,w,.118,.164,x,.768,.012,cream)
-      box(g,w,.183,.111,x,1.914,0,cream)
+      box(g,w-.012,.073,.154,x,.681,.022,straw)
+      box(g,w-.021,.118,.164,x,.768,.012,cream)
+      box(g,w-.018,.17,.111,x,1.914,0,cream)
       box(g,w,.733,.032,x,.397,-.086,cherry)
       for(let j=0;j<num;j++){
         const u=x+w*((j+.5)/num-.5)
         window(g,w/num-.078,u,1.335,-.036)
       }
       for(let j=0;j<=num;j++)box(g,.091,1.129,.103,x+w*(j/num-.5),1.328,0,cream)
-      box(g,w,.093,.148,x,1.889,-.026,oak)
-      box(g,w,.077,.094,x,.798,-.073,darkOak)
-      box(g,w,.116,.082,x,.034,.036,deep)
+      box(g,w-.025,.093,.148,x,1.889,-.026,oak)
+      box(g,w-.029,.077,.094,x,.798,-.073,darkOak)
+      box(g,w-.032,.116,.082,x,.034,.036,deep)
     }
     for(const k of [-1,1]){
       const u=door*k
@@ -186,10 +186,11 @@ function body(p,n){
         box(g,.082,2.051,.183,a,1.021,0,deep)
         box(g,.036,1.137,.038,a,1.047,-.126,brass)
         rod(g,[a,.418,-.08],[a,.518,-.129],.018,brass)
+        rod(g,[a,1.611,-.08],[a,1.515,-.129],.018,brass)
       }
-      box(g,doorWidth,.159,.187,u,2.063,0,green)
-      box(g,doorWidth,.083,.231,u,-.016,.001,steel)
-      for(let j=-3;j<=3;j++)box(g,.061,.018,.208,u+j*.131,.035,0,straw)
+      box(g,doorWidth-.019,.159,.187,u,2.063,0,green)
+      box(g,doorWidth-.014,.083,.232,u,-.016,.008,steel)
+      for(let j=-3;j<=3;j++)box(g,.061,.018,.208,u+j*.131,.034,0,straw)
       if(s>0){
         box(g,doorWidth,.731,.116,u,.397,0,green)
         box(g,doorWidth,.267,.116,u,1.936,0,cream)
@@ -203,11 +204,11 @@ function body(p,n){
       }
       panel(g,.614,.306,2.761*k,.423,.069,letters,0,0,.243)
     }
-    board(g,1.699,.334,0,.367,.091,badge('水ノ宮 海岸電車','SHIOMI  ELECTRIC  RAILWAY',cream,deep,{ratio:5.141,mincho:true}),0,.277,false,brass,.042)
+    board(g,1.699,.334,0,.367,.082,badge('水ノ宮 海岸電車','SHIOMI  ELECTRIC  RAILWAY',cream,deep,{ratio:5.141,mincho:true}),0,.277,false,brass,.042)
   }
   for(const s of [-1,1]){
     const u=group(p,0,0,.854*s);u.rotation.y=s===1?pi:0
-    box(u,7.124,.267,.578,0,.162,0,darkOak)
+    box(u,7.124,.294,.578,0,.148,0,darkOak)
     for(let j=-4;j<=4;j++){
       box(u,.776,.176,.564,j*.782,.381,0,seatLeather,.05)
       box(u,.776,.527,.126,j*.782,.621,-.173,seatLeather,.041).rotation.x=-.137
@@ -215,22 +216,25 @@ function body(p,n){
       box(u,.283,.03,.09,j*.782,.179,.269,iron)
     }
     for(const k of [-1,1]){
-      cable(u,[[3.569*k,.079,.197],[3.569*k,.59,.202],[3.569*k,.742,.102],[3.569*k,.835,-.124],[3.569*k,1.991,-.124]],.024,brass,12)
-      rod(u,[k*3.423,1.489,-.106],[k*3.423,2.226,-.106],.021,steel)
+      // Each seat-end guard runs to the ceiling and returns to the strap rail.
+      const x=3.569*k
+      cable(u,[[x,.046,.197],[x,.59,.202],[x,.742,.102],[x,.835,-.124],[x,.976,-.124],[x,2.298,-.124]],.024,brass,18)
+      rod(u,[x,1.975,-.124],[x,1.975,.268],.021,steel)
     }
-    rod(u,[-3.479,1.975,.268],[3.479,1.975,.268],.027,brass)
+    rod(u,[-3.569,1.975,.268],[3.569,1.975,.268],.027,brass)
     for(let j=-6;j<=6;j++){
       const x=j*.507
       box(u,.043,.164,.031,x,1.899,.268,'#71513b')
       mesh(u,handle,x,1.742,.268,white).rotation.y=HALF
-      if(j%3===0)rod(u,[x,2.223,-.087],[x,1.976,.268],.022,steel,8)
+      if(j%3===0)rod(u,[x,2.304,.268],[x,1.976,.268],.022,steel,8)
     }
     n.block(0,s*.853,7.211,.619,.01,1.082)
-    board(u,3.124,.449,0,2.055,-.143,lineMap,0,.37,false,trim,.048)
+    box(u,6.73,.528,.071,0,2.082,-.154,trim)
+    board(u,3.124,.449,0,2.055,-.114,lineMap,0,.37,false,trim,.048)
     for(const k of [-1,1])for(const i of [0,1,2]){
       const x=k*(1.872+.515*i)
       const poster=travelPrint(i+2+(s>0?0:1))
-      panel(u,.379,.507,x,2.082,-.113,poster,0,0,.373)
+      panel(u,.379,.507,x,2.082,-.116,poster,0,0,.373)
     }
   }
 }
@@ -247,7 +251,7 @@ function roof(ctx,p){
   box(p,13.319,.097,2.238,0,2.331,0,cream)
   for(let j=-7;j<=7;j++){
     const x=j*.881
-    box(p,.062,.046,2.229,x,2.266,0,oak)
+    box(p,.062,.042,2.229,x,2.266,0,oak)
     for(const k of [-1,1]){
       rod(p,[x,2.263,k*.822],[x,2.051,k*1.072],.033,oak,6)
     }
@@ -305,6 +309,7 @@ function roof(ctx,p){
     panel(u,.613,.218,-.488,2.051,.007,bellSign,0,0,.482)
     const bell=group(ctx.root,X+k*6.334,level+2.232,Z-.865*k)
     bell.name='電鈴・引き紐'
+    cyl(p,.043,.086,k*6.334,2.265,-.865*k,oldGold,9)
     bell.rotation.y=-k*HALF
     rod(bell,[0,0,0],[0,-.708,0],.009,crimson,7)
     mesh(bell,handle,0,-.738,0,brass)
@@ -336,9 +341,9 @@ function platform(ctx,p,n){
   }
   n.floor(0,v,trackW+.037,platformD+.017,0,'stone')
   n.block(0,v,trackW,platformD,-dh-.1,-.294)
-  const rail=(a,b,c,d)=>{
+  const rail=(a,b,c,d,omitCorners=false)=>{
     const count=Math.ceil(Math.hypot(c-a,d-b)/1.473)
-    for(let i=0;i<=count;i++){
+    for(let i=omitCorners?1:0;i<=(omitCorners?count-1:count);i++){
       const u=a+(c-a)*i/count,h=b+(d-b)*i/count
       cyl(p,.031,1.029,u,.516,h,gateGreen,9)
       cyl(p,.057,.109,u,.052,h,iron,8)
@@ -350,14 +355,14 @@ function platform(ctx,p,n){
   const run=1.971
   for(const k of [-1,1]){
     rail(hw*k,z+.039,x+span*k,z+.039)
-    rail(hw*k,z+.039,hw*k,end-.059)
+    rail(hw*k,z+.039,hw*k,end-.059,true)
     rail(hw*k,end-.059,6.639*k,end-.059)
     n.rail(6.639*k,end-.059,6.639*k,-1.086,.064,-dh-.102,1.159)
     const u=x+span*k
-    for(const j of [0,.5,1]){
+    for(const j of [.5,1]){
       cyl(p,.041,1.017,u,-dh*j+.474,z-run*j,iron,9)
     }
-    for(const y of [.267,.933])rod(p,[u,y,z],[u,y-dh,z-run],.039,y>.81?brass:gateGreen,9)
+    for(const y of [.267,.933])rod(p,[u,y,z+.039],[u,y-dh,z-run],.039,y>.81?brass:gateGreen,9)
     n.rail(u,z+.042,u,z-run,.045,-dh-.241,1.131)
     const lampX=k*(hw-.447),lampZ=z+.415
     n.block(lampX,lampZ,.256,.256,-dh,4.224)
@@ -372,10 +377,10 @@ function platform(ctx,p,n){
   }
   for(let i=0;i<6;i++){
     const rise=(i+1)*dh/6,h=rise-dh,b=z-run+(i+.5)*run/6
-    box(p,span*2,rise+.037,run/6+.014,x,h-rise/2-.019,b,'#938575')
-    box(p,span*2-.069,.041,.061,x,h-.018,b-run/12+.055,cream)
+    box(p,span*2,rise+.037,run/6,x,h-rise/2-.019,b,'#938575')
+    box(p,span*2-.069,.041,.061,x,h-.014,b-run/12+.055,cream)
     if(i%2===1)for(const k of [-1,1])box(p,.251,.037,.029,x+(span-.238)*k,h-.104,b-run/12-.01,warm)
-    n.floor(x,b,span*2+.008,run/6+.006,h,'stair')
+    n.floor(x,b,span*2,run/6+.00002,h,'stair')
   }
   const sign=group(p,5.907,0,z+.051)
   for(const u of [-1.021,1.021])cyl(sign,.049,2.617,u,1.309,0,gateGreen,8)
@@ -383,6 +388,7 @@ function platform(ctx,p,n){
   box(sign,2.599,.101,.367,0,2.539,0,deep)
   box(sign,2.267,.033,.073,0,2.473,-.112,warm)
   const flag=badge('潮見坂電停','しおみざか  •  302',green,cream,{ratio:2.987})
+  for(const x of [-4.813,-3.525])box(p,.043,.117,.093,x,.638,z+.005,gateGreen)
   board(p,1.68,.573,-4.169,.611,z-.038,flag,pi,.46,true,green,.065)
 }
 function track(p){
@@ -393,15 +399,15 @@ function track(p){
   }
   for(const t of [-1,1]){
     box(p,trackW,.082,.091,0,.133,t*.571,iron)
-    box(p,trackW,.045,.071,0,.187,t*.571,steel)
+    box(p,trackW-.009,.045,.064,0,.187,t*.571,steel)
     box(p,.219,.203,1.981,t*7.729,.671,0,iron)
     for(const s of [-1,1]){
       rod(p,[t*7.952,.201,s*.571],[t*7.715,.671,s*.571],.107,iron,8)
       box(p,.091,.161,.453,t*7.859,.674,s*.653,cream)
-      box(p,.035,.157,.127,t*7.912,.672,s*.652,crimson)
+      box(p,.035,.152,.127,t*7.912,.672,s*.652,crimson)
     }
     box(p,.143,4.986,.143,t*7.325,2.513,.97,iron)
-    box(p,.135,.135,1.667,t*7.325,5.05,.331,iron)
+    box(p,.135,.132,1.667,t*7.325,5.05,.331,iron)
     rod(p,[t*7.325,4.326,.969],[t*7.325,5.025,-.216],.034,steel,7)
     cyl(p,.088,.128,t*7.325,4.949,0,cream,9)
   }

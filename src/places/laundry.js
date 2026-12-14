@@ -13,6 +13,7 @@ const steel=metal('#b9c5c7',.233,.61),orange='#da563c',cold=practical('#f0fffa',
 const lit=practical('#ccf4e9',.983),green=practical('#93ecd4',1.132),red=practical('#ff734c',1.375)
 const glassDoor=glass('#8ed9df',.104)
 const ring=new T.TorusGeometry(.314,.037,7,37)
+const tubWall=metal(sea,.59,.06).clone();tubWall.side=T.DoubleSide
 const dot=new T.SphereGeometry(1,8,5)
 const glint=paint(352,352,(c,w,h)=>{
   for(const [a,b,weight,r] of [[3.62,4.646,13,143],[3.337,3.573,9,144],[3.961,4.488,3,126],[.44,1.164,6,156]]){
@@ -63,7 +64,7 @@ const menu=paint(752,544,(c,W,H)=>{
   rectangle(c,0,0,W,105,sea)
   soap(c,61,57,28)
   text(c,'緑町ランドリー  ご利用案内',421,53,51,paper,585)
-  for(const [i,row] of ['洗濯から乾燥まで   約60分','羽毛ふとん   1枚    ¥1,200','洗濯のみ    11 kg    ¥ 500','乾燥機       8分    ¥ 100'].entries()){
+  for(const [i,row] of ['洗濯から乾燥まで   約60分','羽毛ふとん   1枚    ¥1,200','洗濯のみ    12 kg    ¥ 500','乾燥機       8分    ¥ 100'].entries()){
     text(c,row,59,177+i*88,48,i?blue:orange,621,'left')
     rectangle(c,57,215+i*88,628,2,mint)
   }
@@ -116,7 +117,7 @@ function drum(ctx,p,x,y,z,angle,S,i,active=false){
     bit.scale.set(.076+r()*.037,.062+r()*.03,.026)
     bit.rotation.z=r()*3
     if(j%2===0)for(let m=0;m<3;m++){
-      const strip=box(basket,.117-m*.014,.009,.007,bit.position.x,bit.position.y,.051+m*.001,j===0?sea:'#d9d8c5')
+      const strip=box(basket,.117-m*.014,.009,.007,bit.position.x,bit.position.y,bit.position.z+.025,j===0?sea:'#d9d8c5')
       strip.rotation.z=bit.rotation.z
       strip.translateY((m-1)*.019)
     }
@@ -149,7 +150,11 @@ function washer(ctx,p,u,v,j,stacked=false){
   box(g,w,h,1.15,0,h*.5+.139,0,tint,.052)
   box(g,w-.042,.116,1.17,0,.217,0,ink)
   box(g,w-.049,.106,1.17,0,h+.084,0,trim)
-  if(stacked)box(g,w-.051,.173,.032,0,1.377,.573,orange)
+  if(stacked){
+    box(g,w-.051,.173,.032,0,1.377,.573,orange)
+    box(g,w-.048,.259,.092,0,2.403,.612,ink,.016)
+    box(g,.715,.058,.044,0,.314,.586,tint)
+  }
   const a=stacked?[.786,1.866]:[.903]
   for(const [k,y] of a.entries()){
     const active=stacked?(k===0&&j===2):j===1||j===3
@@ -160,27 +165,28 @@ function washer(ctx,p,u,v,j,stacked=false){
       box(g,w-.033,.38,.096,0,1.699,.61,sea,.023)
       box(g,.195,.218,.062,.462,1.707,.68,steel,.014)
       box(g,.052,.087,.01,.507,1.736,.713,ink)
-      box(g,.069,.028,.024,.429,1.703,.724,trim)
+      box(g,.069,.028,.024,.429,1.703,.721,trim)
       box(g,.237,.055,.028,.439,1.858,.647,mint)
     }
     if(!stacked||k===1){
-      const y=stacked?2.375:1.706
+      const y=stacked?2.391:1.706,running=stacked?j===2:active
       panel(g,.876,.137,stacked?0:-.149,y,.663,ctrl,0,0,.186)
-      box(g,.061,.026,.037,stacked?.393:-.485,y+.103,.662,active?red:green)
+      box(g,.061,.026,.037,stacked?.393:-.485,y+.103,.662,running?red:green)
       panel(g,.156,.156,-w*.365,.448,.617,number)
-      if(!active)box(g,.183,.087,.013,stacked?.203:.055,y,.678,ink)
+      if(!running)box(g,.168,.102,.018,stacked?.199:.05,y,.665,ink)
     }
   }
   for(let i=0;i<7;i++)box(g,.087,.022,.029,-.289+i*.097,.314,.604,trim)
-  cyl(g,.087,.706,w*.33,h+.431,-.298,trim,12)
+  const ductStart=h+.078
+  cyl(g,.087,3.34-ductStart,w*.33,(ductStart+3.34)/2,-.298,trim,12)
 }
 function trolley(p,x,z,rot){
   const g=group(p,x,0,z);g.rotation.y=rot
   const r=.011
   for(const j of [-1,1])for(const k of [-1,1]){
     const a=.314*j,b=.202*k
-    cyl(g,.048,.033,a,.196,b,coal,12).rotation.z=HALF
-    rod(g,[a,.209,b],[a,.824,b],r,steel)
+    cyl(g,.048,.033,a,.184,b,coal,12).rotation.z=HALF
+    rod(g,[a,.186,b],[a,.824,b],r,steel)
   }
   box(g,.652,.032,.432,0,.416,0,steel)
   for(let j=0;j<5;j++){
@@ -191,7 +197,7 @@ function trolley(p,x,z,rot){
     }
   }
   for(const s of [-1,1])for(let j=-3;j<=3;j++)rod(g,[j*.081,.426,s*.206],[j*.081,.828,s*.206],.008,steel,5)
-  for(const [i,tint] of [paper,'#7d9cae',mint].entries())box(g,.538,.123,.371,0,.538+i*.127,0,tint,.041).rotation.y=i*.09
+  for(const [i,tint] of [paper,'#7d9cae',mint].entries())box(g,.538,.123,.321,0,.493+i*.122,0,tint,.041).rotation.y=i*.052
 }
 function kiosk(p,x,z){
   const g=group(p,x,.129,z);g.rotation.y=HALF
@@ -201,7 +207,7 @@ function kiosk(p,x,z){
   box(g,.931,.468,.074,0,1.15,.434,ink)
   for(let i=0;i<5;i++){
     const x=-.349+i*.174
-    panel(g,.159,.229,x,1.19,.488,soapPacket)
+    panel(g,.159,.229,x,1.19,.474,soapPacket)
     box(g,.129,.027,.031,x,1.049,.476,green)
     box(g,.121,.073,.049,x,.812,.421,trim,.018)
     box(g,.079,.041,.033,x,.812,.454,i===3?red:lit)
@@ -210,41 +216,47 @@ function kiosk(p,x,z){
   box(g,.353,.027,.04,-.225,.637,.452,steel)
   box(g,.168,.203,.055,.318,.559,.411,steel)
   box(g,.086,.025,.033,.321,.567,.452,coal)
-  box(g,.813,.146,.042,0,.261,.422,ink)
+  box(g,.813,.146,.055,0,.261,.417,ink)
   box(g,.823,.053,.092,0,.197,.451,steel)
 }
 
 function counter(p,x,z){
   const g=group(p,x,.129,z)
   box(g,2.473,.081,1.174,0,.783,0,'#c9a67d',.026)
-  box(g,2.341,.044,1.148,0,.716,0,teal)
-  for(const a of [-1,1])for(const b of [-1,1])cyl(g,.033,.745,a*1.073,.392,b*.432,steel,10)
-  box(g,2.265,.038,.779,0,.214,0,tile)
+  box(g,2.341,.054,1.148,0,.718,0,teal)
+  for(const a of [-1,1])for(const b of [-1,1])cyl(g,.033,.749,a*1.073,.378,b*.432,steel,10)
+  box(g,2.265,.038,.927,0,.214,0,tile)
   for(let i=0;i<3;i++){
     const m=[mint,ivory,lemon][i]
-    box(g,.557,.105,.446,-.693,.876+i*.102,.161,m,.025).rotation.y=.112*i
-    box(g,.503,.014,.012,-.692,.865+i*.102,.391,ivory)
+    const towel=group(g,-.693,.876+i*.104,.161);towel.rotation.y=.112*i
+    box(towel,.557,.105,.446,0,0,0,m,.025)
+    box(towel,.487,.014,.012,0,-.011,.226,ivory)
     const X=.576+.219*i
-    box(g,.189,.277,.116,X,.953,-.203,paper)
-    panel(g,.181,.268,X,.953,-.14,soapPacket)
+    box(g,.189,.277,.116,X,.962,-.203,paper)
+    panel(g,.181,.268,X,.962,-.142,soapPacket)
   }
   // Laundry baskets stacked under the table.
   for(const a of [-.485,.485])for(let i=0;i<3;i++){
-    const body=mesh(g,new T.CylinderGeometry(.336,.258,.233,12,1,true),a,.372+.078*i,0,sea)
+    const y=.343+.078*i
+    cyl(g,.261,.009,a,y-.106,0,sea,12).scale.z=.815
+    const body=mesh(g,new T.CylinderGeometry(.336,.258,.233,12,1,true),a,y,0,tubWall)
     body.scale.set(1,.948,.815)
-    const lip=mesh(g,ring,a,.476+.078*i,0,mint)
-    lip.rotation.x=HALF;lip.scale.set(1.033,.864,.545)
+    const lip=mesh(g,ring,a,y+.11,0,mint)
+    lip.rotation.x=HALF;lip.scale.set(1.067,.869,.545)
   }
 }
 function waiting(p){
   const g=group(p,-3.799,0,-2.427);g.rotation.y=HALF
-  for(const j of [-1,1])for(const i of [-1,1])cyl(g,.022,.4,j*.802,.347,i*.224,steel)
-  box(g,2.169,.068,.374,0,.487,0,ink)
+  for(const j of [-1,1])for(const i of [-1,1])cyl(g,.022,.37,j*.802,.319,i*.224,steel)
+  box(g,2.048,.068,.523,0,.487,0,ink)
   for(let i=-1;i<=1;i++){
     const x=i*.697,tint=i?sea:'#c88436'
     box(g,.659,.111,.625,x,.567,0,tint,.044)
     box(g,.659,.503,.096,x,.829,-.254,tint,.039).rotation.x=-.076
-    for(const a of [-1,1])box(g,.042,.443,.044,x+.214*a,.722,-.306,steel)
+    for(const a of [-1,1]){
+      box(g,.042,.443,.044,x+.214*a,.722,-.311,steel).rotation.x=-.076
+      box(g,.039,.046,.161,x+.214*a,.505,-.26,steel)
+    }
   }
   // Left-behind pocket book.
   box(g,.224,.035,.155,.724,.64,.039,paper).rotation.y=-.23
@@ -265,17 +277,17 @@ function windows(ctx,g,p,n){
   const door=0,room=.789
   for(const s of [-1,1]){
     const W=w*.5-room-.116,x=s*(room+W*.5)
-    box(g,W,2.522,.022,x,1.467,.028,glassDoor)
-    box(g,W,.235,.136,x,.212,.036,s===1?sea:teal)
+    box(g,W-.045,2.028,.022,x,1.323,.028,glassDoor)
+    box(g,W-.021,.235,.136,x,.212,.036,s===1?sea:teal)
     for(let i=0;i<3;i++)box(g,.079,2.597,.107,s*(room+W*i/2),1.389,.041,m)
-    for(const y of [.321,1.031,2.358])box(g,W,.064,.087,x,y,.053,m)
-    box(g,W,.054,.061,x,.877,.042,mint)
+    for(const y of [.321,1.031,2.358])box(g,W-.011,.064,.087,x,y,.053,m)
+    box(g,W-.017,.054,.061,x,.877,.042,mint)
     n.block(x,.073,W,.104,-.133,2.781)
   }
   board(g,1.021,.73,2.803,1.421,.085,menu,0,.294,menu,ivory,.037)
   panel(g,1.38,.271,-2.541,1.222,.054,badge('年中無休','OPEN 24 HOURS',teal,paper,{ratio:5.2}),0,0,.354)
   board(g,1.359,.28,0,2.528,.123,badge('いらっしゃいませ','',mint,blue,{ratio:5.06}),0,.491)
-  const leaf=group(p,door,0,-.094)
+  const leaf=group(p,door,0,-.132)
   for(const s of [-1,1])box(leaf,.055,2.316,.09,s*(room-.012),1.27,0,m)
   for(const y of [.168,1.011,2.371])box(leaf,room*2,.076,.087,0,y,0,m)
   box(leaf,room*2-.041,2.197,.028,0,1.26,0,glassDoor)
@@ -300,7 +312,7 @@ function windows(ctx,g,p,n){
 export function laundry(ctx){
   const p=group(ctx.root,site[0],0,site[2]);p.rotation.y=Math.PI;p.name='緑町 ・ 洗濯屋'
   const g=group(p),n=ctx.nav.local(site,'洗濯屋')
-  box(g,w,.192,d+.423,0,.037,-d*.5+.124,tile)
+  box(g,w+.048,.192,d+.451,0,.037,-d*.5+.124,tile)
   n.floor(0,-d/2+.135,w,d+.457,.133,'tile')
   for(let i=0;i<15;i++)for(let j=0;j<15;j++){
     const c=i<1||i===14||j<1||j===14?sea:(i+j)%2?tile:'#d4e3d6'
@@ -309,23 +321,23 @@ export function laundry(ctx){
   for(const s of [-1,1]){
     const u=s*(w/2-.081)
     box(g,.162,3.351,d,u,1.738,-d*.5,ivory)
-    box(g,.195,.571,d,u,.421,-d*.5,teal)
-    box(g,.204,.044,d,u,.743,-d*.5,sea)
+    box(g,.195,.571,d-.029,u,.421,-d*.5,teal)
+    box(g,.204,.044,d-.029,u,.743,-d*.5,sea)
     n.block(u,-d*.5,.195,d,-.129,3.361)
-    box(g,.234,.167,d,u,3.148,-d*.5,trim)
+    box(g,.234,.167,d-.029,u,3.148,-d*.5,trim)
     for(let i=0;i<3;i++){
-      const side=group(g,s*(w/2+.016),0,-1.554-i*3)
+      const side=group(g,s*(w/2-.003),0,-1.554-i*3)
       side.rotation.y=s*HALF
       box(side,2.379,1.214,.052,0,2.233,.023,trim)
       box(side,2.241,1.111,.039,0,2.233,.064,lit)
       for(let j=-2;j<=2;j++)box(side,.042,1.108,.042,j*.449,2.233,.096,trim)
     }
   }
-  box(g,w,3.362,.175,0,1.732,-d,ivory)
+  box(g,w+.022,3.362,.175,0,1.732,-d,ivory)
   n.block(0,-d,w,.195,-.23,3.355)
   for(const x of [-2.233,.279,2.783]){
     const a=group(g,x,0,-d-.337);a.rotation.y=Math.PI
-    ac(a,0,.424,0,1.4)
+    ac(a,0,.529,0,1.4)
     n.block(x,-d-.327,1.344,.631)
     for(const b of [-.316,.316])cyl(g,.061,3.529,x+b,1.74,-d-.181,trim,8)
   }
@@ -344,8 +356,9 @@ export function laundry(ctx){
   n.block(3.52,-4.102,1.568,6.311,-.031,2.848)
   box(g,6.784,.559,.813,-.575,2.87,-8.653,teal)
   board(g,4.923,.397,-.564,2.874,-8.199,badge('洗濯・乾燥機    WASH ＋ DRY','','#20606e',paper,{ratio:11.7}),0,.449)
-  clockFace(ctx,g,-.441,2.642,-.137,.221,Math.PI)
-  box(g,.79,.492,.129,2.917,1.935,-9.001,teal)
+  box(g,.237,.286,.137,-.441,2.714,-.083,teal)
+  clockFace(ctx,g,-.441,2.714,-.166,.221,Math.PI)
+  box(g,.79,.492,.168,2.917,1.935,-9.008,teal)
   counter(g,.232,-4.161)
   n.block(.232,-4.161,2.492,1.197,-.171,1.473)
   waiting(g)

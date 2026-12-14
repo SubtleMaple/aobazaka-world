@@ -283,8 +283,11 @@ function streetMirror(parent) {
   cyl(p,.044,2.78,0,1.39,0,orange,16)
   cyl(p,.048,.044,0,2.789,0,'#eda14a')
   for(const y of [1.63,1.68,2.31,2.58]) cyl(p,.051,.035,0,y,0,'#f5dfad',12,false)
-  for(const y of [2.31,2.58]) rod(p,[0,y,0],[-.317,2.43,.046],.027,steel)
-  const g=group(p,-.331,2.438,.043)
+  // Leave the rim clear of the pole and join the clamps behind the mirror.
+  const mount=-.465
+  for(const y of [2.31,2.58]) rod(p,[0,y,0],[mount,2.438,-.067],.027,steel)
+  cyl(p,.091,.095,mount,2.438,-.039,steel,14).rotation.x=half+.135
+  const g=group(p,mount,2.438,.043)
   g.rotation.x=.135
   cyl(g,.356,.081,0,0,0,orange,48).rotation.x=half
   cyl(g,.321,.021,0,0,.04,'#4c464a',48,false).rotation.x=half
@@ -323,6 +326,8 @@ function streetMirror(parent) {
   hood.rotateX(-half)
   const rim=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,color:orange})
   solid(g,hood,0,0,.065,rim,true)
+  for(const t of [-.97,0,.97])
+    cyl(g,.014,.086,.345*Math.sin(t),.345*Math.cos(t),.019,orange,7).rotation.x=half
   box(p,.118,.408,.02,0,1.33,.05,'#f6db8b')
   const warning=paint(90,307,(c,w,h)=>{
     c.fillStyle='#ffefca'

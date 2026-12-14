@@ -94,39 +94,50 @@ export function town(p,block,lampAt){
     }
   }
 
-  function aircon(g,x,y,detail=false){
-    const a=group(g,x,y,.23)
+  // Ground and balcony units use the actual bearing surface as datum.
+  // High-mounted condensers are fixed to two cantilever brackets.
+  function aircon(g,x,level=0,mount='ground'){
+    const wall=mount==='wall'
+    const a=group(g,x,wall?level:level+.461,wall?.261:.23)
     box(a,.9,.58,.37,0,0,0,pearl)
     box(a,.92,.035,.4,0,.294,0,trim)
-    box(a,.018,.56,.012,.169,0,.187,gray)
+    box(a,.018,.56,.012,.169,0,.188,gray)
     art(a,16,.505,.505,-.134,0,.192)
     box(a,.17,.046,.008,.307,.184,.19,'#496995')
     for(const v of [-1,1]){
-      box(a,.062,.052,.43,v*.3,-.316,0,lead)
-      box(a,.06,.13,.06,v*.3,-.382,-.19,trim)
+      box(a,.062,.054,.43,v*.3,-.315,0,lead)
+      if(wall){
+        box(a,.073,.502,.079,v*.3,-.221,-.253,trim)
+        rod(a,[v*.3,-.453,-.231],[v*.3,-.334,.136],.019,lead,7)
+      }else box(a,.08,.124,.284,v*.3,-.399,-.013,trim)
     }
-    if(detail){
+    if(mount==='ground'){
       for(let i=0;i<7;i++)box(a,.165,.008,.015,.31,-.08-i*.02,.191,lead)
-      cable(a,[[.45,-.08,-.08],[.57,-.13,-.05],[.65,-.07,-.015],[.64,.46,-.02],[.65,.69,-.24]],.025,trim,10)
-      for(const v of [-1,1])box(a,.08,.124,.284,v*.3,-.399,-.013,trim)
-    }
+      cable(a,[[.45,-.08,-.08],[.542,-.13,-.05],[.578,-.07,-.015],[.574,.46,-.02],[.58,.69,-.25]],.025,trim,10)
+      cyl(a,.056,.074,.58,.691,-.211,lead,9).rotation.x=half
+    }else rod(a,[.408,0,0],[.408,0,-.309],.025,lead,7)
   }
   function entrance(g,x){
     const a=group(g,x,0,.05)
+    a.name='二丁目・通用口'
     box(a,1.16,2.3,.116,0,1.15,0,ink)
     art(a,18,1.04,2.13,0,1.16,.062)
+    for(const y of [.933,1.117])box(a,.035,.038,.074,.35,y,.073,trim)
     box(a,.04,.29,.07,.35,1.025,.11,pearl)
-    box(a,1.46,.095,.46,0,.05,.14,trim)
+    box(a,1.46,.098,.46,0,.049,.14,trim)
     box(a,1.53,.103,.73,0,2.43,.27,lead)
     box(a,.73,.045,.135,.1,2.367,.233,ice)
-    box(a,.285,.41,.17,.813,1.17,.03,lead)
+    box(a,.285,.41,.212,.813,1.17,.01,lead)
     box(a,.225,.033,.024,.813,1.25,.12,ink)
     box(a,.09,.044,.02,.87,1.09,.12,gray)
     box(a,.05,.015,.01,.74,1.1,.12,red)
   }
   function pipe(g,x,h){
     cyl(g,.056,h,x,h/2,.084,lead,8)
-    for(let i=.57;i<h;i+=2.84)cyl(g,.069,.048,x,i,.084,trim,8)
+    for(let i=.57;i<h;i+=2.84){
+      cyl(g,.069,.048,x,i,.084,trim,8)
+      box(g,.06,.046,.118,x,i,.024,lead)
+    }
   }
 
   // Shaded shopfronts with a projecting shingle and, at the eateries,
@@ -145,7 +156,11 @@ export function town(p,block,lampAt){
     box(a,sw+.34,.11,.28,0,.061,.091,gray)
     box(a,sw+.21,.091,.73,0,2.215,.428,tone).rotation.x=.252
     box(a,sw+.21,.117,.06,0,2.077,.775,tone)
-    box(a,sw+.21,.021,.06,0,2.015,.775,pearl)
+    box(a,sw+.181,.021,.052,0,2.013,.776,pearl)
+    if(traditional){
+      rod(a,[-sw/2,2.043,.68],[sw/2,2.043,.68],.027,wood,8)
+      for(const s of [-1,1])box(a,.042,.127,.044,s*(sw/2-.042),2.068,.68,ink)
+    }
     for(let i=0;i<4;i++){
       const x=sw*(i-1.5)*.25
       box(a,.034,2.03,.052,x+sw*.125,1.148,.117,traditional?wood:lead)
@@ -159,6 +174,8 @@ export function town(p,block,lampAt){
         mesh(f,cloth,0,0,.014,curtains.get(k))
       }
     }
+    for(const u of [.233,.262])for(const y of [.925,1.215])
+      box(a,.031,.038,.08,sw*u,y,.103,lead)
     box(a,.046,.35,.083,sw*.233,1.07,.147,pearl)
     box(a,.045,.36,.079,sw*.262,1.07,.14,trim)
     if(traditional){
@@ -183,7 +200,10 @@ export function town(p,block,lampAt){
     if(k===1||k===4||k===0)pot(a,-sw*.5+.64,.48,.72)
     if(k===4)for(let j=0;j<5;j++)pot(a,sw/2-j*.51,.53,.78+rand()*.44)
     const side=sw/2+.042
-    for(const y of [3.39,4.93])box(a,.075,.081,1.04,side,y,.51,lead)
+    for(const y of [3.39,4.93]){
+      box(a,.186,.187,.136,side,y,-.047,lead)
+      box(a,.075,.081,1.109,side,y,.478,lead)
+    }
     box(a,.173,1.95,.649,side,4.165,1.306,ink)
     for(const s of [-1,1]){
       art(a,32+k,.584,1.86,side+.09*s,4.165,1.306,s*half)
@@ -198,24 +218,33 @@ export function town(p,block,lampAt){
     box(g,.78,.064,.107,x,2.55,.203,ice)
     entrance(g,w/2-1.62)
     if(w>10.75){
-      aircon(g,1.42,.47,true)
-      occupy(g,1.42,.225,.92,.45)
+      // Leave the shutter clear, including the return of the piping.
+      const u=w/2-3.157
+      aircon(g,u)
+      occupy(g,u,.225,.94,.45,1.17)
     }
   }
   function balcony(g,w,y,material,detail){
     const bw=w-.57
-    box(g,bw,.135,.91,0,y+.02,.411,trim)
-    box(g,bw,.071,.93,0,y-.056,.411,lead)
-    box(g,bw,.51,.108,0,y+.31,.803,material)
-    box(g,bw,.053,.085,0,y+1.051,.82,lead)
-    box(g,bw,.044,.12,0,y+.55,.803,trim)
+    box(g,bw+.024,.135,.91,0,y+.02,.411,trim)
+    box(g,bw+.054,.071,.93,0,y-.079,.411,lead)
+    box(g,bw-.136,.456,.108,0,y+.315,.803,material)
+    box(g,bw+.014,.053,.096,0,y+1.051,.82,lead)
+    box(g,bw+.012,.044,.129,0,y+.55,.803,trim)
     const n=Math.floor(bw/(detail?.29:.72))
     for(let i=0;i<=n;i++){
       box(g,.022,.49,.031,(i/n-.5)*(bw-.05),y+.796,.812,lead)
     }
-    for(const s of [-1,1])box(g,.124,1.02,.833,(bw*.5-.062)*s,y+.53,.383,material)
+    for(const s of [-1,1]){
+      box(g,.124,.949,.846,(bw*.5-.062)*s,y+.552,.396,material)
+      box(g,.14,.061,.873,(bw*.5-.062)*s,y+1.044,.393,lead)
+    }
     if(detail&&y<=6.13){
       const x=-bw*.23
+      for(const v of [-.359,.359]){
+        box(g,.067,.324,.057,x+v,y+.434,.739,lead)
+        box(g,.061,.049,.374,x+v,y+.384,.573,lead)
+      }
       box(g,1.03,.29,.31,x,y+.541,.569,wood)
       box(g,1.07,.044,.34,x,y+.68,.568,trim)
       for(let i=0;i<4;i++)leaf(g,x-.369+i*.248,y+.84,.57,.41,.45+i*.044)
@@ -233,11 +262,11 @@ export function town(p,block,lampAt){
         const x=(i-(count-1)*.5)*pitch,cy=y+(bal?1.2:1.49)
         const wid=Math.min(pitch*(side?.53:modern?.81:.68),2.35)
         const idx=rand()>(side?.76:.63)?8+choose(8):choose(8)
-        if(detail||!side)box(g,wid+.094,ht+.11,.047,x,cy,.025,ink)
+        if(detail||!side)box(g,wid+.094,ht+.11,.083,x,cy,.013,ink)
         art(g,idx,wid,ht,x,cy,.061)
         if(detail&&!bal)box(g,wid+.21,.081,.185,x,cy-ht/2-.02,.072,trim)
         if(detail&&i===count-1&&bal&&j%2===1){
-          aircon(g,x+wid*.29,y+.467)
+          aircon(g,x+wid*.29,y+.0875,'balcony')
         }
       }
       if(bal)balcony(g,w,y,facades[style],detail)
@@ -289,27 +318,27 @@ export function town(p,block,lampAt){
   // The corner lots have fully modelled return walls. Unseen secondary
   // elevations farther down each road use the same window sheet without sills.
   const sideStreets=[]
-  function lot(x,z,rot,w,d,n,style,k=-1,side=0,detail=true){
+  function lot(x,z,rot,w,d,n,style,k=-1,side=0,detail=true,serviceAtRear=false){
     const a=group(root,x,0,z);a.rotation.y=rot*half
     const h=3.32+(n-1)*2.84
     const wall=facades[style]
     // Retain the flats and common entrance over the new record shop.
     if(k===3){
-      box(a,w,h-3.082,d,0,3.082+(h-3.082)/2,-d/2,wall)
-      box(a,w,3.103,2.662,0,1.548,-9.669,wall)
-      box(a,2.59,3.124,8.392,5.01,1.549,-4.193,wall)
-      box(a,.238,3.106,8.392,-6.186,1.543,-4.193,wall)
+      box(a,w,h-3.109,d,0,(h+3.109)/2,-d/2,wall)
+      box(a,w,3.109,2.614,0,3.109/2,-9.693,wall)
+      box(a,2.59,3.109,8.386,5.01,3.109/2,-4.193,wall)
+      box(a,.238,3.109,8.386,-6.186,3.109/2,-4.193,wall)
       occupy(a,0,-9.669,w,2.662,3.104)
       occupy(a,5.008,-4.196,2.591,8.392,3.104)
       entrance(a,4.939)
       lampAt(x-4.974,2.182,z-.687,'#c3e8e8',1.011,3.964)
     }else{
-      box(a,w,h,d,0,h/2,-d/2,wall)
-      box(a,w+.027,.28,d+.027,0,.14,-d/2,lead)
+      box(a,w,h-.28,d,0,(h+.28)/2,-d/2,wall)
+      box(a,w+.027,.282,d+.027,0,.139,-d/2,lead)
       occupy(a,0,.108-d/2,w+.045,d+.28,h)
     }
     box(a,w+.096,.113,d+.096,0,3.219,-d/2,trim)
-    if(z<72)sideStreets.push({a,w,d,n,style,h,x,z,rot,side})
+    if(z<72)sideStreets.push({a,w,d,n,style,h,x,z,rot,side,serviceAtRear})
     if(k>=0&&k!==3){
       shop(a,w,k)
       lampAt(x+Math.sin(rot*half),2.12,z+Math.cos(rot*half),k===0||k===6?'#ffb46f':'#a8d9ff',1.42,4.7)
@@ -322,17 +351,25 @@ export function town(p,block,lampAt){
       const b=group(a,w*side/2,0,-d/2)
       b.rotation.y=side*half
       windows(b,d,n,style,detail,true)
-      if(detail){
+      // The bookstore and record shop have narrow party-wall gaps.
+      // Their ground-floor service doors and meters belong on the rear lane.
+      if(detail&&!serviceAtRear){
         const edge=d*.5-.331
         pipe(b,edge,h)
         pipe(b,-edge,h)
-        entrance(b,-d*.186)
+        const entry=-d*.186
+        entrance(b,entry)
+        // Dimension the service bay from the jamb, not the end of the lot.
+        // The short lots used to put the second unit and pipe on the door.
         for(let i=0;i<2;i++){
-          const u=-edge+1+i*1.115
-          aircon(b,u,.504,true);occupy(b,u,.244,1.04,.48)
+          const u=entry+1.577+i*1.143
+          aircon(b,u)
+          occupy(b,u,.234,.96,.477,1.178)
         }
         const sx=d*.27
-        art(b,7,1.41,.75,sx,1.79,.019)
+        box(b,1.477,.833,.072,sx,1.79,.029,lead)
+        art(b,7,1.41,.75,sx,1.79,.071)
+        box(b,1.514,.041,.163,sx,2.176,.059,ink)
         box(b,1.53,.068,.16,sx,1.38,.062,lead)
         for(let i=-4;i<=4;i++)box(b,.031,.808,.036,sx+i*.164,1.79,.114,ink)
         for(let i=0;i<5;i++)box(b,.41,.372,.185,.21+i*.526,2.607,.071,trim)
@@ -344,7 +381,9 @@ export function town(p,block,lampAt){
           const y=2.952-j*.072
           cable(b,[[-edge,y,.14],[-.37*edge,y-.085,.16],[0,y,.17],[edge*.53,y-.087,.18],[edge,y,.15]],.016,ink,17)
         }
-        art(b,19,.31,.406,edge-.37,2.153,.021)
+        // A single clear address beside the door on every lot depth.
+        box(b,.333,.432,.044,entry+.813,1.774,.019,lead)
+        art(b,19,.31,.406,entry+.813,1.774,.047)
       }
     }
     return a
@@ -355,13 +394,13 @@ export function town(p,block,lampAt){
   // Keep the shopfronts flanking the crossing. Break the old backdrop
   // apart for the western junction, the flower-shop lane and station plaza.
   lot(-13.59,2.6,0,7.18,10.84,2,0,0,1)
-  lot(-22.32,2.27,0,9.12,9.9,4,2,2,1)
+  lot(-22.32,2.27,0,9.12,9.9,4,2,2,1,true,true)
   lot(-10.26,-11.46,1,5.68,10.2,3,3,-1,1)
   lot(-23.65,-14.19,2,5.31,5.97,2,1,-1,1)
   lot(-7.95,-20.83,0,10.4,10.8,3,1,-1,-1)
   lot(3.87,-20.97,0,11.94,9.1,4,2,7,1)
   lot(-8.74,16.26,2,8.42,9.5,2,0,1,-1)
-  lot(-19.94,16.37,2,12.61,11,4,2,3,-1)
+  lot(-19.94,16.37,2,12.61,11,4,2,3,-1,true,true)
   lot(8.94,43.04,1,9.12,10.19,4,4,-1,1)
   lot(8.41,53.27,1,10.2,10.98,2,1,2,1,false)
   lot(20.87,43.76,-1,10.2,9.81,3,2,1,-1)
@@ -370,7 +409,7 @@ export function town(p,block,lampAt){
   lot(20.4,-24.68,-1,10.56,10.9,2,1,-1,1)
   lot(15.23,80.6,2,12.3,12.4,5,0,0,1,false)
 
-  tree(-17.47,3.22,4.65)
+  tree(-17.451,4.493,4.003)
   tree(-7.44,-13.761,4.88)
   tree(8.21,-13.9,3.98)
   tree(-.72,15.13,4.5)
@@ -379,7 +418,8 @@ export function town(p,block,lampAt){
   tree(19.18,-5.25,4.86)
   tree(19.49,3.173,4.06)
   tree(-22.64,15.273,5.07)
-  tree(-26.66,3.12,5.21)
+  // At the bookshop, the crown must stay below the fascia, even at eye level.
+  tree(-26.636,4.26,1.695)
 
   // Beyond the southern and western approaches.
   for(let i=0;i<50;i++){
@@ -409,23 +449,25 @@ export function town(p,block,lampAt){
       const usable=width-(door?3.13:.5)
       for(let j=0;j<count;j++){
         const u=width/2-.28-usable*(j+.5)/count,W=usable/count*.689
-        box(t,W+.077,1.218,.069,u,1.676,.032,lead)
+        box(t,W+.077,1.218,.094,u,1.676,.021,lead)
         art(t,choose(8),W,1.107,u,1.675,.075)
-        box(t,W+.252,.087,.218,u,2.311,.103,trim)
-        for(let i=-2;i<=2;i++)box(t,.023,.961,.039,u+i*W*.18,1.611,.121,gray)
-        box(t,W+.062,.041,.051,u,1.093,.117,lead)
-        if(j===0)aircon(t,u,2.847)
+        box(t,W+.252,.087,.244,u,2.311,.09,trim)
+        for(let i=-2;i<=2;i++)box(t,.023,1.124,.039,u+i*W*.18,1.637,.111,gray)
+        box(t,W+.028,.036,.163,u,2.165,.065,lead)
+        box(t,W+.062,.051,.101,u,1.093,.097,lead)
+        if(j===0)aircon(t,u,2.847,'wall')
       }
       pipe(t,start+.234,h)
       if(door&&width>7.46){
         pipe(t,-start-.259,h)
+        box(t,.311,.364,.098,start+2.437,1.639,.022,lead)
         art(t,19,.288,.338,start+2.437,1.639,.073)
-        for(let j=0;j<2;j++)box(t,.369,.247,.138,start+.596,1.612-.269*j,.092,trim)
+        for(let j=0;j<2;j++)box(t,.369,.247,.193,start+.596,1.612-.269*j,.063,trim)
       }
     }
     if(rot!==-1||z>37){
       const back=group(a,0,0,-d-.017);back.rotation.y=Math.PI
-      const entranceSide=(rot===1&&z>38)||(z>13)||(z< -17)
+      const entranceSide=lot.serviceAtRear||(rot===1&&z>38)||(z>13)||(z< -17)
       if(z!==-14.19)rearWall(back,w,entranceSide)
     }
     if(z>36||x< -4||z< -17){

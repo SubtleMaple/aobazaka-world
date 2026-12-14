@@ -32,10 +32,13 @@ function water(ctx,parent){
      float light=smoothstep(0.,1.,daylight);
      vec2 drift=vec2(.15,.34)*worldTime;
      vec2 slope=(noise(q*vec2(1.5,2.8)+drift).rg-.5)*.27+(noise(q*6.-drift).rb-.5)*.21;
-     slope+=(noise(q*16.+drift.yx).gr-.5)*(.11+rain*.27)+vec2(.33,-.59)*ripples;
+     slope+=(noise(q*16.+drift.yx).gr-.5)*(.11+rain*.27);
+     vec2 scale=vec2(.053,.117);
+     float mip=reflectionMip(stoneMirror,uv+slope*scale,.38+.48*rain);
+     slope+=vec2(.33,-.59)*ripples;
      vec3 n=normalize(vec3(slope.x*.22,1.,slope.y*.22));
      float grazing=1.-clamp(dot(eye,n),0.,1.);
-     vec3 image=textureLod(stoneMirror,clamp(uv+slope*vec2(.053,.117),.001,.999),.38+.48*rain).rgb;
+     vec3 image=textureLod(stoneMirror,clamp(uv+slope*scale,.001,.999),mip).rgb;
      vec3 dye=mix(vec3(.031,.103,.111),vec3(.045,.202,.17),light);
      float fresnel=grazing*grazing;
      vec3 c=dye+image*(.51+.37*fresnel)+ripples*vec3(.17,.37,.41)*(.54+.56*daylight);
@@ -186,8 +189,18 @@ function bridge(ctx,p){
   let prev=a
   for(let i=0;i<22;i++){
     const x=a+(b-a)*(i+1)/22
-    beam(p,height(prev,0,-.092),height(x,0,-.092),w,.182,stone[i%4])
-    beam(p,height(prev,0,-.202),height(x,0,-.202),w-.217,.221,slate)
+    // Vertical end cuts keep the two side faces of consecutive stones
+    // from crossing at every change of slope. Leave the backing continuous.
+    const slope=(h(x)-h(prev))/(x-prev)
+    const course=(width,depth,lower,gap,color)=>{
+      const geo=new T.BoxGeometry(x-prev-gap,depth,width)
+      const pos=geo.attributes.position
+      for(let j=0;j<pos.count;j++)pos.setY(j,pos.getY(j)+pos.getX(j)*slope)
+      geo.computeVertexNormals()
+      mesh(p,geo,(x+prev)/2,(h(x)+h(prev))/2-lower,Z,color)
+    }
+    course(w,.182,.092,.004,stone[i%4])
+    course(w-.217,.221,.202,0,slate)
     prev=x
   }
   for(const s of [-1,1]){
@@ -220,11 +233,14 @@ function lilies(p,r){
     for(let i=0;i<count;i++){
       const t=a+r()*.412-.171,b=.675+r()*.25
       const x=X+Math.cos(t)*R*b,z=Z+Math.sin(t)*S*b
-      const g=group(p,x,.004+r()*.013,z)
+      // Pads sit just above the water plane (-.018). Vary their height
+      // slightly so neighbouring leaves can overlap without flickering.
+      const g=group(p,x,-.015+r()*.006,z)
       g.rotation.y=r()*6.28
       const l=mesh(g,leaf,0,0,0,['#6b8b3b','#527346','#95a552','#527f5d'][i%4])
       l.rotation.x=-HALF;l.scale.setScalar(.105+r()*.092)
       if(i%5===0){
+        cyl(g,.014,.066,0,.012,0,'#537646',7)
         cyl(g,.034,.051,0,.053,0,ochre,7)
         for(let j=0;j<9;j++){
           const e=group(g);e.rotation.y=tau*j/9
@@ -262,6 +278,11 @@ function sozu(ctx,p){
   for(let i=-1;i<2;i++)cable(g,[[-.296,1.35,.012],[-.251,1.324,.012+i*.007],[-.201,.751,.012+i*.015]],.008,flow,5)
   ctx.lamp(56.408,1.314,26.663,'#ffbb61',1.271,3.741)
   ctx.nav.block(x,z,1.081,1.073,-.187,1.449,'鹿威し')
+  // The supply post sits outside the basin. Follow its diagonal spout
+  // without widening the basin's footprint into the stepping-stone path.
+  const post=g.localToWorld(new T.Vector3(-.911,0,-.414))
+  const lip=g.localToWorld(new T.Vector3(-.294,0,.011))
+  ctx.nav.rail(post.x,post.z,lip.x,lip.z,.087,-.011,1.573,'鹿威し・給水管')
   ctx.range(tip,x,z,25)
   let prev=-1
   ctx.update.push((t,dt,feet)=>{

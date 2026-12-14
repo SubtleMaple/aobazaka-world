@@ -31,6 +31,13 @@ for(const r of [6,7,8,10,11,12,13,16,17,24,32])for(const shape of [
   assert.equal(indices.length,far.ranges[3])
   assert.equal(per%3,0)
   assert.ok(per<n)
+  if(shape.type==='TubeGeometry'){
+    // Every authored bend must still have a ring in the distant mesh.
+    const {radialSegments,tubularSegments}=shape.parameters
+    const rings=new Set()
+    for(const i of indices.subarray(0,per))rings.add(Math.floor(i/(radialSegments+1)))
+    assert.equal(rings.size,tubularSegments+1,'distant cable skipped a centreline sample')
+  }
   const v=(i,att='position')=>new T.Vector3().fromBufferAttribute(shape.attributes[att],i)
   for(let i=0;i<per;i+=3){
     const [x,y,z]=indices.subarray(i,i+3)

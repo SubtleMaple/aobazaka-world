@@ -5,6 +5,20 @@ import {board,practical,rectangle,text,line,arrow} from './graphics.js'
 const charcoal='#31383a',lead=metal('#68797c',.431,.386),green='#325952'
 const granite='#8f8e87',ivory='#dedbc9',black='#282e37',yellow='#e4b032'
 const signal=practical('#ffd266',1.096),lit=practical('#fff6d8',1.51),cool=practical('#dbf0fc',1.221)
+// Each block meets the next on a radial joint of constant width. A ring
+// made of rectangles leaves triangular gaps or overlapping horizontal faces.
+export function curbBlock(count,radius,height,depth,joint){
+  const geo=new T.BoxGeometry(1,height,depth)
+  const pos=geo.attributes.position
+  const angle=Math.PI/count,slope=Math.tan(angle),gap=joint/Math.cos(angle)
+  for(let i=0;i<pos.count;i++){
+    const width=2*(radius+pos.getZ(i))*slope-gap
+    pos.setX(i,pos.getX(i)*width)
+  }
+  geo.computeVertexNormals()
+  return geo
+}
+
 const grilles=new Map()
 function chain(h,w,color){
   const key=h+'|'+w+'|'+color
@@ -20,7 +34,9 @@ function chain(h,w,color){
   t.wrapS=t.wrapT=T.RepeatWrapping
   t.repeat.set(Math.ceil(w*2.3),Math.ceil(h*1.743))
   t.anisotropy=4
-  const m=new T.MeshStandardMaterial({map:t,side:T.DoubleSide,alphaTest:.313,roughness:.59})
+  // Mesh openings become subpixel at distance. The filtered alpha
+  // represents the wire's coverage, including between mip levels.
+  const m=new T.MeshStandardMaterial({map:t,side:T.DoubleSide,transparent:true,depthWrite:false,roughness:.59})
   grilles.set(key,m);return m
 }
 export function chainFence(ctx,parent,site,w,h=1.652,tint=green,low=.243,label='道路柵'){
@@ -96,9 +112,10 @@ export function cone(p,x,z,amber=false,scale=1){
 export function directions(ctx,parent,site,lines){
   const [x,y,z,q]=site
   const g=group(parent,x,y,z);g.rotation.y=q*HALF
-  cyl(g,.064,2.911,0,1.443,0,green,11)
+  const pitch=.467,extra=Math.max(0,lines.length-2)*pitch
+  cyl(g,.064,2.911+extra,0,1.443+extra/2,0,green,11)
   cyl(g,.136,.201,0,.096,0,granite,11)
-  cyl(g,.098,.064,0,2.913,0,yellow,9)
+  cyl(g,.098,.064,0,2.913+extra,0,yellow,9)
   for(const [i,[label,roman,angle,tint=green]] of lines.entries()){
     const texture=paint(768,196,(c,w,h)=>{
       rectangle(c,0,0,w,h,tint)
@@ -110,7 +127,10 @@ export function directions(ctx,parent,site,lines){
       rectangle(c,17,11,w-34,3,'#ffeec39e')
       rectangle(c,17,h-14,w-34,3,'#ffeec39e')
     })
-    board(g,1.576,.381,0,2.617-i*.422,.094,texture,0,.331,false,green,.044)
+    const h=2.617+extra-i*pitch
+    cyl(g,.081,.089,0,h,0,lead,10)
+    box(g,.413,.073,.047,0,h,.062,lead)
+    board(g,1.576,.381,0,h,.094,texture,0,.331,false,green,.044)
   }
   ctx.nav.local(site,'案内標').rail(0,0,0,0,.152,-.143,2.876)
 }

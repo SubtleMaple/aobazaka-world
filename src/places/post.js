@@ -34,8 +34,9 @@ function pillar(p,x,z){
   box(g,.334,.113,.098,0,1.211,.214,ink,.016)
   box(g,.364,.028,.124,0,1.143,.223,verm)
   for(const s of [-1,1])box(g,.019,.147,.122,s*.173,1.219,.214,verm)
-  panel(g,.171,.137,0,1.038,.262,badge('〒','',red,white,{rim:false,ratio:1.2}),0,0,.256)
-  panel(g,.243,.078,0,.934,.262,badge('POST','',red,white,{rim:false,ratio:3.03}),0,0,.272)
+  box(g,.257,.231,.052,0,1.002,.234,red,.007)
+  panel(g,.171,.137,0,1.042,.263,badge('〒','',red,white,{rim:false,ratio:1.2}),0,0,.256)
+  panel(g,.243,.078,0,.933,.263,badge('POST','',red,white,{rim:false,ratio:3.03}),0,0,.272)
   box(g,.221,.189,.045,0,.717,.249,brass,.008)
   panel(g,.195,.154,0,.717,.273,collection)
   box(g,.267,.807,.084,0,.834,-.222,verm,.019)
@@ -83,44 +84,54 @@ function vestibule(p,n){
   for(const x of [-2.429,0,2.429]){
     box(p,.639,.066,.264,x,2.837,1.111,light)
   }
-  box(p,8.191,1.119,.124,0,3.703,1.851,red)
-  panel(p,7.672,.997,0,3.721,1.925,emblem,0,0,.717)
-  box(p,8.419,.127,2.258,0,4.289,.868,charcoal)
+  box(p,8.191,1.119,.311,0,3.703,1.9595,red)
+  panel(p,7.672,.873,0,3.756,2.118,emblem,0,0,.717)
+  box(p,8.419,.127,2.442,0,4.289,.937,charcoal)
   box(p,8.368,.118,2.17,0,3.198,.796,white)
   box(p,2.233,2.748,.193,-.123,1.497,.064,charcoal)
   for(const s of [-1,1]){
     const x=-.122+s*.531
     box(p,1.021,2.35,.103,x,1.351,.161,'#614137')
     box(p,.887,1.783,.053,x,1.465,.213,shade)
-    for(const k of [-1,1])box(p,.023,1.752,.014,x+.144*k,1.47,.248,grey)
+    for(const k of [-1,1])box(p,.023,1.752,.014,x+.144*k,1.47,.245,grey)
     box(p,.932,.069,.039,x,.989,.253,brass)
-    box(p,.887,.056,.054,x,1.949,.25,rim)
+    box(p,.923,.056,.054,x,1.949,.25,rim)
     box(p,.056,.484,.079,x-s*.369,1.137,.301,brass,.027)
-    if(s===1)panel(p,.467,.319,x,1.623,.264,badge('準備中','CLOSED',white,ink,{ratio:1.51}),0,0,.213)
+    for(const y of [.921,1.356])box(p,.044,.041,.071,x-s*.369,y,.267,brass)
+    if(s===1)box(p,.482,.334,.031,x,1.623,.251,charcoal)
+    if(s===1)panel(p,.467,.319,x,1.623,.269,badge('準備中','CLOSED',white,ink,{ratio:1.51}),0,0,.213)
   }
-  panel(p,1.862,.257,-.124,2.684,.169,badge('郵 便 窓 口     9 –17 時','',red,white,{ratio:7.36}),0,0,.273)
-  box(p,2.234,1.631,.169,-2.352,1.513,.138,grey)
+  panel(p,1.862,.257,-.124,2.684,.164,badge('郵 便 窓 口     9 –17 時','',red,white,{ratio:7.36}),0,0,.273)
+  box(p,2.234,1.631,.234,-2.352,1.513,.1055,grey)
   for(let i=0;i<5;i++)for(let j=0;j<6;j++){
     const x=-3.211+.429*i,y=.866+.251*j
     box(p,.421,.238,.04,x,y,.232,i%2?rim:grey)
-    box(p,.117,.05,.016,x-.088,y+.024,.261,white)
-    box(p,.054,.036,.019,x+.117,y,.261,brass)
+    box(p,.117,.05,.016,x-.088,y+.024,.258,white)
+    box(p,.054,.036,.019,x+.117,y,.259,brass)
     box(p,.342,.017,.021,x,y+.086,.261,charcoal)
   }
+  box(p,1.832,.243,.239,-2.358,2.504,.107,grey)
   panel(p,1.791,.216,-2.358,2.504,.229,badge('郵便私書箱    P.O. BOX','',green,white,{ratio:8.73}),0,0,.298)
   n.block(-2.342,.194,2.291,.389)
+  box(p,.876,1.012,.116,1.629,1.879,.04,charcoal)
   board(p,.932,1.081,1.629,1.879,.133,stamps(),0,.185,false,brass)
-  box(p,1.237,1.717,.124,2.884,1.485,.106,charcoal)
+  box(p,1.237,1.717,.199,2.884,1.485,.076,charcoal)
   box(p,1.158,1.59,.03,2.887,1.483,.189,paper)
   for(const y of [1.139,1.847])for(const x of [2.628,3.141]){
     const i=(x>3?1:0)+(y>1.5?2:0)
-    panel(p,.424,.634,x,y,.213,travelPrint(i),0,0,.254)
+    panel(p,.424,.634,x,y,.207,travelPrint(i),0,0,.254)
   }
-  box(p,2.493,.093,.379,2.303,.63,.289,brick)
+  box(p,2.493,.093,.497,2.303,.63,.23,brick)
+  for(const x of [1.224,3.376])box(p,.076,.181,.356,x,.496,.158,charcoal)
   n.block(2.332,.211,2.422,.497)
+  // The display tray tilts with the cards and rests on a low plinth.
+  box(p,1.124,.055,.235,1.786,.703,.31,charcoal)
+  const rack=group(p,1.786,.829,.31);rack.rotation.x=-.37
+  box(rack,1.092,.024,.148,0,-.119,0,brick)
+  box(rack,1.091,.217,.017,0,-.015,-.066,brick)
+  box(rack,1.1,.035,.022,0,-.102,.068,brass)
   for(let i=0;i<5;i++){
-    const a=group(p,1.35+.218*i,.859,.31)
-    a.rotation.x=-.37
+    const a=group(rack,(i-2)*.218,0,0)
     box(a,.186,.216,.116,0,0,0,white)
     panel(a,.172,.206,0,0,.062,travelPrint((i+1)%4))
   }
@@ -150,6 +161,10 @@ export function postOffice(ctx){
         box(g,1.774,1.45,.23,u,.956,.035,grey)
         for(const off of [-1,1])box(g,.774,.846,.07,u+off*.418,1.889,.087,shade)
         for(let j=-4;j<=4;j++)box(g,.032,.931,.059,u+j*.182,1.875,.155,rim)
+        for(const d of [-.257,.257]){
+          box(g,.078,.361,.062,u+d,2.722,.013,rim)
+          box(g,.097,.043,.531,u+d,2.566,.247,rim)
+        }
         ac(g,u,2.965,.288)
       }
     }
@@ -167,7 +182,12 @@ export function postOffice(ctx){
   for(const u of [-2.394,.024,2.531]){
     const [a,b]=n.at(u,1.177);ctx.lamp(a,2.373,b,'#ffe1a5',1.21,3.83)
   }
-  board(p,1.107,1.191,-3.963,4.694,2.389,badge('〒','JP',red,white,{ratio:.926}),-HALF,.769,true)
+  // Carry the double-sided sign past the cornice on a pair of outriggers.
+  const bladeX=-3.697
+  box(p,.151,.863,.087,bladeX,4.828,.039,charcoal)
+  box(p,.102,.842,.108,bladeX,4.75,2.038,charcoal)
+  for(const y of [4.514,5.144])box(p,.082,.094,2.277,bladeX,y,1.151,charcoal)
+  board(p,1.107,1.191,bladeX,4.694,2.82,badge('〒','JP',red,white,{ratio:.926}),-HALF,.769,true)
   const [a,b]=n.at(x,z)
   ctx.actions.push({id:'post',x:a,z:b,y:.075,radius:2.05,hint:'制作风景明信片',tip:'青葉坂郵便局',run(){ctx.events.push({id:'post',x:a,y:1.167,z:b})}})
   freeze(p)

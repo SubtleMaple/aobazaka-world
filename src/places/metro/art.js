@@ -49,11 +49,12 @@ export function stationName(){
   }))
   return cache.get(key)
 }
-export function tube(p,x,y,z,width,angle=0){
+export function tube(p,x,y,z,width,angle=0,ceiling=0){
   const a=group(p,x,y,z);a.rotation.y=angle
   box(a,width+.12,.073,.265,0,.046,0,'#88857c')
   for(const s of [-1,1]){
     rod(a,[-width/2,-.022,s*.066],[width/2,-.022,s*.066],.033,lamp('#fff3d3',2.02),10)
     box(a,.052,.086,.231,s*width/2,-.005,0,M.steel)
+    if(ceiling>0)rod(a,[s*width*.37,.065,0],[s*width*.37,ceiling,0],.014,M.iron,8)
   }
 }

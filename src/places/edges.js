@@ -62,6 +62,7 @@ function underpass(ctx,parent){
       box(p,.097,.061,.863,t*3.688,.341,j-4,lit)
     }
     for(let j=0;j<6;j++)box(p,1.451,.067,.089,t*4.887,j*.731+.841,4.208,dark)
+    box(p,1.852,.557,.086,t*4.638,1.613,4.224,dark)
     panel(p,.522,1.818,t*4.638,1.613,4.272,gradient).rotation.z=HALF
     box(p,1.704,.141,.184,t*4.895,3.848,4.241,warm)
   }
@@ -74,23 +75,28 @@ function underpass(ctx,parent){
     box(p,71.061,.183,5.824,2.83,y,0,ink)
     for(const s of [-1,1])box(p,71.072,.257,.344,2.819,y,s*2.941,iron)
   }
+  // Continuous edge beams, split only at the road opening. The old
+  // modules overlapped the two neighbouring faces by up to 26 cm.
+  const pitch=4.667
+  box(p,15*pitch,1.629,.133,0,6.903,2.982,cement)
+  box(p,15*pitch+.058,.081,.266,0,7.729,2.989,iron)
+  for(const s of [-1,1]){
+    box(p,6*pitch,6.014,5.569,s*pitch*4.5,3.002,0,cement)
+    box(p,6*pitch+.052,.412,6.012,s*pitch*4.5,5.597,0,warm)
+  }
   for(let j=-7;j<=7;j++){
-    box(p,4.924,1.629,.133,j*4.667,6.903,2.982,cement)
-    for(let k=0;k<5;k++)box(p,.077,1.777,.23,j*4.667+k*.933-1.861,6.919,3.002,iron)
-    box(p,4.731,.081,.266,j*4.667,7.729,2.989,iron)
-    if(Math.abs(j)>=2){
-      box(p,4.82,6.014,5.569,j*4.667,3.002,0,cement)
-      box(p,.374,5.816,5.97,j*4.667+.121,2.911,0,dark)
-      box(p,4.873,.412,5.971,j*4.667,5.597,0,warm)
-    }
+    for(let k=0;k<5;k++)box(p,.077,1.777,.23,pitch*(j+(k-2)/5),6.919,3.002,iron)
+    if(Math.abs(j)>=2)box(p,.374,5.816,5.97,j*pitch+.121,2.9,0,dark)
     if(j%3===0){
       cyl(p,.116,5.842,j*4.667,9.15,-.217,ink,10)
-      box(p,.121,.139,5.454,j*4.667,11.634,-.272,iron)
+      box(p,.121,.139,5.454,j*pitch,11.634,-.272,iron)
+      for(const v of [-2.111,.61,1.751])cyl(p,.047,.144,j*pitch,11.519,v,iron,7)
     }
   }
   for(const v of [-2.111,.61,1.751])rod(p,[-34.65,11.469,v],[34.634,11.469,v],.021,ink)
-  box(p,8.664,4.588,.617,0,2.327,-4.779,'#1d212b')
+  box(p,8.664,5.028,.617,0,2.506,-4.779,'#1d212b')
   for(let j=0;j<18;j++)box(p,8.631,.016,.074,0,.188+j*.229,-4.452,'#373740')
+  for(const x of [-3.45,-2.61,-1.33,1.33,2.61,3.45])box(p,.082,.296,.141,x,5.406,4.312,dark)
   board(p,3.578,.717,0,5.441,4.391,badge('緑 町 ガ ー ド','MIDORICHO   |   AOBA  RAILWAY',green,ivory,{ratio:5.16}),0,.421)
   for(const v of [-1.496,2.251])ctx.lamp(-71.327+v,3.641,9.5,'#f9c372',1.167,5.236)
   for(const u of [-3.031,3.031])board(p,1.4,.423,u,5.361,4.389,badge('制限高 4.2 m','',amber,ink,{ratio:3.351}),0,.361)
@@ -102,14 +108,15 @@ function wall(ctx,p,site,w,h,seed){
   const g=group(p,x,0,z);g.rotation.y=q*HALF
   const n=ctx.nav.local(site,'石積')
   const colors=[cement,'#797976','#8c8478','#857f74','#6d7069','#898777']
-  box(g,w,.119,.539,0,h-.039,0,cement)
+  box(g,w-.008,.119,.539,0,h-.039,0,cement)
   box(g,w,h,.34,0,h*.5-.043,0,dark)
   const count=Math.ceil(h/.378)
   const ncol=Math.ceil(w/.787),width=w/ncol
   for(let row=0;row<count;row++){
     for(let k=0;k<ncol+(row%2);k++){
-      const u=-w/2+((row%2?0:.5)+k)*width
-      box(g,width-.014,h/count-.015,.084,u,h*(row+.5)/count,.149+r()*.023,colors[Math.floor(r()*6)])
+      const l=Math.max(0,k-row%2*.5),rgt=Math.min(ncol,k+1-row%2*.5)
+      const u=-w/2+(l+rgt)*width*.5
+      box(g,(rgt-l)*width-.014,h/count-.015,.084,u,h*(row+.5)/count,.149+r()*.023,colors[Math.floor(r()*6)])
     }
   }
   n.block(0,0,w,.427,-.291,h+.092)
@@ -123,10 +130,13 @@ function endBoards(ctx,p){
   const n=ctx.nav,g=ctx.garden,r=random(4222)
   // A low hedge and maintenance fence ahead of the viaduct. Leave the
   // actual river channel open, with a sightline under the steel span.
+  // Share posts across adjacent lengths, leaving the depot and river clear.
+  for(const [a,b] of [[-68.352,-2.611],[8.446,10.832],[17.184,38.04],[47.97,75.348]]){
+    chainFence(ctx,p,[(a+b)/2,0,53.782,2],b-a,1.41,green,.394)
+  }
   for(const [a,b] of [[-68.352,-58.11],[-58.11,-48.882],[-48.882,-34.192],[-34.192,-26.674],
     [-26.674,-16.527],[-16.527,-2.611],[8.446,10.832],[17.184,29.823],[29.823,38.04],[47.97,61.494],[61.494,75.348]]){
     const center=(a+b)/2
-    chainFence(ctx,p,[center,0,53.782,2],b-a,1.41,green,.394)
     for(let i=0;i<b-a;i+=.868){
       const x=a+i+.332
       g.shrub(x,54.319,.878+r()*.526,.729+r()*.696)
@@ -137,7 +147,10 @@ function endBoards(ctx,p){
       const h=3.017+r()*3.016
       g.tree(x,55.311+r()*1.411,h,r()>.77?'maple':'green',0,0,false)
     }
-    if(center>10||center< -26)board(p,1.004,.483,center,1.053,53.684,badge('線路内立入禁止','山手電鉄',ivory,red,{ratio:2.239}),Math.PI,.169)
+    if(center>10||center< -26){
+      for(const s of [-1,1])box(p,.044,.493,.073,center+s*.377,1.191,53.753,green)
+      board(p,1.004,.483,center,1.053,53.684,badge('線路内立入禁止','山手電鉄',ivory,red,{ratio:2.239}),Math.PI,.169)
+    }
   }
   limit(ctx,p,[14.01,0,53.651,2],6.479,badge('車両基地','関係者以外立入禁止',green,ivory,{ratio:2.879}))
   const yard=group(p,14,0,56.477)
@@ -148,7 +161,7 @@ function endBoards(ctx,p){
     cyl(yard,.135,.163,s*3.177,3.545,0,lit)
     for(let k=0;k<3;k++)box(yard,.876,1.769,.108,s*(2.716-k*.925),.915,0,green)
   }
-  box(yard,6.732,.192,.231,0,3.327,0,iron)
+  box(yard,6.732,.192,.262,0,3.327,0,iron)
   board(yard,4.421,.741,0,3.286,0,badge('山 手 電 鉄 ・ 青 葉 車 庫','A O B A    D E P O T',blue,ivory,{ratio:5.862}),Math.PI,.487)
   for(let i=0;i<29;i++)box(yard,.046,1.913,.164,6.243*(i/28-.5),.945,0,iron)
   n.block(14,53.734,6.551,.397,-.3,4.17,'車庫')
@@ -167,10 +180,13 @@ function endBoards(ctx,p){
 function east(ctx,p){
   const r=random(881),g=ctx.garden
   const site=[74.609,0,13.271,-1]
-  const barrier=wall(ctx,p,site,6.193,2.184,1171)
-  chainFence(ctx,p,[74.732,2.162,13.253,-1],6.217,1.422,iron,0)
-  wall(ctx,p,[74.609,0,4.334,-1],4.317,2.19,456)
-  chainFence(ctx,p,[74.718,2.162,4.337,-1],4.336,1.389,iron,0)
+  // Finish both retaining walls at the same course, below the projecting
+  // spring stones of the arch. Embed the fence posts in the coping.
+  const course=2.166,postBase=course-.025
+  const barrier=wall(ctx,p,site,6.193,course,1171)
+  chainFence(ctx,p,[74.732,postBase,13.253,-1],6.217,1.422,iron,0)
+  wall(ctx,p,[74.609,0,4.334,-1],4.317,course,456)
+  chainFence(ctx,p,[74.718,postBase,4.337,-1],4.336,1.389,iron,0)
   for(let i=0;i<11;i++){
     const z=3.188+1.219*i
       if(z>5.06&&z<11.74)continue
@@ -182,12 +198,12 @@ function east(ctx,p){
     g.tuft(74.072,z,.451,.316)
   }
   for(let j=0;j<22;j++)g.pine(85+r()*7.41,j%2?15+r()*17:-2-r()*13,7.98+r()*7.23,0,0,false)
-  board(barrier,4.737,.851,0,1.293,.284,badge('八幡入口 ・ 終 点','H A C H I M A N     /     B U S   T E R M I N A L',blue,ivory,{ratio:5.45}),0,.561)
+  board(barrier,4.737,.851,0,1.293,.245,badge('八幡入口 ・ 終 点','H A C H I M A N     /     B U S   T E R M I N A L',blue,ivory,{ratio:5.45}),0,.561)
   railFence(ctx,p,[73.545,0,12.037,-1],3.594,ivory)
   ctx.land.rect(64.63,74.841,5.018,14.871,'paver')
   ctx.land.rect(49.344,65.749,4.427,14.732,'sand')
   ctx.land.line([[55.48,4.73],[54.872,-1.84],[54.891,-12.286],[54.111,-17.743]],3.345,'sand')
-  for(const [x,z,q] of [[72.374,5.114,0],[72.419,13.728,2],[62.822,4.841,0],[52.629,4.949,0],[53.384,13.973,2]])streetlamp(ctx,p,x,z,q)
+  for(const [x,z,q] of [[73.157,5.301,0],[72.419,13.728,2],[62.822,4.841,0],[52.629,4.949,0],[53.384,13.973,2]])streetlamp(ctx,p,x,z,q)
   for(const [x,z] of [[58.976,4.892],[63.068,4.86],[60.736,4.826],[61.61,4.854]])if(Math.abs(x-61)>.453){
     cyl(p,.102,.721,x,.357,z,dark,9)
     cyl(p,.126,.062,x,.714,z,amber,10)
@@ -210,7 +226,7 @@ function west(ctx,p){
       }
     }
     if(a< -55||a>50)continue
-    if(a< -20&&b> -19)board(t,1.247,.538,0,1.029,.283,badge('山 手 通 り','YAMATE STREET',green,ivory),0,.339)
+    if(a< -20&&b> -19)board(t,1.247,.538,0,1.029,.236,badge('山 手 通 り','YAMATE STREET',green,ivory),0,.339)
   }
   ctx.land.rect(-68.31,-64.651,12.801,30.307,'earth')
   ctx.land.line([[-65.931,13.03],[-65.643,25.883],[-65.117,27.752],[-58.119,28.112]],2.026,'sand')
@@ -231,7 +247,7 @@ function hill(ctx,p){
   for(const x of [-33.976,-25.911,-22.787]){
     g.pine(x,-53.027+r()*.551,6.718+r()*2.928)
   }
-  directions(ctx,p,[-32.771,0,-45.494,0],[['山桜の宿','YAMAZAKURA',0,green],['富士乃湯','FUJI NO YU',Math.PI,red]])
+  directions(ctx,p,[-32.175,0,-45.377,0],[['山桜の宿','YAMAZAKURA',0,green],['富士乃湯','FUJI NO YU',Math.PI,red]])
   directions(ctx,p,[10.914,0,-36.479,0],[['山桜の宿','YAMAZAKURA',0],['木漏れ日の家','KOMOREBI',Math.PI,green]])
   directions(ctx,p,[-15.59,0,-42.82,2],[['山手通り','YAMATE ST.',0],['山桜の宿','YAMAZAKURA',Math.PI]])
   for(const [x,z] of [[-51.142,-39.416],[-43.994,-46.109],[-33.874,-47.646],[-24.191,-45.914],[-14.679,-43.143],[-5.814,-43.737],[3.44,-38.144],[6.98,-44.669],[29.592,-39.537],[34.924,-46.66],[35.001,-57.768],[51.361,-48.829],[59.411,-46.842],[50.191,-34.451]]){
@@ -244,8 +260,8 @@ function hill(ctx,p){
     ctx.lamp(x,1.19,z,'#ffc467',1.216,4.638,1.218)
     n.rail(x,z,x,z,.121,-.113,1.188,'常夜灯')
   }
-  // Stone benches tucked against the treeline, with a lookout over the roofs.
-  for(const [x,z,q] of [[-30.127,-51.673,0],[1.116,-47.118,0],[34.227,-51.794,1],[51.994,-41.244,-1]]){
+  // Keep a full walkway in front of the road-end bench and outside the shrine wall.
+  for(const [x,z,q] of [[-30.127,-52.976,0],[1.116,-47.118,0],[34.227,-51.794,1],[51.696,-42.159,-1]]){
     bench(p,x,0,z,1.837,q*HALF)
     n.block(x,z,q?.642:1.907,q?1.917:.643,-.128,.99,'休み処')
     ctx.land.disk(x,z,1.568,'sand')

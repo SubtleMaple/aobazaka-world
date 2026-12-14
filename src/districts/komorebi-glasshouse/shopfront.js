@@ -92,7 +92,7 @@ function bulletin(p){
     for(const y of [.13,1.952,2.105])board(q,.076,.036,.089,u,y,0,rim)
     rod(q,[u,1.97,0],[u,2.167,.184],.016,pine)
   }
-  box(q,w,1.126,.081,0,1.52,0,pine)
+  box(q,w,1.086,.081,0,1.52,0,pine)
   for(let s of [-1,1]){
     box(q,w,.05,.102,0,1.52+s*.568,.019,rim)
     board(q,.042,1.128,.054,s*.897,1.52,.04,rim)
