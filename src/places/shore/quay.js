@@ -56,7 +56,7 @@ function edge(ctx,p,x1,z1,x2,z2,y=0,beach=false,trim=0,sharedStart=false){
       if(i%3===0)box(g,.076,.078,.131,x,.879,0,lit)
     }
     if(i===n)break
-    if(!beach)box(g,.061,.731,.07,x+.5*d/n,.601,0,iron)
+    if(!beach)box(g,.061,.851,.07,x+.5*d/n,.542,0,iron)
   }
   for(const h of [.302,.557,.806,.996]){
     if(!beach&&h===.557)continue

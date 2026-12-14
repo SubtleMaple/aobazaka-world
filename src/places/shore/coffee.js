@@ -143,7 +143,8 @@ function building(ctx,p,root,n){
   for(let i=0;i<5;i++){
     const z=-.261-i*2.102
     box(p,W,.174,.166,0,H-.151,z,cacao)
-    for(const s of [-1,1])beam(p,[5.839*s,2.717,z],[4.974*s,3.538,z],.14,.161,chestnut)
+    // Leave the print frames and their picture lights below the braces.
+    for(const s of [-1,1])beam(p,[6.046*s,3.154,z],[4.974*s,3.538,z],.14,.161,chestnut)
   }
   gable(p,W,D,0,H+.128,-D/2,{rise:1.801,color:'#385254',fill:'#c09b6c',run:.711})
   for(const s of [-1,1]){
@@ -438,8 +439,9 @@ function oakWall(ctx,p,n){
   }
   n.block(-1.492,-8.579,8.056,.907,-.21,3.733)
   for(const x of [-5.561,2.472]){
-    box(p,.188,2.556,2.99,x,1.373,-7.172,chestnut)
-    n.block(x,-7.13,.209,3.004,-.241,2.642)
+    box(p,.188,.963,2.99,x,.607,-7.172,chestnut)
+    box(p,.223,.057,3.012,x,1.084,-7.172,cedar)
+    n.block(x,-7.13,.223,3.012,-.241,1.113)
   }
   n.block(-1.488,-6.88,7.692,2.737,-.18,1.863)
 }
