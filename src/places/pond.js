@@ -278,6 +278,11 @@ function sozu(ctx,p){
   for(let i=-1;i<2;i++)cable(g,[[-.296,1.35,.012],[-.251,1.324,.012+i*.007],[-.201,.751,.012+i*.015]],.008,flow,5)
   ctx.lamp(56.408,1.314,26.663,'#ffbb61',1.271,3.741)
   ctx.nav.block(x,z,1.081,1.073,-.187,1.449,'鹿威し')
+  // The supply post sits outside the basin. Follow its diagonal spout
+  // without widening the basin's footprint into the stepping-stone path.
+  const post=g.localToWorld(new T.Vector3(-.911,0,-.414))
+  const lip=g.localToWorld(new T.Vector3(-.294,0,.011))
+  ctx.nav.rail(post.x,post.z,lip.x,lip.z,.087,-.011,1.573,'鹿威し・給水管')
   ctx.range(tip,x,z,25)
   let prev=-1
   ctx.update.push((t,dt,feet)=>{
