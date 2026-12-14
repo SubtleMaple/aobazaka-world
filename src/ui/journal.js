@@ -51,11 +51,13 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
   }
   const visited=qa?new Set():collect()
   const touch=matchMedia('(pointer: coarse)').matches
+  const touchScreen=touch||navigator.maxTouchPoints>0
+  $('shutter').hidden=!touchScreen
   const guide=travel.state,skyline=sky.state
   const charts=[]
   let east=false,onBoard=false
   let place=lookup('seven'),point=0,plan,view='',hidden=false,object=null,started=false
-  let noticeTimer,introTimer,saveURL,serial=0,steady=matchMedia('(prefers-reduced-motion:reduce)').matches
+  let noticeTimer,introTimer,saveURL,shareFile,serial=0,steady=matchMedia('(prefers-reduced-motion:reduce)').matches
   let near=null,standing=0,lastRun=-1,lastUse=-1,lastObject,visiting
   const rot=$('arrow'),bearing=$('bearing'),use=$('use'),greeting=$('greeting')
   for(const id of ['music','street']){
@@ -165,6 +167,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     }
   }
   function togglePanel(name){
+    if(view==='photo'&&name!=='photo')serial++
     view=name;walk.pause(!!name)
     fade(true);$('notice').classList.remove('show')
     $('hud').hidden=!!name
@@ -193,19 +196,46 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
   }
   function photo(){
     const number=++serial
-    const {canvas,filename}=postcard(snapshot(),walk.observer,skyline,visited.size===places.length,walk.yaw)
     togglePanel('photo')
-    $('picture').removeAttribute('src')
-    $('download').removeAttribute('href')
-    canvas.toBlob(blob=>{
-      if(!blob||number!==serial)return
-      if(saveURL)URL.revokeObjectURL(saveURL)
-      saveURL=URL.createObjectURL(blob)
-      $('picture').src=saveURL
-      $('download').href=saveURL
-      $('download').download=filename
-    },'image/png')
+    const picture=$('picture'),download=$('download'),share=$('share-photo')
+    picture.hidden=download.hidden=share.hidden=true
+    picture.removeAttribute('src')
+    download.removeAttribute('href')
+    shareFile=null
+    put('photo-status','正在制作明信片…')
+    const failed=()=>put('photo-status','明信片制作失败，请返回街头重试。')
+    try{
+      const {canvas,filename}=snapshot(source=>postcard(source,walk.observer,skyline,visited.size===places.length,walk.yaw))
+      canvas.toBlob(blob=>{
+        if(number!==serial)return
+        if(!blob){failed();return}
+        if(saveURL)URL.revokeObjectURL(saveURL)
+        saveURL=URL.createObjectURL(blob)
+        picture.src=download.href=saveURL
+        download.download=filename
+        picture.hidden=download.hidden=false
+        put('photo-status',touchScreen?'也可以长按图片保存':'')
+        if(touchScreen&&navigator.share&&navigator.canShare){
+          try{
+            const file=new File([blob],filename,{type:blob.type})
+            if(navigator.canShare({files:[file]})){shareFile=file;share.hidden=false}
+          }catch{/* File sharing may be restricted in embedded browsers. */}
+        }
+      },'image/png')
+    }catch(error){
+      console.warn('Postcard capture failed',error)
+      failed()
+    }
   }
+  on('shutter',photo)
+  on('share-photo',async()=>{
+    if(!shareFile)return
+    const number=serial
+    try{await navigator.share({files:[shareFile]})}
+    catch(error){
+      if(number===serial&&error.name!=='AbortError')put('photo-status','无法分享，请长按图片保存或下载明信片。')
+    }
+  })
   all('[data-tab]').forEach(el=>el.onclick=()=>togglePanel(el.dataset.tab))
   all('[data-close]').forEach(el=>el.onclick=()=>togglePanel(''))
   $('shade').onclick=e=>{if(e.target===$('shade'))togglePanel('')}

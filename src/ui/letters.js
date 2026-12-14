@@ -132,7 +132,8 @@ export function letters(destinations){
           <div id="controls">${hints.map(([key,desc])=>`<div><b>${key}</b><span>${desc}</span></div>`).join('')}</div>
           <div class="foot" id="flight-help" hidden><h3>自由飞行</h3><p>按 V 在脚下空地落地。WASD 沿视线移动，E 上升，Q 下降。滚轮或加减键调速，按住 Shift 加速，按住空格微移。触屏可按住右侧箭头升降。</p>
           <p>可以飞越屋顶，也可以经过门洞、沿楼梯进入车站。按 C 查看坐标，按 Y 复制机位链接。落地后可互动、集章。若脚下是屋顶或水面，按 B 返回起飞点。</p></div>
-          <div class="foot"><h3>触屏漫游</h3><p>左半屏拖动行走，拉远加速。右半屏滑动环顾，点按左上角手帖查看地图。靠近物件时，点按下方提示即可互动。</p></div>
+          <div class="foot"><h3>触屏漫游</h3><p>左半屏拖动行走，拉远加速。右半屏滑动环顾，点按左上角手帖查看地图。靠近物件时，点按下方提示即可互动。</p>
+          <p>点左上角相机拍明信片。可下载图片，也可以长按预览图保存。</p></div>
           <div class="foot"><h3>步行与乘车</h3><p>在地图上方切换青叶坂和水之宫。点编号、地名或印章选目的地。自动带路会走过八幡隧道，按方向键或拖动画面可接管，按 P 继续前往当前一站。</p>
           <p>「从山里去看海」会带你走到站台、等车和乘车。途中可以环顾，到站后继续自动步行。</p>
           <p>自行乘车时，从青叶坂站 A1 或 A2 走下去，等列车开门，走进车厢按 E 乘车。途中可环顾四周，到站后从 B1 出站。回程也能在水之宫上车。</p></div>
@@ -141,8 +142,13 @@ export function letters(destinations){
       </div>
     </section>
     <section id="photo" hidden role="dialog" aria-modal="true" aria-label="制作风景明信片" tabindex="-1">
-      <img id="picture" alt="青叶坂风景明信片">
-      <div class="actions"><button data-close>返回街头</button><a id="download" class="primary" download>${ico('save')}保存明信片</a></div>
+      <img id="picture" hidden alt="青叶坂风景明信片">
+      <span id="photo-status" role="status"></span>
+      <div class="actions">
+        <button data-close>返回街头</button>
+        <a id="download" hidden class="primary" download>${ico('save')}保存明信片</a>
+        <button id="share-photo" hidden>分享</button>
+      </div>
     </section>
   </div>`
 }

@@ -5,6 +5,7 @@ export const flightControls=ico=>`
   <div id="trail-tools">
     <button class="hud-item" id="atlas" title="散步手帖 (Tab)" aria-label="打开散步手帖">${ico('book')}<span>手帖</span><kbd>Tab</kbd></button>
     <button class="hud-item" id="flight" hidden title="自由飞行 (V)" aria-pressed="false">${ico('plane')}<span id="flight-label">自由飞行</span><kbd>V</kbd></button>
+    <button class="hud-item" id="shutter" hidden title="拍明信片" aria-label="拍明信片">${ico('camera')}</button>
   </div>
   <div id="viewfinder" hidden>
     <div id="flight-tools" class="hud-item" role="group" aria-label="自由飞行工具">

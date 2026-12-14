@@ -20,6 +20,11 @@
 #hud #trail-tools,#hud #bearing {position:absolute;top:max(18px,env(safe-area-inset-top))}
 #hud #trail-tools{display:flex;gap:8px;left:max(19px,env(safe-area-inset-left))}
 #hud #trail-tools button{height:41px;padding:0 11px;gap:8px}
+#hud #trail-tools #shutter {width:44px;height:44px;padding:0}
+@media(max-width:560px){
+  #hud #flight.active + #shutter {position:absolute;top:49px;left:0}
+  #hud #trail-tools:has(#shutter:not([hidden])) + #viewfinder #readout {top:calc(var(--top) + 100px)}
+}
 #atlas span {font-size:14px;letter-spacing:.09em}
 #hud kbd {padding:0 4px; min-width:19px;text-align:center; border:1px solid #faebd599; border-radius:3px; font:11px/17px Arial,sans-serif}
 #hud #bearing {right:max(19px,env(safe-area-inset-right));height:58px;padding:0 6px 0 10px;gap:1px}
@@ -151,9 +156,18 @@
 #switches input:focus-visible+i {outline:2px solid var(--red);outline-offset:2px}
 #expose {width:100%}
 #photo {display:flex;flex-direction:column;align-items:center;gap:18px;max-width:100%; animation:unfold .24s ease-out}
-#picture {display:block;object-fit:contain;max-width:100%;max-height:calc(100dvh - 123px); box-shadow:0 6px 40px #0d1e2757;user-select:auto}
-#photo .actions {min-width:min(100%,320px);color:var(--paper)}
-#photo .actions button {border-color:var(--paper);background:#091d26b3}
+#picture {display:block;object-fit:contain;min-height:0;max-width:100%;max-height:calc(100dvh - 123px);filter:drop-shadow(0 6px 18px #0d1e2757);-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+#photo-status {font-size:13px;text-align:center;color:var(--paper);text-shadow:0 1px 4px #091d26}
+#photo-status:empty {display:none}
+#photo .actions {width:min(100%,320px);flex-shrink:0;color:var(--paper)}
+#photo .actions button {border-color:var(--paper);background:#091d26b3;flex:1}
+#photo .actions #download {flex:1.5}
+#photo:has(#share-photo:not([hidden])) .actions {width:min(100%,375px);gap:6px}
+#photo .actions #share-photo {flex:.65}
+@media(any-pointer:coarse),(max-width:400px){
+  #photo {gap:9px}
+  #photo .actions>* {font-size:13px;letter-spacing:0;gap:4px}
+}
 @keyframes unfold {0% {opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 
 
