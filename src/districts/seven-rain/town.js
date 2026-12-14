@@ -94,29 +94,36 @@ export function town(p,block,lampAt){
     }
   }
 
-  function aircon(g,x,y,detail=false){
-    const a=group(g,x,y,.23)
+  // Ground and balcony units use the actual bearing surface as datum.
+  // High-mounted condensers are fixed to two cantilever brackets.
+  function aircon(g,x,level=0,mount='ground'){
+    const wall=mount==='wall'
+    const a=group(g,x,wall?level:level+.461,wall?.261:.23)
     box(a,.9,.58,.37,0,0,0,pearl)
     box(a,.92,.035,.4,0,.294,0,trim)
-    box(a,.018,.56,.012,.169,0,.187,gray)
+    box(a,.018,.56,.012,.169,0,.188,gray)
     art(a,16,.505,.505,-.134,0,.192)
     box(a,.17,.046,.008,.307,.184,.19,'#496995')
     for(const v of [-1,1]){
-      box(a,.062,.052,.43,v*.3,-.316,0,lead)
-      box(a,.06,.13,.06,v*.3,-.382,-.19,trim)
+      box(a,.062,.054,.43,v*.3,-.315,0,lead)
+      if(wall){
+        box(a,.073,.548,.079,v*.3,-.24,-.253,trim)
+        rod(a,[v*.3,-.496,-.231],[v*.3,-.334,.136],.019,lead,7)
+      }else box(a,.08,.124,.284,v*.3,-.399,-.013,trim)
     }
-    if(detail){
+    if(mount==='ground'){
       for(let i=0;i<7;i++)box(a,.165,.008,.015,.31,-.08-i*.02,.191,lead)
-      cable(a,[[.45,-.08,-.08],[.57,-.13,-.05],[.65,-.07,-.015],[.64,.46,-.02],[.65,.69,-.24]],.025,trim,10)
-      for(const v of [-1,1])box(a,.08,.124,.284,v*.3,-.399,-.013,trim)
-    }
+      cable(a,[[.45,-.08,-.08],[.542,-.13,-.05],[.578,-.07,-.015],[.574,.46,-.02],[.58,.69,-.25]],.025,trim,10)
+      cyl(a,.056,.074,.58,.691,-.211,lead,9).rotation.x=half
+    }else rod(a,[.408,0,0],[.408,0,-.309],.025,lead,7)
   }
   function entrance(g,x){
     const a=group(g,x,0,.05)
     box(a,1.16,2.3,.116,0,1.15,0,ink)
     art(a,18,1.04,2.13,0,1.16,.062)
+    for(const y of [.933,1.117])box(a,.035,.038,.074,.35,y,.073,trim)
     box(a,.04,.29,.07,.35,1.025,.11,pearl)
-    box(a,1.46,.095,.46,0,.05,.14,trim)
+    box(a,1.46,.098,.46,0,.049,.14,trim)
     box(a,1.53,.103,.73,0,2.43,.27,lead)
     box(a,.73,.045,.135,.1,2.367,.233,ice)
     box(a,.285,.41,.17,.813,1.17,.03,lead)
@@ -126,7 +133,10 @@ export function town(p,block,lampAt){
   }
   function pipe(g,x,h){
     cyl(g,.056,h,x,h/2,.084,lead,8)
-    for(let i=.57;i<h;i+=2.84)cyl(g,.069,.048,x,i,.084,trim,8)
+    for(let i=.57;i<h;i+=2.84){
+      cyl(g,.069,.048,x,i,.084,trim,8)
+      box(g,.06,.046,.118,x,i,.024,lead)
+    }
   }
 
   // Shaded shopfronts with a projecting shingle and, at the eateries,
@@ -198,24 +208,33 @@ export function town(p,block,lampAt){
     box(g,.78,.064,.107,x,2.55,.203,ice)
     entrance(g,w/2-1.62)
     if(w>10.75){
-      aircon(g,1.42,.47,true)
-      occupy(g,1.42,.225,.92,.45)
+      // Leave the shutter clear, including the return of the piping.
+      const u=w/2-3.157
+      aircon(g,u)
+      occupy(g,u,.225,.94,.45,1.17)
     }
   }
   function balcony(g,w,y,material,detail){
     const bw=w-.57
-    box(g,bw,.135,.91,0,y+.02,.411,trim)
-    box(g,bw,.071,.93,0,y-.056,.411,lead)
-    box(g,bw,.51,.108,0,y+.31,.803,material)
-    box(g,bw,.053,.085,0,y+1.051,.82,lead)
-    box(g,bw,.044,.12,0,y+.55,.803,trim)
+    box(g,bw+.024,.135,.91,0,y+.02,.411,trim)
+    box(g,bw+.054,.071,.93,0,y-.079,.411,lead)
+    box(g,bw-.136,.456,.108,0,y+.315,.803,material)
+    box(g,bw+.014,.053,.096,0,y+1.051,.82,lead)
+    box(g,bw+.012,.044,.129,0,y+.55,.803,trim)
     const n=Math.floor(bw/(detail?.29:.72))
     for(let i=0;i<=n;i++){
       box(g,.022,.49,.031,(i/n-.5)*(bw-.05),y+.796,.812,lead)
     }
-    for(const s of [-1,1])box(g,.124,1.02,.833,(bw*.5-.062)*s,y+.53,.383,material)
+    for(const s of [-1,1]){
+      box(g,.124,.949,.846,(bw*.5-.062)*s,y+.552,.396,material)
+      box(g,.14,.061,.86,(bw*.5-.062)*s,y+1.044,.389,lead)
+    }
     if(detail&&y<=6.13){
       const x=-bw*.23
+      for(const v of [-.359,.359]){
+        box(g,.067,.324,.057,x+v,y+.434,.739,lead)
+        box(g,.061,.049,.374,x+v,y+.384,.573,lead)
+      }
       box(g,1.03,.29,.31,x,y+.541,.569,wood)
       box(g,1.07,.044,.34,x,y+.68,.568,trim)
       for(let i=0;i<4;i++)leaf(g,x-.369+i*.248,y+.84,.57,.41,.45+i*.044)
@@ -233,11 +252,11 @@ export function town(p,block,lampAt){
         const x=(i-(count-1)*.5)*pitch,cy=y+(bal?1.2:1.49)
         const wid=Math.min(pitch*(side?.53:modern?.81:.68),2.35)
         const idx=rand()>(side?.76:.63)?8+choose(8):choose(8)
-        if(detail||!side)box(g,wid+.094,ht+.11,.047,x,cy,.025,ink)
+        if(detail||!side)box(g,wid+.094,ht+.11,.083,x,cy,.013,ink)
         art(g,idx,wid,ht,x,cy,.061)
         if(detail&&!bal)box(g,wid+.21,.081,.185,x,cy-ht/2-.02,.072,trim)
         if(detail&&i===count-1&&bal&&j%2===1){
-          aircon(g,x+wid*.29,y+.467)
+          aircon(g,x+wid*.29,y+.0875,'balcony')
         }
       }
       if(bal)balcony(g,w,y,facades[style],detail)
@@ -326,10 +345,14 @@ export function town(p,block,lampAt){
         const edge=d*.5-.331
         pipe(b,edge,h)
         pipe(b,-edge,h)
-        entrance(b,-d*.186)
+        const entry=-d*.186
+        entrance(b,entry)
+        // Dimension the service bay from the jamb, not the end of the lot.
+        // The short lots used to put the second unit and pipe on the door.
         for(let i=0;i<2;i++){
-          const u=-edge+1+i*1.115
-          aircon(b,u,.504,true);occupy(b,u,.244,1.04,.48)
+          const u=entry+1.577+i*1.143
+          aircon(b,u)
+          occupy(b,u,.234,.96,.477,1.178)
         }
         const sx=d*.27
         art(b,7,1.41,.75,sx,1.79,.019)
@@ -409,18 +432,19 @@ export function town(p,block,lampAt){
       const usable=width-(door?3.13:.5)
       for(let j=0;j<count;j++){
         const u=width/2-.28-usable*(j+.5)/count,W=usable/count*.689
-        box(t,W+.077,1.218,.069,u,1.676,.032,lead)
+        box(t,W+.077,1.218,.094,u,1.676,.021,lead)
         art(t,choose(8),W,1.107,u,1.675,.075)
-        box(t,W+.252,.087,.218,u,2.311,.103,trim)
-        for(let i=-2;i<=2;i++)box(t,.023,.961,.039,u+i*W*.18,1.611,.121,gray)
-        box(t,W+.062,.041,.051,u,1.093,.117,lead)
-        if(j===0)aircon(t,u,2.847)
+        box(t,W+.252,.087,.244,u,2.311,.09,trim)
+        for(let i=-2;i<=2;i++)box(t,.023,1.124,.039,u+i*W*.18,1.637,.111,gray)
+        box(t,W+.062,.051,.101,u,1.093,.097,lead)
+        if(j===0)aircon(t,u,2.847,'wall')
       }
       pipe(t,start+.234,h)
       if(door&&width>7.46){
         pipe(t,-start-.259,h)
+        box(t,.311,.364,.098,start+2.437,1.639,.022,lead)
         art(t,19,.288,.338,start+2.437,1.639,.073)
-        for(let j=0;j<2;j++)box(t,.369,.247,.138,start+.596,1.612-.269*j,.092,trim)
+        for(let j=0;j<2;j++)box(t,.369,.247,.193,start+.596,1.612-.269*j,.063,trim)
       }
     }
     if(rot!==-1||z>37){
