@@ -129,7 +129,7 @@ function vestibule(p,n){
   const rack=group(p,1.786,.829,.31);rack.rotation.x=-.37
   box(rack,1.092,.024,.148,0,-.119,0,brick)
   box(rack,1.091,.217,.017,0,-.015,-.066,brick)
-  box(rack,1.1,.035,.016,0,-.102,.066,brass)
+  box(rack,1.1,.035,.022,0,-.102,.068,brass)
   for(let i=0;i<5;i++){
     const a=group(rack,(i-2)*.218,0,0)
     box(a,.186,.216,.116,0,0,0,white)

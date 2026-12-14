@@ -265,7 +265,8 @@ function furnishings(ctx,p,n){
   // Guard rails, straps with separate loops, route board and rear adverts.
   for(const s of [-1,1]){
     rod(p,[-2.141,2.464,.522*s],[3.601,2.464,.522*s],.026,chrome,10)
-    for(const u of s<0?[-1.981,-.341,1.341,3.276]:[-1.932,-.341,1.596,3.25]){
+    const poles=s<0?[-1.981,-.341,1.341,3.276]:[-1.932,-.341,1.596,3.25]
+    for(const u of poles){
       const foot=u>1.71?.574:.36
       cyl(p,.056,.034,u,foot+.015,s*.49,rim,9)
       rod(p,[u,foot,s*.49],[u,2.462,s*.49],.024,chrome)
@@ -274,11 +275,14 @@ function furnishings(ctx,p,n){
       box(p,.044,.056,.028,u,1.526,s*.428,tail)
       n.rail(u,s*.49,u,s*.49,.034,.359,2.589)
     }
-    for(let i=0;i<7;i++){
-      const x=-1.88+i*.771
-      box(p,.046,.215,.022,x,2.363,.503*s,cream)
-      const o=mesh(p,torus,x,2.181,.502*s,ivory)
-      o.rotation.y=s*.277
+    for(let i=0;i<poles.length-1;i++){
+      const span=poles[i+1]-poles[i],count=Math.round(span/.711)
+      for(let j=0;j<count;j++){
+        const x=poles[i]+(j+.5)*span/count
+        box(p,.046,.215,.022,x,2.363,.503*s,cream)
+        const o=mesh(p,torus,x,2.181,.502*s,ivory)
+        o.rotation.y=s*.277
+      }
     }
   }
   board(p,1.742,.368,-2.123,2.302,0,sign,HALF,.836,false,ink)
