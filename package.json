@@ -13,6 +13,8 @@
     "test:depth-walk": "node scripts/depth-walk.mjs",
     "test:audits": "node scripts/audit-test.mjs",
     "test:flight": "node scripts/airspace-test.mjs && node scripts/flight-test.mjs",
+    "test:inspection": "node scripts/inspection-test.mjs",
+    "audit:motion": "npm run build && node scripts/audit-motion.mjs",
     "audit:world": "npm run build && node scripts/audit-world.mjs",
     "test:world": "npm run build && node scripts/accept.mjs --world",
     "test:stairs": "node scripts/light-test.mjs",
