@@ -189,7 +189,9 @@ function motorBridge(ctx,root){
     band(west,east,curb,-.058,1.55,walk,'#ada798')
     nav.floor(cx,walk,width,1.55,x=>H(x)+curb,'stone')
     nav.rail(west+.04,edge,east-.04,edge,.1,-.11,rise+1.21,'翡翠橋')
-    band(west,east,.246,.059,.29,edge,slate)
+    // Kerb and fascia terminate inside the approach, not flush with the
+    // end faces of the wider stone pavement.
+    band(west+.026,east-.026,.246,.059,.29,edge,slate)
     band(west,east,1.169,1.091,.102,edge,iron)
     band(west,east,.67,.61,.071,edge,iron)
     // Splice the approach railings into the stone name posts.
@@ -213,9 +215,11 @@ function motorBridge(ctx,root){
     }
     // Return the approach cheek plates into the bank rather than leaving
     // an open lip between the asphalt, kerb and sloped rails.
-    band(west,east,.088,-.071,.095,z+s*5.068,slate)
+    band(west+.045,east-.045,.088,-.071,.095,z+s*5.068,slate)
     soffit(37.75,48.25,.017,-.259,.109,z+s*5.115,post)
-    soffit(37.75,48.25,-.187,-.232,.137,z+s*5.12,iron)
+    // The folded lower flange projects beneath the slab. Its ends
+    // return into the deeper edge channel without a shared end cap.
+    soffit(37.782,48.218,-.187,-.248,.137,z+s*5.12,iron)
     for(let j=0;j<=10;j++){
       const x=38+j
       box(under,.044,.249,.152,x,H(x)-.112,z+s*5.115,iron)
@@ -358,10 +362,17 @@ function walkByWater(ctx,p,wall){
     for(const x of [-.369,.369])box(stand,.046,1.18,.051,x,.59,0,iron)
   }
   // Small flood-depth plaques, drain inlets, tie rings and damp marks.
+  const bankFace=37.693+.61/2
+  // Bed each backplate into the masonry, keeping the scales and grilles
+  // on the same outer plane regardless of the mounting depth.
+  const mount=(front,h,d,y,z,mat)=>{
+    const back=bankFace-.008
+    box(p,front-back,h,d,(front+back)/2,y,z,mat)
+  }
   for(const z of [-4,1.41,17.41,21.72]){
-    box(p,.163,1.761,.195,38.085,-1.526,z,'#80877f')
+    mount(38.1665,1.761,.195,-1.526,z,'#80877f')
     for(let j=0;j<16;j++)box(p,.017,.064,.151,38.173,-2.307+j*.1,z,j%5?'#f4e9cb':'#b5442d')
-    box(p,.102,.35,.542,38.072,-2.146,z+.496,'#232421')
+    mount(38.123,.35,.542,-2.146,z+.496,'#232421')
     for(let j=0;j<6;j++)box(p,.118,.364,.031,38.089,-2.146,z+.27+.09*j,'#615e5a')
   }
 }
