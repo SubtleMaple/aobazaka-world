@@ -220,11 +220,14 @@ function lilies(p,r){
     for(let i=0;i<count;i++){
       const t=a+r()*.412-.171,b=.675+r()*.25
       const x=X+Math.cos(t)*R*b,z=Z+Math.sin(t)*S*b
-      const g=group(p,x,.004+r()*.013,z)
+      // Pads sit just above the water plane (-.018). Vary their height
+      // slightly so neighbouring leaves can overlap without flickering.
+      const g=group(p,x,-.015+r()*.006,z)
       g.rotation.y=r()*6.28
       const l=mesh(g,leaf,0,0,0,['#6b8b3b','#527346','#95a552','#527f5d'][i%4])
       l.rotation.x=-HALF;l.scale.setScalar(.105+r()*.092)
       if(i%5===0){
+        cyl(g,.014,.066,0,.012,0,'#537646',7)
         cyl(g,.034,.051,0,.053,0,ochre,7)
         for(let j=0;j<9;j++){
           const e=group(g);e.rotation.y=tau*j/9

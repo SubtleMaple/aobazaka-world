@@ -46,9 +46,9 @@ function gate(ctx,p,site,main=true){
       box(g,.381,.171,.441,u,2.603,v,wooden)
     }
     box(g,.187,.154,1.626,u,2.682,0,dark)
-    box(g,.181,.213,1.241,u,2.273,0,dark)
-    box(g,.114,1.751,.693,u,1.202,0,frame)
-    for(let j=-2;j<=2;j++)box(g,.145,1.721,.064,u,1.217,j*.134,cedar)
+    box(g,.216,.213,1.241,u,2.273,0,dark)
+    box(g,.114,1.748,.693,u,1.202,0,frame)
+    for(let j=-2;j<=2;j++)box(g,.145,1.704,.064,u,1.217,j*.134,cedar)
     n.block(u,0,.221,1.072,-.128,2.548)
     chochin(g,u+s*.337,1.826,.287,.384,s===1?'茶寮':'汀',true,.579)
     const [a,b]=n.at(u+s*.39,.364)
@@ -64,6 +64,7 @@ function gate(ctx,p,site,main=true){
   board(g,1.644,.417,0,2.44,.563,badge('汀 の 茶 寮','','#253e33','#f6d28c',{ratio:4.13,mincho:true}),0,.426,false,oldGold)
   if(main)noren(g,0,2.163,.529,2.212,.444,3,clothArt('茶寮汀','',tea,pale,true))
   const col=main?'#8c4d2a':'#734630'
+  for(const y of [1.037,1.743])box(g,.143,.062,.103,-1.269,y,.464,oldGold)
   board(g,.296,1.013,-1.271,1.39,.537,badge(main?'抹茶と和菓子':'庭園入口','',col,pale,{vertical:true,mincho:true,ratio:.294}),0,.254)
   n.cover(0,0,4.225,2.115,2.861)
   ctx.stone(box(g,2.308,.079,1.327,0,.013,0,slate))

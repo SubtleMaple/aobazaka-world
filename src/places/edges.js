@@ -108,7 +108,7 @@ function wall(ctx,p,site,w,h,seed){
   const g=group(p,x,0,z);g.rotation.y=q*HALF
   const n=ctx.nav.local(site,'石積')
   const colors=[cement,'#797976','#8c8478','#857f74','#6d7069','#898777']
-  box(g,w,.119,.539,0,h-.039,0,cement)
+  box(g,w-.008,.119,.539,0,h-.039,0,cement)
   box(g,w,h,.34,0,h*.5-.043,0,dark)
   const count=Math.ceil(h/.378)
   const ncol=Math.ceil(w/.787),width=w/ncol
@@ -161,7 +161,7 @@ function endBoards(ctx,p){
     cyl(yard,.135,.163,s*3.177,3.545,0,lit)
     for(let k=0;k<3;k++)box(yard,.876,1.769,.108,s*(2.716-k*.925),.915,0,green)
   }
-  box(yard,6.732,.192,.231,0,3.327,0,iron)
+  box(yard,6.732,.192,.262,0,3.327,0,iron)
   board(yard,4.421,.741,0,3.286,0,badge('山 手 電 鉄 ・ 青 葉 車 庫','A O B A    D E P O T',blue,ivory,{ratio:5.862}),Math.PI,.487)
   for(let i=0;i<29;i++)box(yard,.046,1.913,.164,6.243*(i/28-.5),.945,0,iron)
   n.block(14,53.734,6.551,.397,-.3,4.17,'車庫')
