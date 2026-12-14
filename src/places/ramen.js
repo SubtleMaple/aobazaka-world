@@ -401,7 +401,7 @@ function shell(ctx,root,p,n){
   for(const u of [-2.454,0,2.448])box(p,.168,.194,D-.054,u,3.09,z,'#463227')
   levelTwo(p,W,D,H,{wall:'#c48054',variant:3,balcony:true}).position.z=z
   const util=group(p,0,0,z)
-  utilities(util,W,D,H+2.492,3)
+  utilities(util,W,D,H+2.492,3,n)
   n.block(W/2+.123,-D+.23,.367,.684)
   n.block(-W*.232,-D-.211,.98,.476)
   awning(p,W+.327,1.464,0,3.127,.576,{pitch:.292,color:'#3a444d',gutter:true})

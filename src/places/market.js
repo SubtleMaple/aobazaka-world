@@ -249,7 +249,7 @@ function machiya(ctx,info,i){
   n.block(-w*.236,-d-.219,1.017,.477)
   n.cover(0,.643,w+.11,1.294,h-.46,-.15,'eave')
   const util=group(p,0,0,-d/2)
-  utilities(util,w,d,h+(floors>1?2.63:0),i)
+  utilities(util,w,d,h+(floors>1?2.63:0),i,n)
   // A front sign, balcony, shutter or different awning changes the rhythm
   // at walking height, not just the hue on a repeated rectangular block.
   if(floors>1)levelTwo(util,w,d,h,{wall:walls[(i+2)%7],variant:i%5,balcony:i%2===1})

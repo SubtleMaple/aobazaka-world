@@ -269,7 +269,7 @@ export function wallAC(p,x,y,z,k=1){
   rod(a,[.535,-.036,.095],[.535,-.036,back-.01],.026,'#a19d8e',7)
   return a
 }
-export function utilities(p,w,d,h,variant=0){
+export function utilities(p,w,d,h,variant=0,n){
   const g=group(p)
   const x=w/2,z=d/2
   for(const u of [-1,1]){
@@ -295,6 +295,9 @@ export function utilities(p,w,d,h,variant=0){
     for(const y of [.411,1.942])box(a,.077,.035,.129,line,y,.061,'#88857f')
     box(a,.308,.397,.218,pos+.878,1.455,.103,'#6d7070')
     box(a,.238,.123,.024,pos+.878,1.511,.221,'#393c3e')
+    // The meter projects past the wall up to its glass face at .233.
+    // n uses the front door as origin, the model uses the building centre.
+    n?.block(u*(x+.1165),-z-u*(pos+.878),.233,.308,1.2565,1.6535,'電力量計')
     if(d>6.45){
       const fx=-Math.sign(bay)*(z-1.29)
       box(a,.739,.249,.218,fx,2.373,.094,ink)

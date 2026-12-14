@@ -179,7 +179,7 @@ export function dwelling(ctx,info,seed=14){
     box(p,w-.181,.049,.054,0,h+1.11,.793,iron)
     for(let i=-4;i<=4;i++)box(p,.038,.324,.038,i*w*.11,h+.97,.792,iron)
   }
-  utilities(base,w,d,h+(one?0:2.434),id)
+  utilities(base,w,d,h+(one?0:2.434),id,n)
   // Back of the shared utility model faces local -Z.
   box(p,1.237,.102,.391,w*.21,.051,-d-.18,stone[id%6])
   n.floor(w*.21,-d-.18,1.237,.391,.102,'stone')
