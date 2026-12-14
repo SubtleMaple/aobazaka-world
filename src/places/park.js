@@ -57,8 +57,8 @@ function sculpture(ctx){
   p.name='みどり児童公園 ・ たこ山';p.rotation.y=Math.PI
   // The centre is open front-to-back. The shell is an arch over a genuine
   // raised landing, with steps on the rear and a walkable curved chute.
-  box(p,1.746,h,2.813,0,h*.5,0,clay)
-  box(p,1.441,.106,2.899,0,h-.055,0,ochre)
+  box(p,1.746,h-.062,2.813,0,h*.5-.031,0,clay)
+  box(p,1.441,.106,2.899,0,h-.053,0,ochre)
   n.floor(0,0,1.566,2.842,h,'stone')
   n.cover(0,0,3.365,2.463,4.324,-.2,'eave')
   const r=random(1973)
@@ -99,22 +99,24 @@ function sculpture(ctx){
   ctx.lamp(x,3.548,z,'#ffd29a',1.693,3.13)
   ctx.lamp(x,2.891,z-3.969,'#ffe4b9',.987,5.076)
   const dz=.289,count=12,start=1.398
+  const hand=v=>h+.889+(v+1.234)*(h+.889-.773)/(4.811-1.234)
   for(let i=0;i<count;i++){
     const y=h*(count-i-1)/count,v=-start-dz*(i+.5)
     const height=Math.max(.037,y)
-    box(p,1.263,height,dz+.006,0,height*.5,v,clay)
+    box(p,1.092,height+.022,dz,0,height*.5-.037,v,clay)
     box(p,1.224,.052,dz+.006,0,height-.024,v,i%2?ochre:yellow)
     box(p,1.111,.012,.044,0,height+.008,v-.114,cream)
     n.floor(0,v,1.255,dz+.006,height,'stone')
     for(const s of [-1,1]){
       const u=s*.642
-      box(p,.192,height+.294,dz+.032,u,(height+.294)*.5,v,red)
-      if(i%3===1)rod(p,[u,height+.262,v],[u,height+.941,v],.037,pewter)
+      box(p,.192,height+.294,dz,u,(height+.294)*.5,v,red)
+      if(i%3===1)rod(p,[u,height+.262,v],[u,hand(v),v],.037,pewter)
     }
   }
   for(const s of [-1,1]){
     const a=s*.642
     rod(p,[a,h+.889,-1.234],[a,.773,-4.811],.046,pewter)
+    rod(p,[a,.773,-4.811],[a,.276,-4.811],.046,pewter)
     n.rail(a,-1.284,a,-4.818,.081,-.11,3.294)
   }
   const begin=1.369,end=4.786
@@ -125,7 +127,7 @@ function sculpture(ctx){
     const a=begin+(end-begin)*i/24,b=begin+(end-begin)*(i+1)/24
     const middle=(a+b)/2,H=top(middle)
     beam(p,[0,top(a)-.151,a],[0,top(b)-.151,b],1.161,.172,clay)
-    box(p,1.163,Math.max(.096,H-.176),b-a+.009,0,Math.max(.048,H*.5-.088),middle,red)
+    box(p,1.163,Math.max(.096,H-.176),b-a,0,Math.max(.048,H*.5-.088),middle,red)
     for(const s of [-1,1]){
       const x=s*.637
       const edge=v=>top(v)+.326+.083*Math.cos((v-begin)*.936)
@@ -236,7 +238,12 @@ function sandBox(ctx,p){
   }
   ctx.land.disk(x,z,2.066,'sand')
   cyl(g,r,.073,0,.052,0,sand,14)
-  ctx.nav.floor(x,z,3.814,3.794,.083,'sand')
+  // The circle's trim is a fourteen-sided curb, not a square step.
+  ctx.nav.floor(x,z,2*r+.25,2*r+.25,(u,v)=>{
+    const theta=Math.atan2(v-z,u-x),k=Math.PI/7
+    const d=Math.hypot(u-x,v-z)*Math.cos(theta-k*Math.round(theta/k))
+    return d<r-.12 ? .089 : d<=r+.122 ? .202 : 0
+  },'sand')
   sphere(g,.713,.079,-.366,.686,.347,.643,'#cbae7f')
   const cup=group(g,.372,.369,-.375);cup.rotation.z=.357
   cyl(cup,.136,.221,0,.117,0,red,10)
@@ -262,10 +269,12 @@ function fountain(ctx,p){
   cyl(g,.049,.018,0,.958,0,ink,11)
   for(let i=-1;i<=1;i++)box(g,.064,.009,.008,0,.971,.018*i,steel)
   cable(g,[[.292,.94,-.016],[.298,1.087,0],[.238,1.153,0],[.176,1.124,0]],.029,pewter,11)
+  rod(g,[.29,1.011,-.016],[.339,1.008,.044],.018,steel,8)
   cyl(g,.034,.041,.339,1.008,.044,teal,8)
-  box(g,.447,.049,.387,0,.057,.536,pewter)
+  box(g,.447,.081,.387,0,.04,.536,pewter)
   for(let i=0;i<8;i++)box(g,.341,.013,.016,0,.08,.407+i*.038,black)
   cable(g,[[0,.613,.263],[0,.612,.44],[0,.457,.441]],.026,pewter,9)
+  cyl(g,.017,.047,0,.631,.387,steel,9)
   cyl(g,.047,.046,0,.657,.387,teal)
   ctx.nav.block(x,z,.972,.919,-.18,1.249,'水飲み場')
   const stream=group(ctx.root,x,0,z);stream.rotation.y=-.594
