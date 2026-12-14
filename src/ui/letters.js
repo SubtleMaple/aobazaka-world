@@ -1,5 +1,11 @@
+import {flightControls} from './viewfinder.js'
 import {vignette} from './vignette.js'
 const drawings={
+  plane:'<path d="M2 10.2 22 3l-6.9 18-4.4-7.3L2 10.2ZM10.7 13.7 22 3M10.7 13.7l-.8 5.4 3.2-1.5"/>',
+  link:'<path d="m10.1 6.3 2.2-2.1a5.2 5.2 0 0 1 7.5 7.4l-3.6 3.6a5.2 5.2 0 0 1-7.4 0M13.9 17.7l-2.2 2.1a5.2 5.2 0 0 1-7.5-7.4l3.6-3.6a5.2 5.2 0 0 1 7.4 0"/>',
+  target:'<path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1"/>',
+  up:'<path d="M5 13l7-7 7 7M5 19l7-7 7 7"/>',
+  down:'<path d="M5 5l7 7 7-7M5 11l7 7 7-7"/>',
   book:'<path d="M3 5.2 9.3 3l5.6 2.2L21 3v15.8L14.9 21l-5.6-2.2L3 21zM9.3 3v15.8m5.6-13.6V21"/>',
   close:'<path d="m6 6 12 12M6 18 18 6"/>',
   pause:'<path stroke-width="3.5" d="M8.4 6v12m7.2-12v12"/>',
@@ -44,7 +50,7 @@ export const tours=[
 export function letters(destinations){
   return `<div id="hud">
     <div id="scope-view" hidden><i></i></div>
-    <button class="hud-item" id="atlas" title="散步手帖 (Tab)" aria-label="打开散步手帖">${ico('book')}<span>手帖</span><kbd>Tab</kbd></button>
+    ${flightControls(ico)}
     <div class="hud-item" id="bearing" hidden>
       <div id="arrow">${ico('aim')}</div>
       <div class="lead"><div><b id="run-title"></b><small id="leg"></small></div><span id="run-desc"></span></div>
@@ -75,7 +81,7 @@ export function letters(destinations){
               <button id="here" title="查看当前所在街区" aria-label="当前街区">${ico('aim')} 我的位置</button>
             </div>
             <canvas id="chart" width="1560" height="1320" aria-label="点击地图编号选择目的地"></canvas>
-            <div class="legend"><span>${ico('aim')}你在这里</span><span id="first-key"><i class="old"></i>五处原景</span><span><i class="more"></i>街坊</span><span><i class="line"></i>步行路线</span></div>
+            <div class="legend"><span>${ico('aim')}你在这里</span><span id="first-key"><i class="old"></i>五处原景</span><span><i class="more"></i>街坊</span><span id="walk-key"><i class="line"></i>步行路线</span></div>
           </div>
           <div class="leaf">
             <div class="selector">
@@ -89,10 +95,12 @@ export function letters(destinations){
             <div id="subtitle"><span id="area"></span><b id="length"></b></div>
             <p id="story"></p>
             <div id="points"></div>
-            <div class="actions">
+            <div class="actions" id="journey">
               <button id="manual">${ico('guide')}指路</button>
               <button id="lead" class="primary">${ico('resume')}自动带路</button>
+              <button id="fly-to" title="进入自由视角，直接查看所选机位">${ico('plane')}飞到这里</button>
             </div>
+            <div id="flight-note" class="foot" hidden><h3>自由视角</h3><p>飞行时可以穿过建筑查看细节。点「落地」在脚下的空地开始散步，或返回原来的步行位置。落地后即可互动、集章和使用自动带路。</p></div>
             ${vignette}
             <div id="tours"><h3>沿途漫步<span>多站自动带路</span></h3>
               ${tours.map(([name,title,desc,n])=>`<button data-tour="${name}"><div><b>${title}</b><small>${desc}</small></div><span>${n}站</span>${ico('next')}</button>`).join('')}
@@ -122,6 +130,8 @@ export function letters(destinations){
         <div data-page="help" hidden class="open-page">
           <div class="page-title"><h2>散步手帖 <span>青葉坂の歩き方</span></h2></div>
           <div id="controls">${hints.map(([key,desc])=>`<div><b>${key}</b><span>${desc}</span></div>`).join('')}</div>
+          <div class="foot"><h3>自由视角</h3><p>按 V 自由飞行，再按 V 返回。WASD 沿视线移动，E 上升，Q 下降。滚轮或加减键调速，按住 Shift 加速，按住空格微移。触屏可按住右侧箭头升降。</p>
+          <p>在地图选一个景点，点「飞到这里」直达机位。按 C 查看坐标，按 Y 复制机位链接。按 L 落到脚下可步行的位置，继续探索和集章。乘车时可以离开车厢观察，到站后再落地。</p></div>
           <div class="foot"><h3>触屏漫游</h3><p>左半屏拖动行走，拉远加速。右半屏滑动环顾，点按左上角手帖查看地图。靠近物件时，点按下方提示即可互动。</p></div>
           <div class="foot"><h3>步行与乘车</h3><p>在地图上方切换青叶坂和水之宫。点编号、地名或印章选目的地。自动带路会走过八幡隧道，按方向键或拖动画面可接管，按 P 继续前往当前一站。</p>
           <p>「从山里去看海」会带你走到站台、等车和乘车。途中可以环顾，到站后继续自动步行。</p>

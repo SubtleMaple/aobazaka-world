@@ -1,5 +1,6 @@
 import './album.css'
 import {letters,ico} from './letters.js'
+import {viewfinder} from './viewfinder.js'
 import {postcard} from './postcard.js'
 import {clockText,weatherNames,times} from '../world/climate.js'
 import {geography,mapFace,impression,fromMap} from '../world/mapart.js'
@@ -114,6 +115,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     clearTimeout(noticeTimer)
     noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),duration)
   }
+  const finder=viewfinder({walk,world,sky,notice,touch,$,put,on,active})
   function thumb(position){
     $('thumb').hidden=!position
     if(!position)return
@@ -127,7 +129,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     all('[data-district]').forEach(btn=>active(btn,(btn.dataset.district==='sea')===east))
     $('first-key').hidden=east
     $('chart').setAttribute('aria-label',(east?'水之宫':'青叶坂')+'地图，点击编号选择目的地')
-    mapFace(bg,{selected:place.id,visited,feet:walk.feet,yaw:walk.yaw,route:plan,
+    mapFace(bg,{selected:place.id,visited,feet:walk.observer,yaw:walk.yaw,route:plan,
       canvas:$('chart'),reveal:$('chart').clientWidth<452?1:0})
   }
   function choose(dest,idx=0){
@@ -142,8 +144,11 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
       points.innerHTML=place.points.map(([name],i)=>`<button data-point="${i}">${name}</button>`).join('')
     }
     all('[data-point]').forEach(el=>active(el,Number(el.dataset.point)===idx))
-    plan=world.nav.ride?null:travel.preview(walk.feet,place,point)
-    put('length',plan?plan.length<.8?'已在附近':'步行 '+Math.ceil(plan.length)+' 米':world.nav.ride?'乘车中':'请先移到路中')
+    plan=world.nav.ride||walk.flying?null:travel.preview(walk.feet,place,point)
+    if(walk.flying){
+      const {x,y,z}=walk.observer,[px,pz,py]=place.points[point][1]
+      put('length','直线 '+Math.round(Math.hypot(x-px,y-py,z-pz))+' 米')
+    }else put('length',plan?plan.length<.8?'已在附近':'步行 '+Math.ceil(plan.length)+' 米':world.nav.ride?'乘车中':'请先移到路中')
     $('manual').disabled=$('lead').disabled=!plan
     redraw()
   }
@@ -177,16 +182,16 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
   function open(){
     if(view){togglePanel('');return}
     if(guide.goal){place=guide.goal;point=guide.index}
-    else if(place.east!==(walk.feet.x>91)){
-      place=currentPlace(walk.feet)??lookup(walk.feet.x>91?'coast':'seven')
+    else if(place.east!==(walk.observer.x>91)){
+      place=currentPlace(walk.observer)??lookup(walk.observer.x>91?'coast':'seven')
       point=0
     }
-    onBoard=!!world.nav.ride
+    onBoard=!walk.flying&&!!world.nav.ride
     togglePanel('map')
   }
   function photo(){
     const number=++serial
-    const {canvas,filename}=postcard(snapshot(),walk.feet,skyline,visited.size===places.length,walk.yaw)
+    const {canvas,filename}=postcard(snapshot(),walk.observer,skyline,visited.size===places.length,walk.yaw)
     togglePanel('photo')
     $('picture').removeAttribute('src')
     $('download').removeAttribute('href')
@@ -208,7 +213,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     redraw()
   })
   on('here',()=>{
-    east=walk.feet.x>91
+    east=walk.observer.x>91
     redraw()
   })
   $('pick').onchange=e=>choose(lookup(e.target.value))
@@ -228,7 +233,9 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     place=lookup(el.dataset.seal);point=0
     togglePanel('map')
   })
+  on('fly-to',()=>{togglePanel('');finder.jump(place,point)})
   function go(auto){
+    if(walk.flying)return
     if(world.nav.ride){togglePanel('');notice('到站后可以开始步行');return}
     if(travel.begin(walk.feet,place,point,auto,plan)){
       togglePanel('')
@@ -237,6 +244,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
   }
   on('manual',()=>go(false));on('lead',()=>go(true))
   all('[data-tour]').forEach(el=>el.onclick=()=>{
+    if(walk.flying)return
     if(world.nav.ride){togglePanel('');notice('到站后可以开始步行');return}
     if(travel.startTour(walk.feet,el.dataset.tour)){
       togglePanel('')
@@ -265,7 +273,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
   all('[data-time]').forEach(el=>el.onclick=()=>sky.hour(times[Number(el.dataset.time)]))
   all('[data-weather]').forEach(el=>el.onclick=()=>{sky.weather(Number(el.dataset.weather));updateControls()})
   function trigger(){
-    if(!object||object===lastObject&&skyline.elapsed-lastUse<.4)return
+    if(walk.flying||!object||object===lastObject&&skyline.elapsed-lastUse<.4)return
     lastObject=object;lastUse=skyline.elapsed
     if(object.id==='ride')travel.cancel()
     if(object.id==='scope')travel.override()
@@ -295,6 +303,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
       return
     }
     if(view)return
+    if(finder.key(e.code)){e.preventDefault();return}
     switch(e.code){
       case 'KeyE':trigger();break
       case 'KeyN':sky.nextTime();break
@@ -394,6 +403,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     }
     if(view==='air')time()
     if(view)return
+    if(walk.flying){finder.frame();return}
     refreshAction()
     checkPlace(dt)
     updateLead()
@@ -402,8 +412,19 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
   Object.assign(handlers,{
     notice,arrive(p,title){visiting=p.id;notice(p.name+' · '+title)},
     steady:()=>steady,thumb,start,
+    viewChanged(){
+      if(view)togglePanel('')
+      fade(true)
+      object=near=null;standing=0
+      world.ctx.scope.active=false
+      use.hidden=bearing.hidden=$('train-info').hidden=$('scope-view').hidden=true
+      $('walk-key').hidden=walk.flying
+      finder.show()
+    },
     reset(){travel.cancel();object=null;notice('青叶通 · 散步起点')}
   })
+  addEventListener('hashchange',finder.restore)
+  finder.restore()
   return {show,frame,open,photo,trigger,visited,get action(){return object?.id},get view(){return view},get steady(){return steady}}
 }
 
