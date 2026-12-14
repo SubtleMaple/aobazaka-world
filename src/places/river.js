@@ -43,7 +43,7 @@ function water(ctx,source){
         vec3 n=normalize(vec3(slope.x*.18,1.,slope.y*.19));
         float fresnel=pow(1.-max(0.,dot(n,v)),3.);
         vec2 disturb=slope*vec2(.052,.18)*(.56+rain*.29)*clamp(8./d,.32,1.);
-        vec3 ref=textureLod(reflectMap,clamp(uv+disturb,.002,.998),.46+.11*fresnel+.76*rain).rgb;
+        vec3 ref=reflectionAt(reflectMap,clamp(uv+disturb,.002,.998),.46+.11*fresnel+.76*rain).rgb;
         vec3 light=pools(world)+sunlight(world,n);
         vec3 color=mix(vec3(.006,.028,.049),vec3(.029,.162,.168),daylight);
         color*=.57+.43*sky;

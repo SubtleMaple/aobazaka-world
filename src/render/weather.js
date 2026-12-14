@@ -10,16 +10,18 @@ export function wetGlass(grain,time,wet){
     fragmentShader:`uniform float time,wet;uniform sampler2D grain;varying vec3 world,n;
     ${noiseGL}
     vec2 droplet(vec2 uv, float speed){
+      vec2 span=fwidth(uv);
+      float coverage=1.-smoothstep(.105,.46,max(span.x,span.y));
       float row=floor(uv.x);
-      vec4 k=noise(vec2(row,3.));
+      vec4 k=fixedSeed(vec2(row,3.));
       uv.y+=k.r*54.+speed*time*(.21+1.18*k.b)+.1*sin(time*2.+row);
       vec2 d=fract(uv)-.5;
-      vec4 seed=noise(floor(uv)*4.);
+      vec4 seed=fixedSeed(floor(uv)*4.);
       d.x-=seed.g*.61-.3;
       float tail=(1.-smoothstep(.006,.024,abs(d.x)*.23))*smoothstep(-.12,.0,d.y)*(1.-smoothstep(0.,.47,d.y));
       d.y*=speed>.0?9.:1.23;
       float a=(1.-smoothstep(.06,.142,length(d)))*seed.r;
-      return vec2(a+tail*min(speed*1.4,.41),a*smoothstep(-.017,.06,d.y));
+      return coverage*vec2(a+tail*min(speed*1.4,.41),a*smoothstep(-.017,.06,d.y));
     }
     void main(){
       vec3 v=normalize(cameraPosition-world);

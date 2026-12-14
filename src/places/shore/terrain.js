@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {paint,mesh,random,HALF} from '../../kit.js'
-import {noiseGL} from '../../render/ground.js'
+import {noiseGL,jointsGL} from '../../render/ground.js'
 import {lightGL} from '../../render/lighting.js'
 import {text} from '../../world/graphics.js'
 import {SEAM} from '../../world/plan.js'
@@ -167,7 +167,7 @@ function ocean(ctx){
         water+=vec3(.016,.213,.158)*(1.-smoothstep(0.,6.,rim))*strand;
         water*=sky*(1.+.551*froth+.13*Sw.b);
         vec2 uv=clamp(screen()+shift*vec2(.09,.17)*(.294+.764*clamp(11./d,.04,1.)),.002,.998);
-        vec3 reflected=textureLod(reflectMap,uv,.43+.73*fres+.76*rain).rgb;
+        vec3 reflected=reflectionAt(reflectMap,uv,.43+.73*fres+.76*rain).rgb;
         float show=(1.-smoothstep(14.,19.,cameraPosition.z))*smoothstep(91.,100.,cameraPosition.x);
         vec3 hue=mix(horizon,zenith,.16);
         water+=mix(hue,reflected,show)*(.238+.413*fres);
@@ -198,13 +198,11 @@ export function terrain(ctx){
     uniforms:Object.assign(ctx.uni,{roadSheet:{value:roadSheet()}}),vertexShader:landVS,
     fragmentShader:header+`
     uniform sampler2D roadSheet;
-    float grid(vec2 p){
-      vec2 d=abs(fract(p+.5)-.5)/max(fwidth(p),vec2(.001));
-      return 1.-smoothstep(.11,1.27,min(d.x,d.y));
-    }
+    ${jointsGL}
     void main(){
       float x=world.x,z=world.z;
       vec2 p=world.xz;
+      vec2 pixel=max(fwidth(p),vec2(.0001));
       float lip=edge(x);
       if(z<lip||abs(x-218.)<1.235&&z>10.229&&z<17.298)discard;
       float d=distance(world,cameraPosition);
@@ -216,16 +214,16 @@ export function terrain(ctx){
       float wet=humidity*wetok*puddle;
       float asphalt=1.-smoothstep(-.036,.022,min(max(abs(z-6.12)-3.371,abs(x-203.97)-47.36),
         min(max(abs(x-200.5)-3.112,abs(z-27.841)-21.992),max(abs(z-28.961)-2.851,abs(x-206.19)-48.22))));
-      vec2 wall=vec2(x*.921,z*1.857);
+      vec2 rate=vec2(.921,1.857),wall=p*rate;
       wall.x+=mod(floor(wall.y),2.)*.5;
-      vec3 base=vec3(.314,.276,.224)*(.815+.22*noise(floor(wall)*2.44).b);
-      base*=1.-.24*grid(wall);
+      vec3 base=vec3(.314,.276,.224)*(.815+.22*tileTone(wall,pixel*rate,2.44).b);
+      base*=1.-.24*joints(wall,pixel*rate,1.27,true);
       if(x<157.){
-        vec2 deck=vec2(x*1.254,z*1.63);
+        vec2 deckRate=vec2(1.254,1.63),deck=p*deckRate;
         base=mix(vec3(.241,.25,.218),vec3(.297,.2,.131),smoothstep(9.97,10.575,z));
-        base*=.97-.279*grid(deck)+.169*noise(floor(deck)).r;
+        base*=.97-.279*joints(deck,pixel*deckRate,1.27,false)+.169*tileTone(deck,pixel*deckRate,1.).r;
       }
-      if(z>10.&&x>207.&&x<228.&&z<26.)base=vec3(.227,.254,.26)*(.86+.25*low-.27*grid(p*1.821));
+      if(z>10.&&x>207.&&x<228.&&z<26.)base=vec3(.227,.254,.26)*(.86+.25*low-.27*joints(p*1.821,pixel*1.821,1.27,false));
       base=mix(base,vec3(.071,.077,.093),asphalt);
       vec2 st=vec2((x-91.)/176.,1.-(z+8.)/72.);
       vec4 stripe=texture2D(roadSheet,st);
@@ -234,7 +232,7 @@ export function terrain(ctx){
       base*=light*(.82+.468*n.r+.263*low+.33*ripple.b);
       float rings=rain*wetok*puddle*(circle(p,1.56,worldTime)+.48*circle(p+3.32,2.044,worldTime*.801));
       vec2 shift=.053*n.rg+.034*ripple.rb+.051*(noise(p*vec2(12.,48.)+worldTime*.36).rg-.5)+rings*vec2(.037,-.03);
-      vec3 reflected=textureLod(stoneMirror,clamp(screen()+shift*vec2(.15,.438)*mix(1.,.34,wet),.002,.998),2.13-1.525*wet).rgb;
+      vec3 reflected=reflectionAt(stoneMirror,clamp(screen()+shift*vec2(.15,.438)*mix(1.,.34,wet),.002,.998),2.13-1.525*wet).rgb;
       vec3 color=base*(1.-.52*wet)+reflected*(.187*humidity+.41*wet)*(.29+.71*wetok)*(1.-daylight*.33)+vec3(.21,.48,.71)*rings*.301;
       gl_FragColor=vec4(mix(color,fogTint,fogAmount(d)),1.);
     }`

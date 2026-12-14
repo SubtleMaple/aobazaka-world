@@ -20,7 +20,9 @@ function chain(h,w,color){
   t.wrapS=t.wrapT=T.RepeatWrapping
   t.repeat.set(Math.ceil(w*2.3),Math.ceil(h*1.743))
   t.anisotropy=4
-  const m=new T.MeshStandardMaterial({map:t,side:T.DoubleSide,alphaTest:.313,roughness:.59})
+  // Mesh openings become subpixel at distance. The filtered alpha
+  // represents the wire's coverage, including between mip levels.
+  const m=new T.MeshStandardMaterial({map:t,side:T.DoubleSide,transparent:true,depthWrite:false,roughness:.59})
   grilles.set(key,m);return m
 }
 export function chainFence(ctx,parent,site,w,h=1.652,tint=green,low=.243,label='道路柵'){

@@ -117,13 +117,45 @@ export function noiseTex(){
 }
 export const noiseGL=`
 vec4 noise(vec2 p) {return texture2D(grain,(p+.5)/256.);}
+// Account for the texels spanned by the distorted reflection. Limit the
+// added blur to preserve rippled highlights on nearby wet surfaces.
+vec4 reflectionAt(sampler2D image,vec2 uv,float level){
+  vec2 p=uv*vec2(textureSize(image,0));
+  vec2 dx=dFdx(p),dy=dFdy(p);
+  float radius2=max(dot(dx,dx),dot(dy,dy));
+  float mip=clamp(.5*log2(max(radius2,1.)),level,level+1.8);
+  return textureLod(image,uv,mip);
+}
+// A ripple belongs to a single cell. Implicit mip selection across
+// floor() boundaries can change its random phase as the viewer moves.
+vec4 fixedSeed(vec2 cell){return textureLod(grain,(cell+.5)/256.,0.);}
 float circle(vec2 p,float freq,float t){
-  vec2 cell=p*freq;
-  vec4 seed=noise(floor(cell)*5.);
+  vec2 cell=p*freq,span=fwidth(cell);
+  float coverage=1.-smoothstep(.056,.39,max(span.x,span.y));
+  vec4 seed=fixedSeed(floor(cell)*5.);
   float phase=fract(t*1.51+seed.b);
   float r=length(fract(cell)-.25-seed.rg*.5);
   float f=r-.25*phase;
-  return (1.-smoothstep(.005,.024+min(.047,fwidth(r)),abs(f)))*(1.-phase)*smoothstep(.0,.085,phase);
+  return coverage*(1.-smoothstep(.005,.024+min(.047,fwidth(r)),abs(f)))*(1.-phase)*smoothstep(.0,.085,phase);
+}
+`
+// The pixel footprint must come from the unshifted, continuous world
+// coordinates. Differentiating a staggered brick row gives a spurious
+// half-brick footprint at each joint. Limit line energy as cells shrink,
+// then converge to their mean coverage below two pixels per cell.
+export const jointsGL=`
+float joints(vec2 cell,vec2 span,float width,bool staggered){
+  vec2 fade=smoothstep(vec2(.18),vec2(.55),span);
+  if(staggered)fade.x=max(fade.x,fade.y);
+  vec2 dist=abs(fract(cell+.5)-.5)/span;
+  vec2 line=1.-smoothstep(vec2(.1),vec2(width),dist);
+  line*=min(vec2(1.),.05/span);
+  line=mix(line,vec2((.1+width)*.05),fade);
+  return 1.-(1.-line.x)*(1.-line.y);
+}
+vec4 tileTone(vec2 cell,vec2 span,float jump){
+  vec4 seed=fixedSeed(floor(cell)*jump);
+  return mix(seed,vec4(.5),smoothstep(.18,.55,max(span.x,span.y)));
 }
 `
 // Outdoor surfaces are cut where the open station wells meet the pavement.
@@ -135,15 +167,13 @@ uniform sampler2D refl,marks,shadowAO,grain,bend,soil;
 uniform vec4 wells[4];
 ${noiseGL}
 ${lightGL}
-float grid(vec2 x,float w){
- vec2 r=abs(fract(x+.5)-.5)/max(fwidth(x),vec2(.001));
- return 1.-smoothstep(.1,w,min(r.x,r.y));
-}
+${jointsGL}
 bool region(vec2 p,vec4 limits){
  return p.x>limits.x&&p.y>limits.y&&p.x<limits.z&&p.y<limits.w;
 }
 void main(){
  vec2 p=world.xz;
+ vec2 pixel=max(fwidth(p),vec2(.0001));
  float x=p.x,z=p.y;
  if(x>${SEAM}.001)discard;
  for(int i=0;i<4;i++)if(region(p,wells[i]))discard;
@@ -166,11 +196,11 @@ void main(){
  vec3 color;
  if(a<0.){
    vec2 f=p/.52;
-   float tile=texture2D(grain,(floor(f)+.5)/256.).b;
+   float tile=tileTone(f,pixel/.52,1.).b;
    vec3 base=vec3(.76,.654,.514)*(.85+tile*.075+.04*n.b);
-   base*=1.-.2*grid(f,.94);
+   base*=1.-.2*joints(f,pixel/.52,.94,false);
    float lum=.78+.26*cos(1.96*x)*.44+.08*sin(z*2.44);
-   color=base*lum+textureLod(refl,clamp(uv+n.xy*.005,.001,.999),3.8).rgb*.16;
+   color=base*lum+reflectionAt(refl,clamp(uv+n.xy*.005,.001,.999),3.8).rgb*.16;
    color*=.35+.65*ao;
  }else{
    vec4 paint=texture2D(marks,mapUv);
@@ -191,7 +221,8 @@ void main(){
    float tile=1.;
    if(region(p,vec4(-9.98,1.99,8.86,6.)))tile=0.;
    vec3 base=mix(vec3(.041,.052,.086),vec3(.16,.178,.224),pave*(.35+.65*tile));
-   float seams=grid(p*vec2(1.67,2.5),1.23);
+   vec2 paving=vec2(1.67,2.5);
+   float seams=joints(p*paving,pixel*paving,1.23,false);
    if(x>33.||x< -42.||z>39.||z< -30.){
       base=mix(base,vec3(.236,.197,.145),pave*.68);
       if(z< -31.||x>56.||z>40.){
@@ -201,10 +232,10 @@ void main(){
       }
    }
    if(region(p,vec4(-5.,13.,10.9,30.))||region(p,vec4(17.2,13.,37.7,32.))){
-     vec2 stone=vec2(1.12,1.42)*p;
+     vec2 rate=vec2(1.12,1.42),stone=rate*p;
      stone.x+=.5*mod(floor(stone.y),2.);
-     seams=grid(stone,1.06);
-     base=vec3(.257,.255,.26)*(.82+.22*noise(floor(stone)*3.).r);
+     seams=joints(stone,pixel*rate,1.06,true);
+     base=vec3(.257,.255,.26)*(.82+.22*tileTone(stone,pixel*rate,3.).r);
    }
    base*=1.-.29*seams*pave*tile;
    vec3 land=texture2D(soil,mapUv+(grit.rg*.0011+wave.rg*.0024)).rgb*pave;
@@ -234,7 +265,7 @@ void main(){
    base*=light*(.72+.62*n.x+.38*low+.39*grit.z);
    vec2 duv=(disp+vec2(rip*.023,-rip*.039))*vec2(.27,.86)*mix(.9,.26,wet);
    float fresnel=clamp(1.-cameraPosition.y/range,0.,1.);
-   vec3 ref=textureLod(refl,clamp(uv+duv,.001,.999),mix(2.2,.64,wet)).rgb;
+   vec3 ref=reflectionAt(refl,clamp(uv+duv,.001,.999),mix(2.2,.64,wet)).rgb;
    float strength=(.20*humidity+.49*wet)*(.48+.52*fresnel)*(.98-.71*roof)*(.83+.61*grit.g);
    strength*=(1.-daylight*.38)*(1.-organic*.935);
    color=(.93-.48*wet)*base+ref*strength;

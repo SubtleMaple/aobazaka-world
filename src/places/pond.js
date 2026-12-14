@@ -35,7 +35,7 @@ function water(ctx,parent){
      slope+=(noise(q*16.+drift.yx).gr-.5)*(.11+rain*.27)+vec2(.33,-.59)*ripples;
      vec3 n=normalize(vec3(slope.x*.22,1.,slope.y*.22));
      float grazing=1.-clamp(dot(eye,n),0.,1.);
-     vec3 image=textureLod(stoneMirror,clamp(uv+slope*vec2(.053,.117),.001,.999),.38+.48*rain).rgb;
+     vec3 image=reflectionAt(stoneMirror,clamp(uv+slope*vec2(.053,.117),.001,.999),.38+.48*rain).rgb;
      vec3 dye=mix(vec3(.031,.103,.111),vec3(.045,.202,.17),light);
      float fresnel=grazing*grazing;
      vec3 c=dye+image*(.51+.37*fresnel)+ripples*vec3(.17,.37,.41)*(.54+.56*daylight);
