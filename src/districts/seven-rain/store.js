@@ -67,7 +67,7 @@ export function shop(p,block,dynamic,glass) {
     const w=end-start,x=(end+start)*.5
     box(g,w,.22,.21,x,.11,0,brick)
     for(let [y,h,d] of [[.239,.048,.243],[.3,.075,.14],[2.54,.065,.126],[2.88,.133,.16]])box(g,w,h,d,x,y,0,alloy)
-    box(g,w,.31,.213,x,3.08,0,wall)
+    box(g,w,.2885,.213,x,3.09075,0,wall)
   }
   windows(p,-6.52,.56,4); windows(p,2.64,7.71,3)
   const side=group(p,7.96,0,0);side.rotation.y=pi/2;windows(side,.28,6.02,4)
@@ -96,7 +96,7 @@ export function shop(p,block,dynamic,glass) {
     lights.push(m.material)
     const qty=Math.round(w/1.6)
     for(let j=0;j<=qty;j++){
-      const at=start+j*w/qty+(j===0?.0125:j===qty?-.0125:0)
+      const at=start+j*w/qty+(j===0?.018:j===qty?-.018:0)
       box(g,.025,.887,.021,at,3.551,depth+.009,'#d0c8b3')
     }
     const spots=Math.round((end-from)/1.6)
