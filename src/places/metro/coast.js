@@ -117,8 +117,8 @@ function descend(ctx){
   box(g,2.631,1.769,.179,0,-.247,9.216,tile)
   ceilingSign(g,0,2.344,.37,Math.PI,2.04,sign('青葉坂方面','Express  /  Aobazaka','Q15',HALF),
     sign('海岸通り・灯台','Seafront & Lighthouse','B1',-HALF))
-  ctx.update.push((t,dt,{x,y,z})=>{g.visible=x>COAST-19&&x<COAST+19&&z>4&&z<39})
   freeze(g)
+  return g
 }
 function platform(ctx,p){
   const n=ctx.nav.local([COAST,-8.4,33,0],'水ノ宮駅')
@@ -227,12 +227,18 @@ function platform(ctx,p){
 }
 
 export function coastStation(ctx,reused,departures){
-  descend(ctx)
+  const stairs=descend(ctx)
   const station=group(ctx.subway,COAST,-8.4,33)
   station.name='Q15 水ノ宮駅 ・ 終点'
   for(const part of reused)station.add(part.clone())
   platform(ctx,station)
   departures(ctx,station,1)
-  ctx.update.push((t,dt,{x,y,z})=>{station.visible=x>COAST-39&&x<COAST+42&&y<-.767})
+  ctx.update.push((t,dt,{x,y,z})=>{
+    // B1 has no turn between the street and the platform. Keep both
+    // sections visible along the approach, including the first flight.
+    const approach=Math.abs(x-entrance[0])<4&&z>entrance[2]-12&&z<entrance[2]+8
+    stairs.visible=approach||Math.abs(x-COAST)<19&&z>4&&z<39
+    station.visible=approach||x>COAST-39&&x<COAST+42&&y<-.767
+  })
 }
 

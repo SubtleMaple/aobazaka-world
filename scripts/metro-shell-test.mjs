@@ -73,6 +73,26 @@ function blocked(node){
   return false
 }
 
+// B1 is a straight descent. The platform should already fill the view
+// through the stairwell from the pavement, before the first step.
+let approach=0
+for(const distance of [-3,-1.6,-.4,0,.67,1.32,1.49,2.47]){
+  const z=10.225+distance,y=-Math.max(0,distance)*1.565/2.79
+  for(const side of [-.63,0,.63]){
+    const feet=new T.Vector3(COAST+side,y,z)
+    for(const update of ctx.update)update(0,0,feet)
+    visible.clear()
+    ctx.subway.traverseVisible(o=>{if(o.isMesh)visible.add(o)})
+    ray.origin.copy(feet);ray.origin.y+=EYE
+    for(let j=0;j<=12;j++)for(let k=-4;k<=4;k++){
+      ray.direction.set(k*.15-side,-7.2-j*.15,30-z).normalize()
+      assert.ok(blocked(tree),'Missing B1 view through the stairs from '+feet.toArray())
+      approach++
+    }
+  }
+}
+console.log(approach,'B1 approach rays passed')
+
 // World X/Z and approximate floor level. Navigation selects the actual
 // height where the platform and the upper landing occupy the same X/Z.
 const routes={
