@@ -10,6 +10,14 @@ const green='#215866',sea='#479792',red='#b44429',cream='#ede7cc',sand='#c4b892'
 const lit=lamp('#ffebb1',1.384)
 const z=TUNNEL_Z
 const arch=(r,a)=>[r*Math.sin(a),2.081+r*Math.cos(a)]
+// True radial joints. Adjacent rectangular bricks would overlap on both
+// end faces, especially where the vault curves away from the springing.
+function archSegment(p,inner,outer,a,b,depth,start,mat){
+  const s=new T.Shape()
+  s.moveTo(...arch(inner,a));s.lineTo(...arch(inner,b))
+  s.lineTo(...arch(outer,b));s.lineTo(...arch(outer,a));s.closePath()
+  mesh(p,new T.ExtrudeGeometry(s,{depth,bevelEnabled:false}),0,0,start,mat)
+}
 function lintel(ctx,p,x,s){
   const g=group(p,x,0,z)
   g.rotation.y=s*HALF
@@ -36,10 +44,9 @@ function lintel(ctx,p,x,s){
     ctx.lamp(x+.46*s,2.371,z-2.54*s*v,'#ffdb9c',2.374,4.243)
   }
   for(let i=0;i<21;i++){
-    const a=(i-10)*Math.PI/21
-    const stone=group(g,...arch(2.095,a),.013)
-    stone.rotation.z=-a
-    box(stone,.292,i===10?.669:.467,i===10?.377:.285,0,0,0,['#b8b098','#998f84','#a89d86'][i%3])
+    const a=(i-10)*Math.PI/21,half=Math.PI/42-.0022
+    const h=i===10?.3345:.2335,d=i===10?.377:.285
+    archSegment(g,2.095-h,2.095+h,a-half,a+half,d,.013-d/2,['#b8b098','#998f84','#a89d86'][i%3])
   }
   const label=badge('八 幡 隧 道',s<0?'水ノ宮海岸　・　MIZUNOMIYA':'青葉八幡宮　・　AOBAZAKA',green,cream,{ratio:4.782,mincho:true})
   for(const u of [-.973,.973])box(g,.123,.357,.159,u,4.563,.067,damp)
@@ -49,11 +56,13 @@ function lintel(ctx,p,x,s){
 function inside(ctx,p){
   const r=random(388)
   const span=3.928
+  // Stop inside each 568 mm deep portal. Only the stone lintel and
+  // voussoirs are meant to show from the street.
+  const vault=group(p,hi-.31,0,z)
+  vault.rotation.y=-HALF
   for(let j=0;j<22;j++){
-    const a=-HALF+(j+.5)/22*Math.PI
-    const [v,y]=arch(2.047,a)
-    const q=group(p,middle,y,z+v);q.rotation.x=a
-    box(q,len,.163,.321,0,0,0,j%2?'#837f77':'#817f78')
+    const a=-HALF+j*Math.PI/22,b=-HALF+(j+1)*Math.PI/22
+    archSegment(vault,1.9655,2.1285,a,b,len-.62,0,j%2?'#837f77':'#817f78')
   }
   for(const s of [-1,1]){
     const w=z+2.046*s
