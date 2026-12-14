@@ -53,6 +53,11 @@ try{
     }
     const press=(code,on)=>dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,bubbles:true,cancelable:true}))
     function run([name,pose,steps,hour=10.5,weather=0,back=false]){
+      // Repeat the same rain, reflections and train phase regardless of
+      // page load time or how many steps the previous route required.
+      q.sky.state.elapsed=3.219
+      q.sky.state.flow=false
+      q.world.ctx.train.t=6.5
       q.sky.hour(hour,true)
       q.sky.weather(weather,true)
       q.stand(...pose)
