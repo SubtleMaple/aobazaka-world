@@ -98,9 +98,17 @@ function tunnel(ctx){
     const t=Math.PI*(j+.5)/20
     const [a,b]=boundary(j),[A,B]=boundary(j+1)
     const span=Math.hypot(a-A,b-B)
-    let block=box(p,span+.032,.21,depth,(a+A)/2,(b+B)/2,-depth/2,'#5b5d5a');block.rotation.z=t-HALF
-    block=box(p,span+.024,.586,.64,(a+A)*.531,(b+B)*.5+.176*Math.sin(t),.136,rockface[Math.floor(r()*rockface.length)])
-    block.rotation.z=t-HALF
+    box(p,span+.032,.21,depth,(a+A)/2,(b+B)/2,-depth/2,'#5b5d5a').rotation.z=t-HALF
+    // Radial joints let the adjoining stones share a single edge at both
+    // radii. Rectangular stones overlapped along the inside of the arch.
+    const stone=new T.Shape()
+    stone.moveTo(...boundary(j,-.12))
+    stone.lineTo(...boundary(j,.466))
+    stone.lineTo(...boundary(j+1,.466))
+    stone.lineTo(...boundary(j+1,-.12))
+    stone.closePath()
+    mesh(p,new T.ExtrudeGeometry(stone,{depth:.64,bevelEnabled:false}),
+      0,0,-.184,rockface[Math.floor(r()*rockface.length)])
     const low=Math.min(b,B)+.234
     box(p,Math.abs(a-A)+.031,6.98-low,.826,(a+A)/2,(6.98+low)/2,-.413,M.concrete)
   }
@@ -125,14 +133,13 @@ function tunnel(ctx){
   cyl(p,.048,2.718,-3.292,1.35,1.109,'#878d88')
   panel(p,.663,.663,-3.292,2.48,1.161,marker,0,0,.116)
   for(let i=-2;i<=2;i++){
-    const u=i*1.274
-    for(const t of [-1,1]){
-      box(p,.079,.96,.065,u+t*.408,.452,.661,gold).rotation.x=-.349
-      box(p,.079,.96,.065,u+t*.408,.452,.981,gold).rotation.x=.349
-    }
+    const u=i*1.274,pitch=1.262/8
+    for(const t of [-1,1])for(const s of [-1,1])
+      box(p,.079,.767,.065,u+t*.408,.37,.826+s*.154,gold).rotation.x=-s*.349
     for(let j=0;j<8;j++){
-      box(p,.161,.175,.061,u+(j-3.5)*.16,.689,.826,j%2?gold:'#373132')
-      box(p,.161,.05,.063,u+(j-3.5)*.16,.693,.836,j%2?'#ffda74':'#463a2d')
+      const x=u+(j-3.5)*pitch
+      box(p,pitch,.175,.061,x,.689,.826,j%2?gold:'#373132')
+      box(p,pitch-.004,.05,.012,x,.693,.859,j%2?'#ffda74':'#463a2d')
     }
     if(i%2===0){
       // Two rear uprights tie the sign into the striped barricade.
