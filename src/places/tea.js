@@ -146,15 +146,17 @@ function room(ctx,p,n){
     }
   }
   box(p,8.591,2.713,.137,0,1.927,-5.772,wall)
+  box(p,8.631,.073,.183,0,.586,-5.772,beamWood)
   for(const s of [-1,1]){
     const right=s>0
     const D=right?3.78:5.89,V=right?-3.951:-2.881
     box(p,.118,2.717,D,s*4.286,1.943,V,wall)
+    box(p,.213,.074,D+.013,s*4.286,.589,V,beamWood)
     for(const y of [.696,2.774,3.188])box(p,.167,.122,D-.028,s*4.282,y,V,post)
     box(p,.176,.723,D-.014,s*4.281,.958,V,beamWood)
     const count=Math.round(D/.28)
     for(let i=0;i<count;i++)box(p,.201,.715,.024,s*4.282,.958,V+D*((i+.5)/count-.5),post)
-    box(p,.177,2.719,.712,s*4.291,1.921,.642,pine)
+    box(p,.177,2.731,.712,s*4.291,1.915,.642,pine)
     box(p,.237,.127,1.491,s*4.297,3.226,.649,beamWood)
     box(p,.113,.683,.661,s*4.292,1.04,.612,post)
     // Partly stacked shoji on either side of the open façade.
@@ -171,7 +173,7 @@ function room(ctx,p,n){
   }
   box(p,8.769,.546,.142,0,2.995,.083,pine)
   for(const y of [2.748,3.178])box(p,8.972,.087,.194,0,y,.075,post)
-  for(let j=-17;j<=17;j++)box(p,.038,.424,.169,j*.251,2.977,.076,shadow).rotation.z=j%2?.562:-.562
+  for(let j=-17;j<=17;j++)box(p,.038,.407,.169,j*.251,2.977,.076,shadow).rotation.z=j%2?.562:-.562
   box(p,9.136,.165,7.516,0,3.398,-2.342,beamWood)
   for(let i=-8;i<=8;i++)box(p,.091,.073,7.836,i*.538,3.285,-2.234,post)
   for(let j=0;j<7;j++)box(p,9.734,.167,.133,0,3.224,.954-j*1.124,pine)
@@ -197,13 +199,14 @@ function paintedScreen(p,n){
   for(let i=0;i<6;i++){
     const u=w/6*(i+.5)-w/2
     const g=group(base,u,1.836,.276);g.rotation.y=i%2===0?.318:-.318
-    box(g,.863,2.113,.062,0,0,0,shadow)
+    box(g,.844,2.113,.062,0,0,0,shadow)
+    if(i<5)cyl(base,.019,2.107,u+w/12,1.836,.276+(i%2?.135:-.135),shadow,9)
     const o=panel(g,.834,2.023,0,.012,.036,tex,0,0,.102)
     const uv=o.geometry.attributes.uv
     for(let j=0;j<uv.count;j++)uv.setX(j,(i+uv.getX(j))/6)
     for(const s of [-1,1]){
-      box(g,.864,.018,.009,0,s*1.021,.034,oldGold)
-      for(const y of [-.844,.844])box(g,.041,.078,.094,s*.412,y,0,oldGold)
+      box(g,.834,.018,.009,0,s*1.021,.034,oldGold)
+      for(const y of [-.844,.844])box(g,.041,.078,.094,s*.389,y,0,oldGold)
     }
   }
   box(base,.783,.034,.331,-1.963,.796,.692,frame)

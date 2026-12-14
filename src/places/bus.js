@@ -100,10 +100,11 @@ function body(ctx,p,n){
     for(const [left,right] of spans){
       const w=right-left,x=(left+right)*.5
       skirt(a,left,right,.193,.888,.106,cream)
-      box(a,w,.501,.106,x,1.138,0,cream)
-      skirt(a,left+.003,right-.003,.195,.55,.124,mint)
-      skirt(a,left+.004,right-.004,.59,.695,.128,yellow)
-      skirt(a,left+.005,right-.005,.699,.856,.129,cyan)
+      box(a,w,.494,.106,x,1.135,0,cream)
+      const livery=group(a,0,0,s*.054)
+      skirt(livery,left+.003,right-.003,.195,.55,.016,mint)
+      skirt(livery,left+.004,right-.004,.59,.695,.02,yellow)
+      skirt(livery,left+.005,right-.005,.699,.856,.021,cyan)
       box(a,w-.006,.093,.133,x,1.341,0,ink)
       box(a,w-.014,1.154,.029,x,1.943,0,glassColor)
       n.block(x,1.103*s,w,.113,-.316,2.71)
@@ -113,7 +114,7 @@ function body(ctx,p,n){
     }
     box(a,7.866,.149,.161,0,2.522,0,ink)
     box(a,7.91,.264,.119,0,2.68,0,cream)
-    box(a,7.897,.059,.137,0,2.644,0,mint)
+    box(a,7.897,.059,.017,0,2.644,s*.06,mint)
     for(const u of wheels){
       tire(p,u,s)
       box(a,.969,.688,.191,u,.514,-s*.248,ink,.043)

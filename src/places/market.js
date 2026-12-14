@@ -186,9 +186,9 @@ function storefront(ctx,site,p,n,w,d,h,i,sign,sub,small,bg,type){
       const tone=j%2?bb?'#295574':'#438456':'#e5d7a4'
       const x=width*((j+.5)/count-.5)
       box(drive,width/count,.044,1.431,x,0,0,tone).rotation.x=.371
-      box(drive,width/count,.227,.061,x,-.374,.665,tone)
+      box(drive,width/count,.219,.061,x,-.391,.665,tone)
     }
-    box(drive,width+.081,.059,.083,0,-.24,.684,ink)
+    box(drive,width+.081,.089,.083,0,-.252,.684,ink)
   }else awning(p,w+.211,1.158,0,2.949,.514,{pitch:.316,color:['#434346','#374648','#515247'][i%3]})
   for(const u of [-a*.766,a*.766])beam(p,[u,2.371,.131],[u,2.749,1.051],.075,.072,trim)
   const area=Math.min(3.443,w*.674)

@@ -58,7 +58,7 @@ function bowl(p,x,y,z,full=false,variant=0){
   for(let j=0;j<14;j++){
     const a=2.39*j,r=garnish()*.032
     const q=box(g,.007,.007,.014,-.035+r*Math.cos(a),.089+garnish()*.003,.037+r*Math.sin(a),j%2?'#629141':'#8aad48')
-    q.rotation.y=a
+    q.rotation.set(.13*Math.sin(a),a,0)
   }
   return g
 }
@@ -93,7 +93,7 @@ function tray(p,x,y,z,a=0,i=0){
   bowl(g,-.067,.028,-.018,true,i)
   cup(g,.139,.028,-.069)
   box(g,.098,.021,.084,.144,.039,.058,'#f1ead7',.013)
-  for(let k=0;k<3;k++)box(g,.022,.019,.052,.117+k*.014,.058,.056,k===1?'#b74f36':'#769744').rotation.y=(k-1)*.4
+  for(let k=0;k<3;k++)box(g,.018,.019,.041,.117+k*.027,.058,.056,k===1?'#b74f36':'#769744').rotation.y=(k-1)*.16
   for(const u of [-.107,.061])box(g,.021,.009,.057,u,.033,.142,ceramic)
   for(const v of [-1,1])rod(g,[-.168,.041,.142+.017*v],[.102,.041,.142+.017*v],.0042,'#cb9c5a',6)
 }
@@ -208,7 +208,7 @@ function kitchen(p,n){
   box(g,2.327,.222,.99,-1.796,2.223,.512,steel)
   box(g,2.07,.437,.656,-1.796,2.549,.391,'#7a7973')
   box(g,1.96,.013,.735,-1.796,2.111,.441,coal)
-  for(let i=-8;i<=8;i++)box(g,.047,.022,.661,-1.796+i*.104,2.105,.445,steel)
+  for(let i=-8;i<=8;i++)box(g,.047,.024,.661,-1.796+i*.104,2.105,.459,steel)
   for(const y of [1.624,2.04]){
     box(g,3.399,.071,.381,1.166,y,.204,steel)
     for(let i=0;i<16;i++){
@@ -439,7 +439,10 @@ function signs(ctx,p,n){
   chochin(p,3.291,2.044,.838,.487,'餃子',true,.384)
   for(let j=0;j<5;j++)chochin(p,-2.579+.576*j,2.023,.762,.256,['麺','月','見','屋','酒'][j],j%2,.579)
   const board0=group(p,-.518,0,1.063);board0.rotation.y=-.183
-  for(const f of [-1,1])for(const s of [-1,1])box(board0,.046,1.141,.06,.473*f,.556,.126*s,cedar).rotation.x=-s*.197
+  for(const f of [-1,1]){
+    for(const s of [-1,1])box(board0,.046,1.141,.06,(s>0?.473:.421)*f,.556,.126*s,cedar).rotation.x=-s*.197
+    cyl(board0,.024,.119,.447*f,1.068,0,brass,9).rotation.z=HALF
+  }
   const card=board(board0,.914,.643,0,.675,.094,fullMenu,0,.152,false,cedar)
   card.rotation.x=-.147
   board(board0,.842,.176,0,1.133,.042,badge('本 日 の お す す め','','#a23323','#ffeec0',{ratio:4.55,mincho:true}),0,.399)
