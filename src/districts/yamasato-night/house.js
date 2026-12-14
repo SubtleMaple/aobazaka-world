@@ -44,7 +44,7 @@ function eave(parent,x,y,w,d=.55){
   for(let i=0;i<=Math.ceil(w/.42);i++)box(p,.022,.023,d+.04,w*(i/Math.ceil(w/.42)-.5),.069,d/2,tin)
   for(const s of [-1,1]){
     const x=(w/2-.22)*s
-    box(p,.086,.107,d,x,-.062,d/2,wood)
+    box(p,.086,.083,d,x,-.074,d/2,wood)
     rod(p,[x,-.318,.013],[x,-.087,d-.085],.041,beam,6)
   }
 }
@@ -97,7 +97,7 @@ function timber(p,w,front=false,door=false) {
     const split=(h,d,y,z,m)=>{
       for(const [lo,hi] of [[-w/2,-1.104],[1.029,w/2]])box(p,hi-lo,h,d,(hi+lo)/2,y,z,m)
     }
-    split(.49,.06,.381,0,stone)
+    split(.428,.06,.35,0,stone)
     split(.1,.134,.614,.019,beam)
     split(.065,.133,1.261,.084,wood)
     for(const h of [3.105,3.34,5.91,6.14])box(p,w+.085,h===3.105?.173:.1,.134,0,h,.019,beam)
@@ -117,7 +117,7 @@ function timber(p,w,front=false,door=false) {
     for(let i=0;i<3;i++)box(p,w,.036,.099,0,2.77+i*.092,.042,wood)
     return
   }
-  box(p,w,.49,.06,0,.381,0,stone)
+  box(p,w,.428,.06,0,.35,0,stone)
   for(const h of [.614,3.105,3.34,5.91,6.14])box(p,w+.085,h===3.105?.173:.1,.134,0,h,.019,beam)
   const count=front?4:3
   for(let i=0;i<=count;i++)box(p,.12,5.64,.13,w*(i/count-.5),3.35,.025,upright)
@@ -130,7 +130,7 @@ function timber(p,w,front=false,door=false) {
 function gable(p){
   for(let i=-17;i<=17;i++){
     const h=1.54-Math.abs(i)*.086
-    box(p,.171,h,.16,i*.17,6.13+h/2,-.023,i%4===0?beam:upright)
+    box(p,.17,h,.16,i*.17,6.13+h/2,-.023,i%4===0?beam:upright)
   }
   for(const side of [-1,1]){
     box(p,3.432,.151,.203,side*1.49,6.866,.062,beam).rotation.z=-side*Math.atan(.506)

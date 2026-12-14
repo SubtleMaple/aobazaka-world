@@ -7,6 +7,7 @@ const center = z => 4.65 - .4 * (Math.min(z, 0) / 11) ** 2 - .055 * Math.max(z -
 const slope = z => -.8 * Math.min(z, 0) / 121 - .11 * Math.max(z - 1, 0)
 const half = z => 2.42 * Math.hypot(1, slope(z))
 const left = z => center(z) - half(z)
+export const footwayEdge = z => left(z) - 1.65
 const right = z => center(z) + half(z)
 const limit = z => 7.55 - .047 * Math.max(z - 1, 0) ** 2
 const delta = (f, z) => (f(z + .005) - f(z - .005)) * 100
@@ -162,21 +163,22 @@ function walk(u,z) {
 function grate(root,z,width,depth,x,steel,shadow) {
   const g=group(root,x,0,z)
   g.rotation.y = Math.atan(delta(left,z))
-  box(g,width,.002,depth,0,.0175,0,shadow)
+  // The dark recess fits between the steel rails and below the bars.
+  box(g,width-.024,.002,depth-.03,0,.017,0,shadow)
   for (const s of [-1,1]) {
     box(g,width,.01,.015,0,.021,s*(depth-.015)/2,steel)
-    box(g,.012,.01,depth,s*(width-.012)/2,.021,0,steel)
+    box(g,.012,.01,depth-.03,s*(width-.012)/2,.021,0,steel)
   }
-  for(let i=1;i<16;i++) box(g,width-.02,.008,.01,0,.022,depth*(i/16-.5),steel)
-  box(g,.008,.009,depth-.014,0,.021,0,steel)
+  for(let i=1;i<16;i++) box(g,width-.024,.008,.01,0,.022,depth*(i/16-.5),steel)
+  box(g,.008,.007,depth-.03,0,.0215,0,steel)
 }
 
 function sidewalk(root,concrete,dark,steel,shadow,r) {
   // Recessed bedding seen through the thin stone joints.
-  ribbon(root,z=>[left(z)-1.65,.134,z],z=>[left(z),.134,z],dark)
-  ribbon(root,z=>[left(z)-1.65,0,z],z=>[left(z)-1.65,.134,z],dark)
+  ribbon(root,z=>[footwayEdge(z),.134,z],z=>[left(z),.134,z],dark)
+  ribbon(root,z=>[footwayEdge(z),0,z],z=>[footwayEdge(z),.134,z],dark)
   ribbon(root,z=>[left(z),.134,z],z=>[left(z),0,z],dark)
-  for(const z of [-11,11]) box(root,1.65,.134,.01,left(z)-.825,.067,z-Math.sign(z)*.005,dark)
+  for(const z of [-11,11]) mesh(root,new T.PlaneGeometry(1.65,.134),left(z)-.825,.067,z,dark).rotation.y=z<0?Math.PI:0
   const palette = ['#b3b0a8','#aaa79e','#b7b5af','#a29f98'].map(color =>
     surface('Concrete footway',color,.88,0,M.floor.map,[1.6,1.6],.004))
   for(let j=0;j<46;j++){

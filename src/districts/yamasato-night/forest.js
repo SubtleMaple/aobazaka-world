@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { paint, random } from './kit.js'
+import { footwayEdge } from './road.js'
 
 const V = (x,y,z) => new T.Vector3(x,y,z)
 const radial = (p,a,r,h=0) => V(p.x+Math.cos(a)*r,p.y+h,p.z+Math.sin(a)*r)
@@ -146,7 +147,8 @@ export function makeForest(root) {
     const cols=back?44:23, rows=back?16:88
     const at=(i,j)=>{
       const z=back?-11+3.4*j/rows:-11+22*j/rows
-      const x=back?-11+11.30*i/cols:edge(z)+(11-edge(z))*i/cols
+      // Follow the narrow end of the bend instead of burying the paving.
+      const x=back?-11+(11+Math.min(.30,footwayEdge(z)))*i/cols:edge(z)+(11-edge(z))*i/cols
       return ground(x,z)
     }
     function cut(a,b) {
