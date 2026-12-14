@@ -96,9 +96,10 @@ export function cone(p,x,z,amber=false,scale=1){
 export function directions(ctx,parent,site,lines){
   const [x,y,z,q]=site
   const g=group(parent,x,y,z);g.rotation.y=q*HALF
-  cyl(g,.064,2.911,0,1.443,0,green,11)
+  const pitch=.467,extra=Math.max(0,lines.length-2)*pitch
+  cyl(g,.064,2.911+extra,0,1.443+extra/2,0,green,11)
   cyl(g,.136,.201,0,.096,0,granite,11)
-  cyl(g,.098,.064,0,2.913,0,yellow,9)
+  cyl(g,.098,.064,0,2.913+extra,0,yellow,9)
   for(const [i,[label,roman,angle,tint=green]] of lines.entries()){
     const texture=paint(768,196,(c,w,h)=>{
       rectangle(c,0,0,w,h,tint)
@@ -110,7 +111,10 @@ export function directions(ctx,parent,site,lines){
       rectangle(c,17,11,w-34,3,'#ffeec39e')
       rectangle(c,17,h-14,w-34,3,'#ffeec39e')
     })
-    board(g,1.576,.381,0,2.617-i*.422,.094,texture,0,.331,false,green,.044)
+    const h=2.617+extra-i*pitch
+    cyl(g,.081,.089,0,h,0,lead,10)
+    box(g,.413,.073,.047,0,h,.062,lead)
+    board(g,1.576,.381,0,h,.094,texture,0,.331,false,green,.044)
   }
   ctx.nav.local(site,'案内標').rail(0,0,0,0,.152,-.143,2.876)
 }
