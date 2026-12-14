@@ -156,8 +156,10 @@ export function awning(p,w,d,x,y,z,options={}){
       if(full)cyl(sloped,.064,.081,a,.108,length*.5+.068,tile,10).rotation.x=HALF
     }
     if(i%2===0&&rafters){
-      box(sloped,.073,.084,length,a,-.073,0,frame)
-      box(sloped,.082,.076,.019,a,-.076,length*.5,'#a57b51')
+      // The rafter meets the underside at -.036 without sharing a rear
+      // cap with the roof board, even under an exposed corner.
+      box(sloped,.073,.084,length,a,-.078,0,frame)
+      box(sloped,.082,.076,.019,a,-.078,length*.5,'#a57b51')
     }
   }
   if(gutter){

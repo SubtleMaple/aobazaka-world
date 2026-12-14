@@ -258,11 +258,14 @@ function sandBox(ctx,p){
   rod(g,[-.715,.129,.381],[.209,.128,.472],.032,ochre)
   box(g,.278,.044,.27,-.801,.117,.375,teal,.016)
   box(g,.186,.054,.128,.245,.124,.475,red,.023)
-  const rand=random(1018)
+  const rand=random(1018),grains=[]
   for(let i=0;i<120;i++){
     const a=rand()*6.28,r=1.785*rand()
     const u=r*Math.cos(a),v=r*Math.sin(a)
     const k=.008+rand()*.046
+    // Reserve each rotated square's circumcircle on the flat sand.
+    if(grains.some(([x,z,w])=>Math.hypot(u-x,v-z)<(k+w)*Math.SQRT1_2))continue
+    grains.push([u,v,k])
     box(g,k,.012,k,u,.092,v,i%2?'#d1b780':'#987556').rotation.y=a
   }
 }
