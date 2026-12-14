@@ -55,7 +55,7 @@ function space(ctx,p,n){
   n.block(-4.173,-2.973,.237,6.112,-.24,6.38)
   n.block(4.092,-2.973,.251,6.112,-.24,6.38)
   // The ground-floor sill projects past the gable at shoulder height.
-  n.block(4.361,-3.368,.228,1.905,1.3965,1.4875,'民宿・窓台')
+  n.block(4.361,-4.368,.228,1.905,1.3965,1.4875,'民宿・窓台')
   n.block(-.04,-5.883,8.534,.233,-.24,6.38)
   n.block(-2.658,.021,3.297,.256,-.228,6.287)
   n.block(2.593,.021,3.298,.254,-.228,6.287)
@@ -147,7 +147,8 @@ const agedTrim='#734529'
 
 function light(p,x,y,z,k=1){
   const g=group(p,x,y,z);g.scale.setScalar(k)
-  rod(g,[0,.12,0],[0,.526,0],.011,black,7)
+  const ceiling=y<up?up-.134:tall
+  rod(g,[0,.12,0],[0,(ceiling-y)/k,0],.011,black,7)
   box(g,.636,.296,.629,0,0,0,warmLight,.014)
   for(const y of [-.174,.146])box(g,.69,.053,.691,0,y,0,old)
   for(const s of [-1,1])for(const j of [-1,1])box(g,.031,.316,.031,s*.311,0,j*.311,cedar)
@@ -405,10 +406,10 @@ export function minshuku(ctx,house){
   space(ctx,inner,n)
   steps(inner,n);corner(inner,n)
   hearth(ctx,inner,n);upper(ctx,inner,n)
-  light(inner,-1.761,2.567,-2.363,.894)
-  light(inner,1.947,2.583,-.83,.615)
-  light(inner,-1.271,5.329,-2.536,.923)
-  light(inner,2.514,5.261,-2.071,1.03)
+  light(inner,-1.761,2.79,-2.363,.894)
+  light(inner,1.947,2.746,-.83,.615)
+  light(inner,-1.271,5.524,-2.536,.923)
+  light(inner,2.514,5.533,-2.071,1.03)
   clockFace(ctx,inner,-3.289,2.077,-5.552,.226,0,'山里')
   for(const [u,h,v,k] of [
     [0,1.786,-.743,1.712],[-1.865,2.236,-2.64,1.827],[2.231,2.091,-2.434,1.124],
