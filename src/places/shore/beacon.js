@@ -7,7 +7,7 @@ import {lifeRing} from './quay.js'
 import {TOWER,PIER_Y,TOWER_RISE} from './plan.js'
 
 const [x,z]=TOWER,y=PIER_Y,H=TOWER_RISE
-const pi=Math.PI,tau=2*pi,N=32,A=tau/N,dy=H/(N*2)
+const pi=Math.PI,tau=2*pi,N=32,A=tau/N,dy=H/(N*2),galleryInner=3.334
 const red='#cf3828',cherry='#9a291c',white='#e9e5d8',cement='#8c908e',pumice='#b7b7a6'
 const brassBlue='#254458',turquoise='#236473',ink='#292e38',steel=metal('#939c9e')
 const warm=practical('#ffe6b9',1.821),lantern=lamp('#ffffc9',4.951),pane=glass('#b7e5ef',.16)
@@ -198,7 +198,9 @@ function helix(ctx,p,n){
   for(const y of [startY,H+startY])mesh(p,cap,0,y,radius,brass)
   for(let i=0;i<64;i++){
     const t=i*A,h=(i+1)*dy
-    sector(p,1.49,i>=62?3.336:3.426,t,t+A,h,.216,i%2?'#aba99e':'#bdb8a8')
+    // The last two treads meet the gallery. Share its two chords per tread
+    // so that the top step and the red slab stop at exactly the same edge.
+    sector(p,1.49,i>=62?galleryInner:3.426,t,t+A,h,.216,i%2?'#aba99e':'#bdb8a8',i>=62?2:3)
     // Project the nosing over the riser and stop the side inlays at its rear.
     sector(p,1.643,i>=62?3.33:3.345,t-.004,t+.023,h+.007,.032,i%8?white:'#f6b342',1)
     for(const r of [1.766,3.19])sector(p,r,r+.033,t+.023,t+A-.001,h+.005,.015,brassBlue,2)
@@ -240,12 +242,12 @@ function platform(ctx,p,n){
   }
   // Outer gallery and the last landing share a continuous deck. The
   // opening above the last half turn is kept clear for headroom.
-  sector(p,3.334,4.831,0,tau,H,.272,red,64)
+  sector(p,galleryInner,4.831,0,tau,H,.272,red,2*N)
   sector(p,3.345,4.719,0,tau,H+.004,.137,pumice,64)
   sector(p,1.481,3.345,0,pi,H+.004,.237,pumice,32)
   n.floor(0,0,9.851,9.851,(u,v)=>{
     const r=Math.hypot(u,v)
-    return r<4.84&&(r>=3.334||u>=0)?H:-Infinity
+    return r<4.84&&(r>=galleryInner||u>=0)?H:-Infinity
   },'stone')
   fence(p,n,4.723,H,0,tau,44,white,H-.193)
   fence(p,n,3.442,H,pi,tau-.097,20,red,H-.171)
