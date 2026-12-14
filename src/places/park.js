@@ -284,19 +284,31 @@ function fountain(ctx,p){
 }
 export function bench(p,x,y,z,w=2.34,rotation=0){
   const g=group(p,x,y,z);g.rotation.y=rotation
+  // Seat faces +Z. Keep one end frame just inside each end of the boards.
+  // The rear stiles run behind the sloped slats, never through their faces.
+  const frameX=w/2-.105,lean=.037/.123
+  const backZ=h=>-.197-(h-.526)*lean
   for(const s of [-1,1]){
-    const u=s*w*.36
-    for(const t of [-1,1])box(g,.094,.401,.077,u,.214,t*.173,iron)
-    box(g,.082,.069,.468,u,.365,0,iron)
-    beam(g,[u,.382,-.137],[u,.925,-.314],.076,.088,iron)
-    box(g,.041,.227,.051,u,.538,.116,iron)
-    box(g,.073,.048,.467,u,.669,-.027,iron,.014)
+    const u=s*frameX
+    for(const t of [-1,1]){
+      box(g,.074,.35,.071,u,.196,t*.17,iron)
+      box(g,.124,.038,.12,u,.019,t*.17,iron,.008)
+    }
+    box(g,.084,.074,.474,u,.361,-.006,iron)
+    beam(g,[u,.352,backZ(.352)-.062],[u,.911,backZ(.911)-.062],.061,.066,iron)
+    // The independent armrest bridges two posts above the seat, staying
+    // clear of the curved back at the level of the elbow.
+    for(const z of [-.112,.164])box(g,.044,.194,.046,u,.55,z,iron)
+    box(g,.067,.039,.383,u,.657,.022,iron,.009)
+    box(g,.085,.029,.409,u,.685,.022,woodSlat,.012)
   }
   for(let j=0;j<4;j++){
     box(g,w,.064,.114,0,.429,j*.128-.191,woodSlat,.011)
-    box(g,w,.106,.061,0,.526+j*.123,-.197-j*.037,woodSlat,.012).rotation.x=-.252
+    const y=.526+j*.123
+    box(g,w,.106,.061,0,y,backZ(y),woodSlat,.012).rotation.x=-Math.atan(lean)
+    for(const s of [-1,1])
+      cyl(g,.01,.025,s*frameX,y,backZ(y)+.023,steel,8).rotation.x=HALF-Math.atan(lean)
   }
-  for(const s of [-1,1])for(let j=0;j<4;j++)cyl(g,.011,.039,s*w*.36,.529+j*.123,-.169-j*.038,steel,6).rotation.x=HALF
   return g
 }
 
