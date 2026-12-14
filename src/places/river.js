@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,box,cyl,rod,mesh,panel,paint,glow,freeze,metal,random,surface,lamp,HALF} from '../kit.js'
+import {group,box,cyl,rod,mesh,panel,paint,glow,freeze,metal,random,surface,mineral,lamp,HALF} from '../kit.js'
 import {badge,board,practical} from '../world/graphics.js'
 import {clamp,CROSSINGS} from '../world/plan.js'
 import {noiseGL} from '../render/ground.js'
@@ -110,7 +110,7 @@ function bankFence(ctx,root,x,z1,z2){
   const n=Math.max(1,Math.ceil(len/2.05)),s=len/n
   ctx.nav.rail(x,z1,x,z2,.093,-.35,1.12,'川の柵')
   box(root,.26,.157,len,x,.063,(z1+z2)/2,slate)
-  box(root,.078,.082,len+.07,x,1.04,(z1+z2)/2,iron)
+  box(root,.078,.082,len+.07,x,1.025,(z1+z2)/2,iron)
   for(const y of [.39,.72])box(root,.04,.048,len,x,y,(z1+z2)/2,iron)
   for(let j=0;j<=n;j++){
     const z=z1+s*j
@@ -126,8 +126,8 @@ function motorBridge(ctx,root){
   const {nav}=ctx
   box(root,10.44,.364,10.2,43,-.196,z,'#737873')
   for(let j=-2;j<=2;j++){
-    box(root,10.44,.213,.14,43,-.43,z+j*2.37,iron)
-    box(root,10.44,.042,.244,43,-.552,z+j*2.37,slate)
+    box(root,10.375,.213,.14,43,-.43,z+j*2.37,iron)
+    box(root,10.402,.042,.244,43,-.552,z+j*2.37,slate)
   }
   nav.cover(43,z,10,10.2,-.55,-3.3,'underbridge')
   for(const s of [-1,1]){
@@ -145,7 +145,7 @@ function motorBridge(ctx,root){
     }
     for(const x of [37.86,43,48.14])ctx.lamp(x,1.26,edge,'#ffb970',1.37,4)
     for(const x of [38.94,42.77,47.06]){
-      box(root,1.24,.073,.177,x,-.213,edge+s*.225,lampMat)
+      box(root,1.24,.073,.177,x,-.213,edge+s*.244,lampMat)
       ctx.lamp(x,-.44,edge+s*.38,'#ffc47d',1,3.8)
     }
     for(const x of [37.66,48.34]){
@@ -155,11 +155,12 @@ function motorBridge(ctx,root){
       panel(root,.402,.255,x,.79,edge-s*.278,t,s>0?Math.PI:0,0,.17)
     }
     box(root,10.31,.455,.11,43,-.212,z+s*5.114,post)
-    box(root,10.31,.059,.135,43,-.354,z+s*5.118,iron)
+    box(root,10.34,.059,.135,43,-.354,z+s*5.118,iron)
     for(let j=0;j<=10;j++)box(root,.048,.4,.164,38+j,-.199,z+s*5.115,iron)
   }
   for(const x of [38.76,39.78])for(const z of [6.9,11.97]){
-    box(root,.51,.043,.195,x,-.377,z,lamp('#ffeac9',1.69))
+    box(root,.554,.029,.236,x,-.389,z,slate)
+    box(root,.51,.043,.195,x,-.42,z,lamp('#ffeac9',1.69))
     ctx.lamp(x,-.94,z,'#ffd08e',.76,3)
   }
 }
@@ -230,15 +231,22 @@ function walkByWater(ctx,p,wall){
   const n=15,dz=.328,run=n*dz
   const ends=[[-10.05,1],[27.96,-1]]
   const lo=ends[0][0]+run,hi=ends[1][0]-run
-  box(p,width,.89,hi-lo,center,QUAY-.445,(hi+lo)/2,wall)
-  box(p,width,.088,hi-lo,center,QUAY-.044,(hi+lo)/2,'#8e9291')
+  // Inset masonry ends at the underside of the pavement. Sharing its
+  // top face made the revetment flash through the path under the bridge.
+  box(p,width-.032,.809,hi-lo-.022,center,QUAY-.4925,(hi+lo)/2,wall)
+  const paving=surface('川沿いの敷石','#918d84',.82,.03,mineral(171,1.42),[1.96,1.96],.006)
+  box(p,width,.088,hi-lo,center,QUAY-.044,(hi+lo)/2,paving)
   nav.floor(center,(hi+lo)/2,width,hi-lo+.015,QUAY,'stone')
   nav.rail(left,lo,left,hi,.047,-3,-.064,'護岸')
   nav.rail(right-.057,lo,right-.057,hi,.082,-3,QUAY+.852,'水辺の柵')
   const rep=Math.ceil((hi-lo)/1.404)
   for(let j=0;j<=rep;j++){
     const z=lo+j*(hi-lo)/rep
-    if(j<rep)box(p,width-.01,.046,.016,center,QUAY-.016,z,'#5e6866')
+    if(j<rep){
+      const pitch=(hi-lo)/rep
+      box(p,width-.01,.016,.015,center,QUAY-.004,z,'#5e6866')
+      for(const k of [-1,1])box(p,.012,.014,pitch-.022,center+k*.434,QUAY-.004,z+pitch/2,'#697173')
+    }
     box(p,.083,.759,.083,right-.103,QUAY+.362,z,quayRail)
     box(p,.152,.057,.144,right-.103,QUAY+.732,z,post)
     if(j%4===2){
@@ -250,8 +258,8 @@ function walkByWater(ctx,p,wall){
   for(const h of [.36,.63])cyl(p,.024,hi-lo,right-.103,QUAY+h,(hi+lo)/2,post,7).rotation.x=HALF
   for(const [start,sgn] of ends){
     const landing=start-sgn*.948
-    box(p,width,3.53,1.9,center,-1.791,landing,wall)
-    box(p,width,.115,1.9,center,-.056,landing,'#989c93')
+    box(p,width-.032,3.417,1.878,center,-1.8235,landing,wall)
+    box(p,width,.115,1.9,center,-.0575,landing,paving)
     nav.floor(center,landing,width+.13,1.91,0,'stone')
     nav.rail(left,landing-sgn*.942,right,landing-sgn*.942,.112,-.2,1.16,'川の階段')
     for(const x of [left+.035,right-.06])bollard(p,x,0,landing-sgn*.888,1.04,false,x>39)
@@ -261,7 +269,7 @@ function walkByWater(ctx,p,wall){
     nav.floor(center,start+sgn*run/2,width,run+.01,(x,z)=>H(z),'stone')
     for(let j=0;j<n;j++){
       const z=start+sgn*(j+.5)*dz,y=H(z)
-      box(p,width,y+3.54,dz+.002,center,(y-3.54)/2,z,granite[j%6])
+      box(p,width,y+3.54,dz,center,(y-3.54)/2,z,granite[j%6])
       box(p,width-.059,.012,.056,center,y+.002,z+sgn*(dz/2-.042),j%14===0?'#e3b050':'#c0bba7')
     }
     for(const x of [left+.144,right-.096]){
