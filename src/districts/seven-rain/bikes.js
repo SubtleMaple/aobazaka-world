@@ -80,7 +80,7 @@ function basket(g,wire,bag){
   box(b,.016,.051,.096,-.162,.178,0,silver)
   box(b,.01,.034,.077,-.172,.178,0,cream)
   if(bag){
-    const a=group(b,.004,.018,.029)
+    const a=group(b,.004,.0055,.029)
     a.rotation.y=-.14
     box(a,.152,.243,.205,0,.122,0,'#c69561')
     box(a,.143,.007,.195,0,.244,0,'#65443b')
@@ -163,6 +163,7 @@ export function cityCycle(parent,x,z,rot,tone,saddle,kind,decal){
     tube(g,[.335,.728,.064*v],[.213,.701,0],.006,silver)
     tube(g,[.451,.744,.041*v],[.636,.752,.041*v],.006,gunmetal)
   }
+  tube(g,[.639,.728,0],[.639,.754,0],.008,gunmetal)
   box(g,.037,.025,.107,.638,.753,0,gunmetal)
   box(g,.042,.071,.102,.323,.587,0,gunmetal).rotation.z=-.69
   disc(g,.33,.59,.054,.018,.009,silver,8)
