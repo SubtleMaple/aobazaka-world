@@ -86,7 +86,9 @@ function building(ctx,p,root,n){
   for(const [a,b] of [[-W/2,left],[right,W/2]]){
     const w=b-a,u=(a+b)/2
     n.block(u,0,w,.171,-.271,H)
-    box(p,w,.686,.206,u,.338,0,clay)
+    // The top course finishes at .6435. Leave a mortar bed up to .648,
+    // then seat the walnut sill without a shared face at either jamb.
+    box(p,w,.653,.206,u,.3215,0,clay)
     for(let j=0;j<4;j++){
       const count=Math.round(w/.321)
       for(let k=0;k<count;k++){
@@ -96,8 +98,8 @@ function building(ctx,p,root,n){
     }
     box(p,w,1.064,.182,u,3.212,0,beige)
     // Return each trim into the jamb so the exposed end clears the masonry.
-    for(const h of [.693,2.353,2.714,3.271])box(p,w-.032,.079,.237,u,h,.021,h===2.353?jade:cacao)
-    box(p,w,.12,.577,u,.693,-.081,walnut)
+    for(const h of [2.353,2.714,3.271])box(p,w-.032,.079,.237,u,h,.021,h===2.353?jade:cacao)
+    box(p,w,.105,.577,u,.7005,-.081,walnut)
     mesh(p,new T.PlaneGeometry(w,1.987),u,1.693,-.013,pane)
     const count=Math.round(w/1.842)
     for(let j=0;j<=count;j++){

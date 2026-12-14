@@ -58,7 +58,9 @@ function shell(ctx,p,root,n){
   }
   for(const s of [-1,1]){
     const x=s*(W/2-.048)
-    box(p,.135,H-.017,D,x,H/2,-D/2,'#bf7347')
+    // Keep the inner lining in place and recess the wall 4 mm behind
+    // the shop fascia, clear of the neighbouring frontage.
+    box(p,.112,H-.017,D,x-s*.012,H/2,-D/2,'#bf7347')
     n.block(x,-D/2,.166,D,-.218,H)
     for(let i=0;i<31;i++)box(p,.033,2.901,.254,x-s*.082,1.577,-.172-.262*i,i%3?cherry:teak)
     for(let i=0;i<5;i++)box(p,.126,H,.137,x-s*.088,1.587,-i*2.036,dark)

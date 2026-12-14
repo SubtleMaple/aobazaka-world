@@ -103,7 +103,10 @@ function display(p,w,h,nRows,frost,rotate=0){
   const u=w*.5,depth=frost?.561:.393
   const tib=frost?steel:trim,light=frost?cold:warmGold
   box(p,w,h,.068,0,h*.5,0,frost?'#748991':'#65473b')
-  box(p,w,.267,depth,0,.132,depth*.5,tib)
+  // Terminate the plinth at the underside of the first shelf. Both used
+  // to extend to the same front plane for the bottom 18.5 mm of the shelf.
+  const plinth=.269-.044/2
+  box(p,w,plinth,depth,0,plinth/2,depth*.5,tib)
   const pitch=(h-.292)/nRows
   for(const s of [-1,1])box(p,.056,h,depth+.031,s*(u-.024),h/2,depth*.5,tib)
   const count=Math.floor(w/.154)
