@@ -35,6 +35,7 @@ const world=selection.length===1&&selection[0]==='--world'
 // photo guide. Keep this report distinct from the archival release suite.
 const suite=world?[
  ['placement','placement-test'],['bridge','bridge-test'],['shell','metro-shell-test'],['depth','depth-test'],
+ ['fixtures','audit-test'],['geometry','audit-world'],['airspace','airspace-test'],['flight','flight-test'],
  ['motion','depth-walk'],['keys','keys-test'],...jobs.filter(([label])=>label!=='guidebook')
 ]:jobs.filter(([label])=>!selection.length||selection.includes(label))
 const report=world?'world':selection.length?'subset':'report'
