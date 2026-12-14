@@ -50,9 +50,12 @@ function gate(ctx,p,site,main=true){
     box(g,.114,1.748,.693,u,1.202,0,frame)
     for(let j=-2;j<=2;j++)box(g,.145,1.704,.064,u,1.217,j*.134,cedar)
     n.block(u,0,.221,1.072,-.128,2.548)
-    chochin(g,u+s*.337,1.826,.287,.384,s===1?'茶寮':'汀',true,.579)
-    const [a,b]=n.at(u+s*.39,.364)
-    ctx.lamp(a,1.64,b,'#ffcb7a',1.212,3.371)
+    // A short bracket projects the shade clear of the lintel.
+    const lampX=u+s*.337
+    box(g,.063,.067,.411,lampX,2.605,.584,oldGold)
+    chochin(g,lampX,2.238,.742,.384,s===1?'茶寮':'汀',true,.094)
+    const [a,b]=n.at(lampX,.742)
+    ctx.lamp(a,2.117,b,'#ffcb7a',1.212,3.371)
   }
   for(const v of [-.424,.424]){
     box(g,3.799,.186,.186,0,2.266,v,dark)

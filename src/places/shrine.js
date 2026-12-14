@@ -116,6 +116,9 @@ export function toro(ctx,p,x,y,z,k=1){
   cyl(b,.126,.075,0,2.16,0,grey,8);stoneBall(b,0,2.261,0,.139,stone,1.08)
   taper(b,0,2.396,0,.099,.012,.142,grey)
   ctx.nav.block(x,z,.66*k,.66*k,y-.24,y+2.14*k,'石灯籠')
+  // The six-sided cap is wider than the plinth. Cover its apothem and
+  // tips at the actual eave height so taller lanterns remain passable.
+  ctx.nav.rail(x,z-.084*k,x,z+.084*k,.549*k,y+1.836*k,y+2.144*k,'石灯籠・笠')
   ctx.lamp(x,y+1.44*k,z,'#ffaa59',2.261,4.12*k,1.12)
   glow(b,0,1.591,.012,1.76,'#ffba63',.282)
 }
