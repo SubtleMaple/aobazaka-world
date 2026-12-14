@@ -8,13 +8,18 @@ vec3 highlight(vec2 q) {
  return min(s,vec3(3.1));
 }
 vec3 sampleLight(vec2 q) {
- if(prefilter<.5)return min(texture2D(src,q).rgb,vec3(3.1));
- // The first target is one quarter of the source width and height.
- // Cover all four rows and columns so a thin moving light cannot fall
- // between taps. Apply the threshold before combining the samples.
- vec2 d=1./vec2(textureSize(src,0));
- vec2 e=vec2(d.x,-d.y);
- return .25*(highlight(q-d)+highlight(q+d)+highlight(q-e)+highlight(q+e));
+ vec3 light=vec3(0.);
+ if(prefilter<.5){
+   light=min(texture2D(src,q).rgb,vec3(3.1));
+ }else{
+   // The first target is one quarter of the source width and height.
+   // Cover all four rows and columns so a thin moving light cannot fall
+   // between taps. Apply the threshold before combining the samples.
+   vec2 d=1./vec2(textureSize(src,0));
+   vec2 e=vec2(d.x,-d.y);
+   light=.25*(highlight(q-d)+highlight(q+d)+highlight(q-e)+highlight(q+e));
+ }
+ return light;
 }
 void main(){
  vec3 s=sampleLight(v)*.216;
