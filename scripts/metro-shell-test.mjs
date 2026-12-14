@@ -2,22 +2,9 @@ import * as T from 'three'
 import assert from 'node:assert/strict'
 import {Navigation} from '../src/player/navigation.js'
 import {COAST} from '../src/world/plan.js'
+import './geometry-canvas.mjs'
+import {metro} from '../src/places/metro/platform.js'
 
-// Exercise the actual baked meshes in Node. Only texture drawing is a no-op.
-globalThis.document={
-  createElement(tag){
-    assert.equal(tag,'canvas')
-    const canvas={}
-    const gradient=()=>({addColorStop(){}})
-    const image=(w,h)=>({data:new Uint8ClampedArray(w*h*4)})
-    canvas.getContext=()=>new Proxy({
-      canvas,createImageData:image,createLinearGradient:gradient,createRadialGradient:gradient,
-      measureText:s=>({width:s.length*12})
-    },{get:(target,key)=>target[key]??(()=>{})})
-    return canvas
-  }
-}
-const {metro}=await import('../src/places/metro/platform.js')
 const nav=new Navigation()
 const ctx={
   root:new T.Group(),subway:new T.Group(),nav,update:[],actions:[],events:[],
