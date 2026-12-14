@@ -189,8 +189,18 @@ function bridge(ctx,p){
   let prev=a
   for(let i=0;i<22;i++){
     const x=a+(b-a)*(i+1)/22
-    beam(p,height(prev,0,-.092),height(x,0,-.092),w,.182,stone[i%4])
-    beam(p,height(prev,0,-.202),height(x,0,-.202),w-.217,.221,slate)
+    // Vertical end cuts keep the two side faces of consecutive stones
+    // from crossing at every change of slope. Leave the backing continuous.
+    const slope=(h(x)-h(prev))/(x-prev)
+    const course=(width,depth,lower,gap,color)=>{
+      const geo=new T.BoxGeometry(x-prev-gap,depth,width)
+      const pos=geo.attributes.position
+      for(let j=0;j<pos.count;j++)pos.setY(j,pos.getY(j)+pos.getX(j)*slope)
+      geo.computeVertexNormals()
+      mesh(p,geo,(x+prev)/2,(h(x)+h(prev))/2-lower,Z,color)
+    }
+    course(w,.182,.092,.004,stone[i%4])
+    course(w-.217,.221,.202,0,slate)
     prev=x
   }
   for(const s of [-1,1]){
