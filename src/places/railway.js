@@ -2,7 +2,7 @@ import {box,cyl,rod,group,panel,cable,freeze,HALF,metal,glow} from '../kit.js'
 import {badge,board,practical} from '../world/graphics.js'
 import {beam} from '../world/joinery.js'
 
-const zRail=61.647,railY=6.822
+const zRail=61.647,railY=6.822,head=.149,railOffset=(1.435+head)/2
 const mortar='#908d81',stone='#ada799',shadow='#554d47',old='#848174',painted='#d3dad0'
 const green='#436f68',darkGreen='#244844',wire='#262735',soot='#302f30',ink='#20282d',gray='#5b6669'
 const black=metal('#2d3033',.437,.467),chrome=metal('#bdc7ca',.194,.85),steel=metal('#80817f',.48,.497)
@@ -18,10 +18,8 @@ function crossing(ctx,p,a,b,index){
   box(g,span-.023,.263,4.698,0,6.313,0,stone)
   box(g,span-.019,.114,3.847,0,6.461,0,shadow)
   for(const s of [-1,1]){
-    box(g,span,.086,.134,0,6.482,2.207*s,shadow)
+    box(g,span-.012,.086,.134,0,6.482,2.207*s,shadow)
     box(g,span,.221,.302,0,6.553,2.207*s,old)
-    box(g,span,.14,.122,0,6.708,s*.58,steel)
-    box(g,span,.052,.149,0,6.799,s*.58,chrome)
     for(let k=0;k<4;k++){
       const x=span*((k+.5)/4-.5)
       box(g,span/4-.039,.662,.063,x,5.946,s*2.152,index%3===1?stone:mortar)
@@ -35,13 +33,14 @@ function crossing(ctx,p,a,b,index){
     }
   }
   const count=Math.ceil(span/.677)
-  for(let i=0;i<count;i++)box(g,.227,.109,2.237,span*((i+.5)/count-.5),6.578,0,mortar)
+  // The sleeper seats in the ballast and supports the bottom of the rail.
+  for(let i=0;i<count;i++)box(g,.227,.128,2.237,span*((i+.5)/count-.5),6.576,0,mortar)
   if(index===7){
     for(const s of [-1,1]){
-      const t=group(g,0,0,s*2.233)
+      const t=group(g,0,0,s*2.38)
       for(const y of [5.693,6.227,9.545]){
         box(t,span,.211,.134,0,y,0,green)
-        for(const u of [-1,1])box(t,span,.063,.327,0,y+u*.087,0,darkGreen)
+        for(const u of [-1,1])box(t,span+.016,.063,.327,0,y+u*.087,0,darkGreen)
       }
       const w=span/6
       for(let i=0;i<=6;i++){
@@ -57,7 +56,7 @@ function crossing(ctx,p,a,b,index){
           for(const u of [-1,1])for(const v of [-1,1])box(t,.046,.045,.261,x+.094*u,y+.095*v,0,darkGreen)
         }
       }
-      board(t,2.662,.614,0,5.934,s*.212,sign,s===1?0:Math.PI,.376)
+      board(t,2.662,.614,0,5.934,s*.207,sign,s===1?0:Math.PI,.376)
     }
     for(const x of [-3.31,3.31]){
       box(g,.484,.327,4.63,x,5.547,0,darkGreen)
@@ -76,10 +75,10 @@ function pier(p,x,j){
     box(g,.184,3.925,.123,.489*a,2.962,-1.551,stone)
   }
   box(g,1.953,.461,4.387,0,5.153,0,stone)
-  box(g,1.703,.176,3.274,0,5.46,0,shadow)
+  box(g,1.703,.221,3.274,0,5.475,0,shadow)
   for(const h of [1.195,3.522,4.149])box(g,1.423,.039,3.155,0,h,0,old)
   if(j%2===0){
-    panel(g,.45,.636,0,3.778,-1.593,badge('青 '+(10+j),'柱  No.',green,painted,{ratio:.778}),Math.PI,0,.204)
+    board(g,.45,.636,0,3.778,-1.58,badge('青 '+(10+j),'柱  No.',green,painted,{ratio:.778}),Math.PI,.204,false,gray,.043)
   }
   if(j<4||j>11)return
   for(let i=0;i<4;i++)box(g,.044,.971,.059,-.433+i*.245,.74,-1.708,'#e9bd4a')
@@ -92,16 +91,16 @@ function catenary(p,x,x2,j){
   rod(p,[x,h+.471,zRail+s*2.132],[x,h+.634,zRail-s*.614],.044,skyMetal)
   rod(p,[x,h-.486,zRail+s*2.132],[x,h+.571,zRail+s*.281],.037,skyMetal)
   for(const a of [.16,.24,.32,.4,.48])rod(p,[x,h+.565,zRail+s*a],[x,h+.565,zRail+s*(a+.047)],.071,painted)
-  rod(p,[x,h-.257,zRail+s*1.071],[x,h,zRail],.025,skyMetal)
+  rod(p,[x,h+.12,zRail+s*1.071],[x,h+.026,zRail],.025,skyMetal)
   cyl(p,.045,.833,x,h+.396,zRail,gray)
   box(p,.08,.081,2.771,x,top,zRail+s*1.119,gray)
   if(x2!=null){
     const d=x2-x,c=(x+x2)*.5
     box(p,d,.023,.024,c,h,zRail,wire)
-    cable(p,[[x,top,zRail],[c,top-.652,zRail],[x2,top,zRail]],.019,wire,10)
+    const messenger=cable(p,[[x,top,zRail],[c,top-.652,zRail],[x2,top,zRail]],.019,wire,12)
     for(let k=1;k<=3;k++){
-      const y=top-.648*(1-((k-2)/2)**2)
-      cyl(p,.012,y-h,x+d*k/4,(y+h)/2,zRail,wire,5)
+      const point=messenger.geometry.parameters.path.getPointAt(k/4)
+      cyl(p,.012,point.y-h,point.x,(point.y+h)/2,zRail,wire,5)
     }
   }
 }
@@ -109,9 +108,10 @@ const skyMetal='#787b7b'
 function bogie(p,u){
   const g=group(p,u,0,0)
   box(g,3.311,.321,2.067,0,.576,0,black)
+  for(const x of [-.961,.961])cyl(g,.091,2.104,x,.381,0,black,10).rotation.x=HALF
   for(const s of [-1,1]){
     for(const x of [-.961,.961]){
-      cyl(g,.384,.171,x,.381,s*.863,ink,13).rotation.x=HALF
+      cyl(g,.384,.171,x,.381,s*railOffset,ink,16).rotation.x=HALF
       cyl(g,.242,.068,x,.377,s*.974,steel,12).rotation.x=HALF
       cyl(g,.122,.136,x,.377,s*1.049,black,9).rotation.x=HALF
     }
@@ -123,13 +123,12 @@ function bogie(p,u){
 function localCar(train,front){
   const g=group(train,front?9.02:-9.02,0,0)
   if(!front)g.rotation.y=Math.PI
-  box(g,17.63,.282,2.692,0,.839,0,ink,.037)
+  box(g,17.63,.282,2.65,0,.839,0,ink,.037)
   box(g,17.6,2.632,2.691,0,2.235,0,cream,.073)
   box(g,17.621,.863,2.743,0,1.291,0,teal)
   box(g,17.621,.088,2.759,0,1.835,0,ochre)
   box(g,17.617,.138,2.738,0,3.295,0,teal)
   box(g,17.557,.332,2.655,0,3.533,0,gray,.096)
-  for(const x of [-6.045,6.045])bogie(g,x)
   for(let i=0;i<6;i++){
     const x=(i-2.5)*1.481
     box(g,1.447,.535,2.043,x,.513,0,i%2?gray:ink)
@@ -155,35 +154,34 @@ function localCar(train,front){
         box(shell,.053,.141,.057,u-s*.219,1.756,.074,black)
       }
     }
-    for(const [k,u] of [-8.051,-5.296,-3.981,-2.731,-1.463,1.212,2.483,3.743,5.018,8.026].entries()){
+    for(const [k,u] of [-8.051,-5.296,-3.981,-2.731,-1.517,1.212,2.483,3.743,5.018,8.026].entries()){
       const x=u*a,w=k===0||k===9?.651:1.191
       box(shell,w,1.076,.062,x,2.453,.01,ink,.037)
       box(shell,w-.078,.978,.047,x,2.45,.041,k===9&&front?'#36606a':carLight[(k+Number(front))%4])
       box(shell,w,.046,.037,x,2.754,.078,gray)
       if(k%3===0)box(shell,.061,1.011,.044,x,2.459,.079,gray)
       if(k===1||k===7){
-        box(shell,.58,.153,.074,x,3.085,.046,soot)
-        panel(shell,.464,.111,x,3.09,.085,badge(front?'青葉坂':'山手町','','#252d35','#f7b65c',{ratio:4.211,rim:false}),0,.757)
+        box(shell,.58,.153,.074,x,3.085,.015,soot)
+        panel(shell,.464,.111,x,3.09,.054,badge(front?'青葉坂':'山手町','','#252d35','#f7b65c',{ratio:4.211,rim:false}),0,0,.757)
       }
-      if(k%3===1)box(shell,w-.081,.145,.051,x,1.559,.052,cream)
+      if(k%3===1)box(shell,w-.081,.145,.043,x,1.559,.028,cream)
     }
-    panel(shell,1.256,.329,.968,1.309,.028,badge(front?'A  214':'A  213','','#20695e','#fff9db',{ratio:4.03,rim:false}),0,.155)
+    panel(shell,1.041,.262,1.218*a,1.309,.013,badge(front?'A  214':'A  213','','#20695e','#fff9db',{ratio:4.03,rim:false}),0,0,.155)
   }
   // Curved cab cheeks, head code, tail lamps and a diamond pantograph.
   const cab=group(g,8.809,0,0);cab.rotation.y=HALF
   box(cab,2.625,2.581,.202,0,2.177,0,teal,.087)
   box(cab,2.52,1.447,.193,0,2.688,.064,ink,.066)
-  box(cab,2.268,.874,.047,0,2.529,.184,'#263c48')
+  box(cab,2.268,.874,.052,0,2.529,.184,'#263c48')
   for(const s of [-1,1]){
     box(cab,.057,1.262,.041,s*.374,2.481,.21,gray)
-    box(cab,.373,.199,.08,s*.831,1.529,.144,front?lit:ruby,.036)
+    box(cab,.373,.199,.08,s*.831,1.529,.138,front?lit:ruby,.036)
     rod(cab,[s*.626,2.124,.224],[s*1.106,2.711,.224],.017,black,7)
     if(front)glow(cab,s*.831,1.534,.201,1.727,'#ffe6ae',.595)
   }
   box(cab,2.496,.145,.059,0,1.77,.108,cream)
   box(cab,2.291,.427,.134,0,.789,.129,gray)
-  panel(cab,1.374,.214,0,3.18,.183,badge('普通  ｜  青葉坂','','#1f252f','#ffb663',{ratio:6.084,rim:false}),0,1.169)
-  box(g,.511,2.31,1.549,-8.879,2.184,0,black)
+  panel(cab,1.374,.214,0,3.18,.164,badge('普通  ｜  青葉坂','','#1f252f','#ffb663',{ratio:6.084,rim:false}),0,0,1.169)
   const u=front?-6.646:6.598
   box(g,1.901,.189,1.391,u,3.753,0,charcoal)
   const top=11.639-railY
@@ -193,14 +191,23 @@ function localCar(train,front){
       rod(g,[u+k*.784,4.302,.556*j],[u,top-.039,.556*j],.032,black)
     }
   }
-  box(g,.196,.052,1.932,u,top-.031,0,steel)
+  box(g,.196,.052,1.932,u,top-.027,0,steel)
   freeze(g)
 }
 const charcoal='#393f42'
 function local(ctx){
   const t=group(ctx.root,0,railY,zRail)
   t.name='山手電鉄 二両編成';t.visible=false
-  localCar(t,true);localCar(t,false)
+  // The suspension moves the car bodies and their shared gangway. The
+  // bogies stay at rail height, including at the top of the oscillation.
+  const running=group(t),coach=group(t)
+  for(const x of [-9.02,9.02])for(const d of [-6.045,6.045])bogie(running,x+d)
+  freeze(running)
+  const gangway=group(coach)
+  box(gangway,.558,2.31,1.549,0,2.184,0,black)
+  for(const x of [-.163,-.059,.059,.163])box(gangway,.055,2.35,1.609,x,2.184,0,charcoal)
+  freeze(gangway)
+  localCar(coach,true);localCar(coach,false)
   // A moving train needs its own visibility test. It must not inherit
   // occlusion from its position when the scene is built.
   t.traverse(o=>o.userData.skipSight=true)
@@ -217,13 +224,19 @@ function local(ctx){
     t.visible=state.visible
     if(t.visible){
       t.position.x=x;t.rotation.y=back?Math.PI:0
-      t.position.y=railY+.009*Math.sin(time*16.76)
+      coach.position.y=.009*Math.sin(time*16.76)
     }
   })
 }
 export function railway(ctx){
   const p=group(ctx.root);p.name='山手電鉄 ・ 翡翠川橋梁'
   const mid=[-125,-101,-77,-55,-32,-10,11,34.658,51.51,74,96,118,143]
+  const length=mid.at(-1)-mid[0],middle=mid[0]+length*.5
+  for(const s of [-1,1]){
+    const z=zRail+s*railOffset
+    box(p,length,.151,.122,middle,6.703,z,steel)
+    box(p,length-.012,.052,head,middle,railY-.026,z,chrome)
+  }
   for(let i=0;i<mid.length;i++){
     const x=mid[i],next=mid[i+1]
     pier(p,x,i)
