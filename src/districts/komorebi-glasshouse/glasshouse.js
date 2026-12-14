@@ -58,17 +58,20 @@ function glazing(p,w,h,x,y,z,rx=0,roof=false,shape=null){
 
 function bricks(p,w,x,z,seed){
   const r=random(seed), n=Math.max(1,Math.round(w/.258)), unit=w/n
-  flat(p,w,.59,.145,x,.36,z,'#ecd3b5')
+  // Six courses between the stone footing and the upper trim. Adjacent
+  // layers meet on horizontal beds even at the exposed ends by the door.
+  const bottom=.105,top=.624,pitch=(top-bottom)/6
+  flat(p,w,top-bottom,.145,x,(top+bottom)/2,z,'#ecd3b5')
   for(let row=0;row<6;row++){
     for(let j=0;j<n+(row%2);j++){
       const a=Math.max(0,j-.5*(row%2)), b=Math.min(n,j+1-.5*(row%2))
       const c=['#bd7658','#ce8867','#cc805f','#d3936b','#b9775a','#d99a79','#c98b6e'][Math.floor(r()*7)]
-      flat(p,(b-a)*unit-.011,.083,.154+r()*.006,x+unit*((a+b)*.5-n*.5),.119+row*.096,z,c)
+      flat(p,(b-a)*unit-.011,pitch-.01,.154+r()*.006,x+unit*((a+b)*.5-n*.5),bottom+(row+.5)*pitch,z,c)
     }
   }
   box(p,w,.10,.19,x,.055,z,'#9d8b81')
   flat(p,w,.034,.189,x,.641,z,'#a08170')
-  box(p,w,.075,.232,x,.689,z,'#e7d4b7')
+  box(p,w,.071,.232,x,.6935,z,'#e7d4b7')
   flat(p,w,.028,.18,x,.743,z,'#9e978a')
 }
 function mullion(p,x,y,z,h,main){

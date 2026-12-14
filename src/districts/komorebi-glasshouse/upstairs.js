@@ -117,7 +117,7 @@ function books(p,x,y,z) {
 
 function alcove(p) {
   const k=group(p,1.21,0,-1.663)
-  box(k,1.20,.124,.50,0,.062,0,walnut)
+  box(k,1.20,.1205,.50,0,.06025,0,walnut)
   box(k,1.20,.029,.512,0,.135,0,maple)
   plain(k,1.13,2.12,.038,0,1.176,-.222,'#e8c996')
   for(const s of [-1,1]) {

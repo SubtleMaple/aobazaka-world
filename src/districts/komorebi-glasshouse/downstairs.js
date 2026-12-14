@@ -58,6 +58,10 @@ function planks(p) {
 
 function entry(p) {
   const g=turn(p,-2.567,.017,1.291,-π/2)
+  // The cupboard straddles timber at y=0 and bluestone at y=.01678.
+  // Its two recessed runners meet the same underside at y=.032.
+  box(g,1.114,.032,.054,0,-.001,-.079,walnut)
+  box(g,1.114,.01522,.054,0,.00739,.079,walnut)
   box(g,1.167,.092,.29,0,.061,0,walnut)
   flat(g,1.217,.728,.318,0,.457,0,teak)
   box(g,1.265,.062,.367,0,.852,0,oak)
