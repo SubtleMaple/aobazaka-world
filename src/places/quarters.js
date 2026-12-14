@@ -82,7 +82,6 @@ function rearDetails(ctx){
     pot(g,U-1.04,0,.396,.581,2)
   }
   freeze(p)
-  ctx.range(p,31,-11,51)
 }
 export function quarters(ctx){
   for(let i=0;i<homes.length;i++)dwelling(ctx,homes[i],13+i)

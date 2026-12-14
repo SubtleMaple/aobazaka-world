@@ -120,7 +120,6 @@ export function bike(ctx,x,z,q=0,i=0){
   }
   const m=bicycles.get(key).clone()
   ctx.root.add(m);m.position.set(x,0,z);m.rotation.y=q
-  ctx.range(m,x,z,19.25)
   const a=.677*Math.cos(q),b=-.677*Math.sin(q)
   ctx.nav.rail(x-a,z-b,x+a,z+b,.221,-.177,1.254,'自転車')
 }
