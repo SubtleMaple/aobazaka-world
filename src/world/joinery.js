@@ -83,7 +83,9 @@ export function hipRoof(p,options={}){
   const side=(s,lat)=>(u,t,dy=0)=>{
     const k=u*2-1
     if(!lat)return [k*(a-b*t*hip),high(k,t)+dy,s*b*(1-t)]
-    return [s*(a-b*t*hip),bump(k+(Math.sign(k)-k)*t,t)+dy,k*b*(1-t)]
+    // The entire last row meets one ridge tip. Interpolate the distance
+    // from centre so that the centre rafter (k=0) rises to that tip too.
+    return [s*(a-b*t*hip),bump(Math.abs(k)*(1-t)+t,t)+dy,k*b*(1-t)]
   }
   function edge(sample,count,t,m,w,h,offset){
     for(let j=0;j<count;j++)beam(g,sample(j/count,t,offset),sample((j+1)/count,t,offset),w,h,m)
