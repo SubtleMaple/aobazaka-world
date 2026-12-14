@@ -157,7 +157,9 @@ function drum(ctx,p,n){
         ctx.lamp(x+u,y+b,z+v,'#ffd59c',.613,3.49,1.226)
       }
     }
-    if(!entry)n.rail(...xz(t-A/2,3.537),...xz(t+A/2,3.537),.186,-.187,H-.052)
+    // Only the ground-level entrance is open. The second turn of the
+    // spiral passes the same sector behind a solid wall.
+    n.rail(...xz(t-A/2,3.537),...xz(t+A/2,3.537),.186,entry?2.887:-.187,H-.052)
   }
   for(const s of [-1,1]){
     box(p,.113,2.923,.482,s*.989,1.47,3.498,red)

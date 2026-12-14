@@ -61,43 +61,47 @@ function sculpture(ctx){
   box(p,1.746,h-.062,2.813,0,h*.5-.031,0,clay)
   box(p,1.441,.106,2.899,0,h-.053,0,ochre)
   n.floor(0,0,1.566,2.842,h,'stone')
-  n.cover(0,0,3.365,2.463,4.324,-.2,'eave')
+  // Lift the canopy and both entrance arches as one piece. The landing
+  // height and the curved chute stay aligned with the stairs.
+  const lift=.36,canopy=group(p,0,lift,0)
+  n.cover(0,0,3.365,2.463,4.324+lift,-.2,'eave')
   const r=random(1973)
   for(const s of [-1,1]){
     const half=group(p);half.scale.x=s
     sphere(half,1.207,1.954,0,.557,1.972,1.427,clay)
-    sphere(half,1.195,2.976,0,.501,1.374,1.344,red)
+    sphere(half,1.195,2.976+lift/2,0,.501,1.374+lift/2,1.344,red)
     sphere(half,1.064,1.127,0,.873,1.348,1.721,red)
-    n.block(1.244*s,0,1.153,2.574,-.239,4.181)
+    n.block(1.244*s,0,1.153,2.574,-.239,4.181+lift)
     n.block(1.418*s,0,1.057,3.117,-.239,2.274)
     // Sculpt three curled arms per side. The two red chute cheeks make eight.
     tentacle(half,nSigned(n,s),[[1.201,1.332,.147],[1.867,.767,.719],[2.123,.344,1.814],[2.851,.361,2.306],[3.452,.718,1.928],[3.268,1.122,1.568],[2.976,1.219,1.686]],r,.911)
     tentacle(half,nSigned(n,s),[[1.229,1.024,-.316],[1.812,.317,-.361],[2.915,.321,-.002],[3.846,.248,-.177],[4.016,.629,-.886],[3.773,.943,-1.249]],r,.945)
     tentacle(half,nSigned(n,s),[[1.239,1.355,-.788],[1.712,.418,-1.347],[2.522,.316,-2.239],[2.208,.368,-3.046],[1.661,.698,-3.065],[1.726,.951,-2.825]],r,.867)
+    const face=group(canopy);face.scale.x=s
     for(const a of [-1,1]){
       const curve=[]
       for(let k=0;k<=8;k++){
         const t=k/8
         curve.push([.806*Math.cos(t*HALF),3.247+.721*Math.sin(t*HALF),a*(1.234-.054*t)])
       }
-      cable(half,curve,.137,lightRed,12)
-      rod(half,[.805,1.898,a*1.236],[.805,3.247,a*1.236],.139,lightRed,12)
+      cable(face,curve,.137,lightRed,12)
+      rod(half,[.805,1.898,a*1.236],[.805,3.247+lift,a*1.236],.139,lightRed,12)
     }
     for(const z of [.734,.431,.127,-.201])sphere(half,1.67,3.021+.19*r(),z,.066,.094,.085,ochre)
-    sphere(half,.881,4.018,.884,.467,.546,.392,red)
-    sphere(half,.899,4.008,1.097,.359,.411,.244,cream)
-    sphere(half,.854,4.018,1.286,.179,.246,.109,ink)
-    sphere(half,.811,4.082,1.377,.054,.051,.034,cream)
-    sphere(half,1.338,3.589,1.002,.191,.086,.08,lightRed)
+    sphere(face,.881,4.018,.884,.467,.546,.392,red)
+    sphere(face,.899,4.008,1.097,.359,.411,.244,cream)
+    sphere(face,.854,4.018,1.286,.179,.246,.109,ink)
+    sphere(face,.811,4.082,1.377,.054,.051,.034,cream)
+    sphere(face,1.338,3.589,1.002,.191,.086,.08,lightRed)
   }
-  sphere(p,0,4.369,0,1.699,.638,1.333,red)
-  const rim=group(p,0,4.968,0);rim.rotation.z=.123
+  sphere(canopy,0,4.369,0,1.699,.638,1.333,red)
+  const rim=group(canopy,0,4.968,0);rim.rotation.z=.123
   cyl(rim,.682,.113,0,.046,0,yellow,25)
   cyl(rim,.457,.217,0,.153,0,teal,25)
   cyl(rim,.469,.066,0,.234,0,yellow,25)
   const flat=practical('#ffde93',1.159)
-  for(const v of [-.594,.654])box(p,.589,.088,.194,0,3.898,v,flat)
-  ctx.lamp(x,3.548,z,'#ffd29a',1.693,3.13)
+  for(const v of [-.594,.654])box(canopy,.589,.088,.194,0,3.802,v,flat)
+  ctx.lamp(x,3.548+lift,z,'#ffd29a',1.693,3.13)
   ctx.lamp(x,2.891,z-3.969,'#ffe4b9',.987,5.076)
   const dz=.289,count=12,start=1.398
   const hand=v=>h+.889+(v+1.234)*(h+.889-.773)/(4.811-1.234)

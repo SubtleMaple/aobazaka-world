@@ -276,7 +276,12 @@ export function mansion(ctx,{site,w=12,d=9,floors=3,name='コーポ緑',v=0,sub=
     }
     for(const side of [-1,1]){
       const end=group(p,side*w*.5,floor,-d/2);end.rotation.y=side*HALF
-      for(let i=0;i<2;i++)oneWindow(end,(i-.5)*d*.49,1.443,.051,1.517,1.112,Math.floor(r()*4),true)
+      for(const offset of [-d*.245,d*.245]){
+        oneWindow(end,offset,1.443,.051,1.517,1.112,Math.floor(r()*4),true)
+        // The two guards project 33.4 cm beyond the end wall. Keep the
+        // passage between the windows and both building corners open.
+        if(j===0)n.block(side*(w*.5+.167),-d/2-side*offset,.334,1.7,1.01,1.725,'窓の手すり')
+      }
       box(end,d+.063,.127,.152,0,2.629,0,band)
     }
   }
