@@ -252,8 +252,11 @@ function platform(ctx,p,n){
   // Outer gallery and the last landing share a continuous deck. The
   // opening above the last half turn is kept clear for headroom.
   sector(p,galleryInner,4.831,0,tau,H,.272,red,2*N)
-  sector(p,3.345,4.719,0,tau,H+.004,.137,pumice,64)
-  sector(p,1.481,3.345,0,pi,H+.004,.237,pumice,32)
+  // A small overhang hides the red backing when looking down over the
+  // last riser. Both pieces use the same radius and the same chords.
+  const lip=galleryInner-.008
+  sector(p,lip,4.719,0,tau,H+.004,.137,pumice,2*N)
+  sector(p,1.481,lip,0,pi,H+.004,.237,pumice,N)
   n.floor(0,0,9.851,9.851,(u,v)=>{
     const r=Math.hypot(u,v)
     return r<4.84&&(r>=galleryInner||u>=0)?H:-Infinity
