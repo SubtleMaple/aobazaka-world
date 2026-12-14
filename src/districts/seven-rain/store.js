@@ -33,14 +33,17 @@ export function shop(p,block,dynamic,glass) {
     for(let i=0;i<4;i++){
       let z=-1.46-i*2.72
       box(p,.346,.071,2.31,x,3.195,z,'#b5b3a8')
+      for(const dz of [-.832,.832])box(p,.226,.023,.102,x,3.237,z+dz,alloy)
       for(let dx of [-.076,.076])box(p,.093,.051,2.25,x+dx,3.14,z,tube)
     }
   }
   for(let x of [-4.75,1.6,4.74])for(let z of [-3.6,-8.8]){
+    box(p,.73,.028,.77,x,3.234,z,'#a9a69d')
     box(p,.86,.052,.9,x,3.199,z,white)
     box(p,.76,.035,.8,x,3.164,z,'#706461')
     box(p,.66,.035,.7,x,3.15,z,'#e6dacf')
     for(let i=0;i<14;i++)box(p,.42,.022,.011,x,3.13,z-.2+i*.03,'#9b9584')
+    cyl(p,.066,.027,x,3.235,z+1.26,'#a9a69d')
     cyl(p,.085,.052,x,3.2,z+1.26,white)
   }
   function pane(g,w,h,x,y,z){

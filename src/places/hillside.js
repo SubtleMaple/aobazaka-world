@@ -135,6 +135,11 @@ function tunnel(ctx){
       box(p,.161,.05,.063,u+(j-3.5)*.16,.693,.836,j%2?'#ffda74':'#463a2d')
     }
     if(i%2===0){
+      // Two rear uprights tie the sign into the striped barricade.
+      // Keep the central flasher clear of both the lettering and posts.
+      for(const s of [-1,1])box(p,.041,.531,.048,u+s*.356,.951,.808,'#6a6961')
+      cyl(p,.036,.132,u,.838,.84,'#6a6961',10)
+      cyl(p,.069,.039,u,.898,.84,'#383a38',12)
       cyl(p,.06,.104,u,.961,.84,lamp('#ff5527',2.97))
       glow(p,u,.958,.84,.73,'#ff592a',.42)
       board(p,1.037,.269,u,1.213,.839,badge(i?'通行止':'工事中','',i?'#faeee4':'#e9b447',i?'#a5372c':'#3d3432',{ratio:4}),0,.34)
