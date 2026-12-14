@@ -163,11 +163,13 @@ function fountain(ctx,p){
   // Two nested stone rings, eight small streams, and a kingfisher on a reed.
   cyl(g,1.971,.184,0,.081,0,slate,36)
   cyl(g,1.827,.257,0,.211,0,pebble,36)
-  cyl(g,1.851,.126,0,.384,0,stone,36)
-  cyl(g,1.666,.116,0,.423,0,green,38)
-  cyl(g,1.614,.021,0,.487,0,'#45939b',39)
+  // The coping overhangs its masonry bed even at the middle of each
+  // block. Keep the entire water surface below the top of the coping.
+  cyl(g,1.834,.126,0,.384,0,stone,36)
+  cyl(g,1.666,.116,0,.403,0,green,38)
+  cyl(g,1.614,.021,0,.469,0,'#45939b',39)
   const lens=glass('#b6dddd',.294)
-  cyl(g,1.602,.012,0,.508,0,lens,40)
+  cyl(g,1.619,.012,0,.484,0,lens,40)
   const count=26,radius=1.718,curb=curbBlock(count,radius,.089,.252,.006)
   for(let i=0;i<count;i++){
     const e=group(g);e.rotation.y=i*Math.PI*2/count
@@ -185,7 +187,7 @@ function fountain(ctx,p){
       const d=(k-1)*.009
       cable(arm,[[d,.661,1.334],[d,1.219,1.19],[d,1.334,1.072],[d,1.143,.887],[d,.488,.663+d*2]],.009,water,13)
     }
-    cyl(arm,.126,.043,0,.514,.657,lit,8)
+    cyl(arm,.126,.043,0,.492,.657,lit,8)
     if(i%2===0)ctx.lamp(x+Math.sin(a),.891,z+Math.cos(a),'#a4dfdd',.769,2.583)
   }
   const bird=group(g,-.016,1.748,-.047);bird.rotation.y=.738
