@@ -144,7 +144,6 @@ function ocean(ctx){
     fragmentShader:header+`
       void main(){
         vec2 p=world.xz;
-        if(p.x<89.||p.y>edge(p.x)+.097)discard;
         float d=distance(cameraPosition,world);
         float strand=smoothstep(157.86,158.28,p.x)*(1.-smoothstep(221.71,222.091,p.x));
         float reach=foamZ(p.x);
@@ -156,9 +155,9 @@ function ocean(ctx){
         vec2 detail=noise(p*vec2(73.,114.)+worldTime*.31).gb-.5;
         float froth=Sw.g*.243+n.r*.443+fine.g*.188+detail.r*.066;
         float rim=surf+froth;
-        if(strand>.1&&rim<0.)discard;
         float rings=rain*(circle(p,1.37,worldTime)+.51*circle(p+.331,2.12,worldTime*.76));
-        vec2 shift=.37*Sw.rg+.711*n.rb+.336*fine.gb+.032*detail+vec2(1.,-.7)*rings*.443;
+        vec2 waves=.37*Sw.rg+.711*n.rb+.336*fine.gb+.032*detail;
+        vec2 shift=waves+vec2(1.,-.7)*rings*.443;
         vec3 normal=normalize(vec3(shift.x*.264,1.,shift.y*.31));
         vec3 v=normalize(cameraPosition-world);
         float fres=pow(1.-max(0.,dot(normal,v)),3.);
@@ -166,8 +165,10 @@ function ocean(ctx){
         vec3 water=mix(vec3(.034,.219,.274),vec3(.015,.067,.152),smoothstep(-2.,18.,surf+(1.-strand)*9.));
         water+=vec3(.016,.213,.158)*(1.-smoothstep(0.,6.,rim))*strand;
         water*=sky*(1.+.551*froth+.13*Sw.b);
-        vec2 uv=clamp(screen()+shift*vec2(.09,.17)*(.294+.764*clamp(11./d,.04,1.)),.002,.998);
-        vec3 reflected=reflectionAt(reflectMap,uv,.43+.73*fres+.76*rain).rgb;
+        vec2 scale=vec2(.09,.17)*(.294+.764*clamp(11./d,.04,1.));
+        float mip=reflectionMip(reflectMap,screen()+waves*scale,.43+.73*fres+.76*rain);
+        if(p.x<89.||p.y>edge(p.x)+.097||(strand>.1&&rim<0.))discard;
+        vec3 reflected=textureLod(reflectMap,clamp(screen()+shift*scale,.002,.998),mip).rgb;
         float show=(1.-smoothstep(14.,19.,cameraPosition.z))*smoothstep(91.,100.,cameraPosition.x);
         vec3 hue=mix(horizon,zenith,.16);
         water+=mix(hue,reflected,show)*(.238+.413*fres);
@@ -204,7 +205,6 @@ export function terrain(ctx){
       vec2 p=world.xz;
       vec2 pixel=max(fwidth(p),vec2(.0001));
       float lip=edge(x);
-      if(z<lip||abs(x-218.)<1.235&&z>10.229&&z<17.298)discard;
       float d=distance(world,cameraPosition);
       float wetok=1.-sheltered(world);
       vec3 n=noise(p*91.).rgb-.5;
@@ -231,8 +231,12 @@ export function terrain(ctx){
       vec3 light=sunlight(world,vec3(0.,1.,0.))*.996+pools(world)+vec3(.126,.227,.34)*(1.-daylight);
       base*=light*(.82+.468*n.r+.263*low+.33*ripple.b);
       float rings=rain*wetok*puddle*(circle(p,1.56,worldTime)+.48*circle(p+3.32,2.044,worldTime*.801));
-      vec2 shift=.053*n.rg+.034*ripple.rb+.051*(noise(p*vec2(12.,48.)+worldTime*.36).rg-.5)+rings*vec2(.037,-.03);
-      vec3 reflected=reflectionAt(stoneMirror,clamp(screen()+shift*vec2(.15,.438)*mix(1.,.34,wet),.002,.998),2.13-1.525*wet).rgb;
+      vec2 shift=.053*n.rg+.034*ripple.rb+.051*(noise(p*vec2(12.,48.)+worldTime*.36).rg-.5);
+      vec2 scale=vec2(.15,.438)*mix(1.,.34,wet);
+      vec2 baseUV=screen()+shift*scale;
+      float mip=reflectionMip(stoneMirror,baseUV,2.13-1.525*wet);
+      if(z<lip||abs(x-218.)<1.235&&z>10.229&&z<17.298)discard;
+      vec3 reflected=textureLod(stoneMirror,clamp(baseUV+rings*vec2(.037,-.03)*scale,.002,.998),mip).rgb;
       vec3 color=base*(1.-.52*wet)+reflected*(.187*humidity+.41*wet)*(.29+.71*wetok)*(1.-daylight*.33)+vec3(.21,.48,.71)*rings*.301;
       gl_FragColor=vec4(mix(color,fogTint,fogAmount(d)),1.);
     }`

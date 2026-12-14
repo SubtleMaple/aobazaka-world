@@ -39,11 +39,13 @@ function water(ctx,source){
         vec3 fine=noise(q*vec2(4.3,13.4)-vec2(.18,.96)*worldTime+low.rb*.76).rgb-.5;
         vec3 tiny=noise(q*vec2(28.,46.)+low.gb*.26+vec2(.53,-2.4)*worldTime).rgb-.5;
         float rings=rain*sky*(circle(q,1.18,worldTime)+.58*circle(q+1.43,1.73,worldTime*.8));
-        vec2 slope=low.rb*.68+fine.gb*.46+tiny.rb*(.216+rain*.29)+rings*vec2(.67,-.71);
+        vec2 waves=low.rb*.68+fine.gb*.46+tiny.rb*(.216+rain*.29);
+        vec2 slope=waves+rings*vec2(.67,-.71);
         vec3 n=normalize(vec3(slope.x*.18,1.,slope.y*.19));
         float fresnel=pow(1.-max(0.,dot(n,v)),3.);
-        vec2 disturb=slope*vec2(.052,.18)*(.56+rain*.29)*clamp(8./d,.32,1.);
-        vec3 ref=reflectionAt(reflectMap,clamp(uv+disturb,.002,.998),.46+.11*fresnel+.76*rain).rgb;
+        vec2 scale=vec2(.052,.18)*(.56+rain*.29)*clamp(8./d,.32,1.);
+        float mip=reflectionMip(reflectMap,uv+waves*scale,.46+.11*fresnel+.76*rain);
+        vec3 ref=textureLod(reflectMap,clamp(uv+slope*scale,.002,.998),mip).rgb;
         vec3 light=pools(world)+sunlight(world,n);
         vec3 color=mix(vec3(.006,.028,.049),vec3(.029,.162,.168),daylight);
         color*=.57+.43*sky;

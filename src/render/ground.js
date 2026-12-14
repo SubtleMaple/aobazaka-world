@@ -119,12 +119,14 @@ export const noiseGL=`
 vec4 noise(vec2 p) {return texture2D(grain,(p+.5)/256.);}
 // Account for the texels spanned by the distorted reflection. Limit the
 // added blur to preserve rippled highlights on nearby wet surfaces.
-vec4 reflectionAt(sampler2D image,vec2 uv,float level){
+// Take derivatives only on continuous coordinates before adding rain
+// rings. The ring mask itself uses fwidth, so differentiating the final
+// distorted coordinate would require unsupported higher derivatives.
+float reflectionMip(sampler2D image,vec2 uv,float level){
   vec2 p=uv*vec2(textureSize(image,0));
   vec2 dx=dFdx(p),dy=dFdy(p);
   float radius2=max(dot(dx,dx),dot(dy,dy));
-  float mip=clamp(.5*log2(max(radius2,1.)),level,level+1.8);
-  return textureLod(image,uv,mip);
+  return clamp(.5*log2(max(radius2,1.)),level,level+1.8);
 }
 // A ripple belongs to a single cell. Implicit mip selection across
 // floor() boundaries can change its random phase as the viewer moves.
@@ -175,11 +177,6 @@ void main(){
  vec2 p=world.xz;
  vec2 pixel=max(fwidth(p),vec2(.0001));
  float x=p.x,z=p.y;
- if(x>${SEAM}.001)discard;
- for(int i=0;i<4;i++)if(region(p,wells[i]))discard;
- vec2 koi=(p-vec2(${POND[0]},${POND[1]}))/vec2(${POND[2]},${POND[3]});
- if(dot(koi,koi)<1.)discard;
- if(x>${RIVER[0]}.&&x<${RIVER[1]}.&&!(${CROSSINGS.slice(1,2).map(([a,b])=>'z>'+a+'&&z<'+b).join('||')}))discard;
  float range=length(world-cameraPosition);
  vec2 uv=clip.xy/clip.w*vec2(.5,-.5)+.5;
  vec3 n=noise(p*vec2(86.,115.)).rgb-.5;
@@ -193,6 +190,12 @@ void main(){
  float ao=texture2D(shadowAO,mapUv).r;
  float a=max(abs(x)-8.,max(z,-11.5-z));
  float rip=(1.-roof)*rain*wet*(circle(p,1.55,worldTime)+circle(p+3.1,2.13,worldTime*.83)*.55);
+ float mip=reflectionMip(refl,uv+disp*vec2(.27,.86)*mix(.9,.26,wet),mix(2.2,.64,wet));
+ if(x>${SEAM}.001)discard;
+ for(int i=0;i<4;i++)if(region(p,wells[i]))discard;
+ vec2 koi=(p-vec2(${POND[0]},${POND[1]}))/vec2(${POND[2]},${POND[3]});
+ if(dot(koi,koi)<1.)discard;
+ if(x>${RIVER[0]}.&&x<${RIVER[1]}.&&!(${CROSSINGS.slice(1,2).map(([a,b])=>'z>'+a+'&&z<'+b).join('||')}))discard;
  vec3 color;
  if(a<0.){
    vec2 f=p/.52;
@@ -200,7 +203,7 @@ void main(){
    vec3 base=vec3(.76,.654,.514)*(.85+tile*.075+.04*n.b);
    base*=1.-.2*joints(f,pixel/.52,.94,false);
    float lum=.78+.26*cos(1.96*x)*.44+.08*sin(z*2.44);
-   color=base*lum+reflectionAt(refl,clamp(uv+n.xy*.005,.001,.999),3.8).rgb*.16;
+   color=base*lum+textureLod(refl,clamp(uv+n.xy*.005,.001,.999),3.8).rgb*.16;
    color*=.35+.65*ao;
  }else{
    vec4 paint=texture2D(marks,mapUv);
@@ -265,7 +268,7 @@ void main(){
    base*=light*(.72+.62*n.x+.38*low+.39*grit.z);
    vec2 duv=(disp+vec2(rip*.023,-rip*.039))*vec2(.27,.86)*mix(.9,.26,wet);
    float fresnel=clamp(1.-cameraPosition.y/range,0.,1.);
-   vec3 ref=reflectionAt(refl,clamp(uv+duv,.001,.999),mix(2.2,.64,wet)).rgb;
+   vec3 ref=textureLod(refl,clamp(uv+duv,.001,.999),max(mip,mix(2.2,.64,wet))).rgb;
    float strength=(.20*humidity+.49*wet)*(.48+.52*fresnel)*(.98-.71*roof)*(.83+.61*grit.g);
    strength*=(1.-daylight*.38)*(1.-organic*.935);
    color=(.93-.48*wet)*base+ref*strength;
