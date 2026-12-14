@@ -1,7 +1,7 @@
 import * as T from 'three'
 import assert from 'node:assert/strict'
 import {Navigation} from '../src/player/navigation.js'
-import {COAST} from '../src/world/plan.js'
+import {COAST,EYE} from '../src/world/plan.js'
 import './geometry-canvas.mjs'
 import {metro} from '../src/places/metro/platform.js'
 
@@ -27,7 +27,7 @@ for(const section of ctx.subway.children){
       const a=vertex(i),b=vertex(i+1),c=vertex(i+2)
       if(new T.Triangle(a,b,c).getArea()<.0005)continue
       const box=new T.Box3().setFromPoints([a,b,c])
-      faces.push({a,b,c,box,center:box.getCenter(new T.Vector3())})
+      faces.push({mesh,a,b,c,box,center:box.getCenter(new T.Vector3())})
     }
   })
 }
@@ -44,11 +44,15 @@ function partition(list){
   return {box,left:partition(list.slice(0,mid)),right:partition(list.slice(mid))}
 }
 const tree=partition(faces)
-const ray=new T.Ray(),point=new T.Vector3()
+const ray=new T.Ray(),point=new T.Vector3(),visible=new Set()
 function blocked(node){
   if(!ray.intersectsBox(node.box))return false
   if(node.left)return blocked(node.left)||blocked(node.right)
-  for(const {a,b,c} of node.list)if(ray.intersectTriangle(a,b,c,true,point))return true
+  // Treat each ray as the centre of the view and use the larger of the
+  // two camera near distances. Hidden station sections cannot seal a hole.
+  for(const {mesh,a,b,c} of node.list){
+    if(visible.has(mesh)&&ray.intersectTriangle(a,b,c,true,point)&&point.distanceToSquared(ray.origin)>=.01)return true
+  }
   return false
 }
 
@@ -57,7 +61,7 @@ function blocked(node){
 const routes={
   A1:[[4.72,22.7,-2.8],[4.72,24.6,-3.13],[4.72,27.87,-3.13],[3.31,27.95,-3.13],
       [.22,27.95,-4.02],[-3.11,28.51,-5.195],[-2.92,30.21,-5.195],[.4,30.2,-6.42],
-      [1.8,30.2,-7.26],[12,32.2,-7.26],[3.1,32.23,-7.26]],
+      [1.8,30.2,-7.26],[12,32.77,-7.26],[3.1,32.23,-7.26]],
   A2:[[21.42,22.25,-2.78],[20.59,22.25,-3.13],[17,22.25,-3.13],[15,22.25,-3.78],
       [13.6,22.25,-4.6],[11.76,22.24,-4.98],[11.76,23.92,-5.29],[11.79,25.91,-6.59],
       [11.83,27.21,-7.26],[11.92,29.09,-7.26]],
@@ -74,7 +78,12 @@ for(const [route,points] of Object.entries(routes)){
     const floor=nav.level(x,z,hint)
     const label=route+' at '+x+', '+z
     assert.ok(Number.isFinite(floor),'Missing floor on '+label)
-    ray.origin.set(x,floor+1.585,z)
+    assert.ok(nav.canFit(x,z,floor,nav.radius,false),'Unplayable camera on '+label)
+    const feet=new T.Vector3(x,floor,z)
+    for(const update of ctx.update)update(0,0,feet)
+    visible.clear()
+    ctx.subway.traverseVisible(o=>{if(o.isMesh)visible.add(o)})
+    ray.origin.set(x,floor+EYE,z)
     // The first point lies inside a real street opening. Keep it open.
     if(step===0){
       ray.direction.set(0,1,0)
