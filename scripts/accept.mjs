@@ -30,8 +30,15 @@ const digest=async name=>createHash('sha256').update(await readFile(name)).diges
 const dist=await digest('dist/index.html')
 const reports={dist,results:[]}
 const selection=process.argv.slice(2)
-for(const [label,name,opts] of jobs){
- if(selection.length&&!selection.includes(label))continue
+const world=selection.length===1&&selection[0]==='--world'
+// A checkout of the playable world does not need the separately rendered
+// photo guide. Keep this report distinct from the archival release suite.
+const suite=world?[
+ ['placement','placement-test'],['shell','metro-shell-test'],['depth','depth-test'],
+ ['motion','depth-walk'],['keys','keys-test'],...jobs.filter(([label])=>label!=='guidebook')
+]:jobs.filter(([label])=>!selection.length||selection.includes(label))
+const report=world?'world':selection.length?'subset':'report'
+for(const [label,name,opts] of suite){
  const env={...process.env,...opts}
  const start=Date.now()
  console.log('Testing',label)
@@ -50,7 +57,7 @@ for(const [label,name,opts] of jobs){
    process.exitCode=1
  }
  if(await digest('dist/index.html')!==dist)throw Error('Build changed during tests')
- await writeFile(release+'/'+(selection.length?'subset':'report')+'.json',JSON.stringify(reports,null,2)+'\n')
+ await writeFile(release+'/'+report+'.json',JSON.stringify(reports,null,2)+'\n')
 }
 if(!reports.results.length)throw Error('No tests selected')
 

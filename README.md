@@ -99,6 +99,8 @@ npm run build
 npm run preview
 ```
 
+要试看当前分支的改动，请在本地构建后打开 `dist/index.html`。仓库内的 `docs/index.html` 保留上次发布的版本。
+
 GitHub Pages 使用 main 分支的 `docs/`。更新游戏时，构建并验证后用 `dist/index.html` 替换 `docs/index.html`，保留根目录的源码入口。
 
 开发入口是项目根目录的 `index.html`。本地双击根目录入口也会转到 `dist/index.html`，单文件携带时只取后者。开发服务器与预览默认只监听本机。游戏未加载外部图片、音频或字体。标牌和地图按本地字体绘制，缺少中日文字体的设备请安装可显示相应文字的系统字体。
@@ -122,7 +124,7 @@ GitHub Pages 使用 main 分支的 `docs/`。更新游戏时，构建并验证�
 
 ### 检查命令
 
-本地浏览器回归通过 Playwright 调用已安装的 Chrome。可通过环境变量 `BROWSER_CHANNEL` 选择其他已安装的 Chromium 通道。除 `npm test`、`npm run test:all` 外，运行分项测试与拍摄前请先构建。大部分脚本以断网模式直接打开本机 HTML。
+本地浏览器回归通过 Playwright 调用已安装的 Chrome。可通过环境变量 `BROWSER_CHANNEL` 选择其他已安装的 Chromium 通道。除 `npm test`、`npm run test:world`、`npm run test:all` 外，运行分项测试与拍摄前请先构建。大部分脚本以断网模式直接打开本机 HTML。
 
 | 命令 | 内容 |
 | --- | --- |
@@ -131,7 +133,7 @@ GitHub Pages 使用 main 分支的 `docs/`。更新游戏时，构建并验证�
 | `npm test` | 重新构建，检查场景摆放、网格细节、离线键鼠、触屏、手帖和下载 |
 | `npm run test:depth` | 在真实 WebGL 画布中改变招牌、底板的画距和先后顺序，分别测试当前浏览器与禁用反向深度扩展的情况，无需构建 |
 | `npm run test:depth-walk` | 在离线成品中按键往返 12 段路，在每个取样点保持时间和机位不动，只改变相等深度时的绘制规则，检查大面积变色、碰撞和回程偏差 |
-| `npm run test:placement` | 在源模型上复核长椅、蓝门、自行车、桥下路面、堤岸浪线和礁石碰撞，在 A1、A2、B1 向各方向发射射线，检查地铁是否漏出站外。无需构建或启动浏览器 |
+| `npm run test:placement` | 在源模型上复核长椅、蓝门、自行车、桥下路面、环形砖缝、堤岸浪线和礁石碰撞，在 A1、A2、B1 向各方向发射射线，检查地铁是否漏出站外。无需构建或启动浏览器 |
 | `npm run test:pairs` | 起点到 62 个分目标，加上 24 个主景点之间的 552 条有向步行路线 |
 | `npm run test:routes`、`npm run test:rail` | 五条导览、换乘，站台车门与两个方向的乘车测试 |
 | `npm run test:score` | 检查音符、小节和转场，在 `work/tests/score.wav` 生成 112 秒分轨测试录音，检查手帖、实时分轨输出和音量记忆 |
@@ -143,7 +145,8 @@ GitHub Pages 使用 main 分支的 `docs/`。更新游戏时，构建并验证�
 | `npm run test:replay` | 逐个试播章节，检查同步位置、时钟、里程及不同屏幕布局 |
 | `npm run test:trail` | 复查 576 条步行示意线的端点和投影，在五组视口试验高度图、跟随和底图切换 |
 | `npm run test:album` | 以五组屏幕尺寸检查图册、地图与浏览 |
-| `npm run test:all` | 从构建开始串行跑完整验收，含 614 条路线与帧率采样，耗时较长。结果写入 `work/`，不会覆盖交付的验收快照 |
+| `npm run test:world` | 构建并串行检查可玩世界，覆盖模型摆放、地铁、深度、按键、天气、614 条路线、互动、音频和帧率。结果写入 `work/accept/world.json`，无需相册导出文件 |
+| `npm run test:all` | 原交付版本的完整验收流程，包含独立图册检查。运行前需备齐 `renders/guide.html` 与相应图像。结果写入 `work/`，不会覆盖交付的验收快照 |
 | `npm run render:photos` | 输出场景照片、地图、拼图与图册，需 FFmpeg |
 | `npm run render:survey` | 从游戏世界取景，导出全镇日景、暮色、近景和投影数据，更新图册 |
 | `npm run render:paths` | 从走路导航和沿途地面高度重建 576 条步行示意线与离线图册，和同版路线验收结果比对 |
