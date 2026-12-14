@@ -61,6 +61,25 @@ try{
           }
         }
       }
+      // Shift a one-pixel fluorescent strip across all four phases of
+      // the bloom downsample. The halo must not alternate on and off.
+      if(pass.hdr){
+        const size=288,unit=20*Math.tan(camera.fov*Math.PI/360)/size
+        pass.resize(size,size)
+        wall.visible=false
+        sign.material.color.setRGB(4,4,4)
+        sign.scale.set(222*unit,unit,1)
+        const halo=[]
+        for(let row=0;row<4;row++){
+          sign.position.set(0,camera.position.y+(row+.5)*unit,-10)
+          pass.render()
+          gl.readPixels(size/2-8,size/2+row+4,16,16,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+          let sum=0
+          for(let i=0;i<pixels.length;i+=4)sum+=pixels[i]
+          halo.push(sum/256)
+        }
+        if(Math.min(...halo)<10||Math.max(...halo)-Math.min(...halo)>16)bad.push({halo})
+      }
       return {supported,reverse,checks,bad,error:gl.getError()}
     },fallback)
     await page.close()

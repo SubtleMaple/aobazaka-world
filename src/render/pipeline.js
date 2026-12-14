@@ -2,10 +2,19 @@ import * as T from 'three'
 
 const quadVS='varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}'
 const blurFS=`varying vec2 v; uniform sampler2D src; uniform vec2 stride; uniform float prefilter;
-vec3 sampleLight(vec2 q) {
+vec3 highlight(vec2 q) {
  vec3 s=texture2D(src,q).rgb;
- if(prefilter>.5) s*=smoothstep(.46,1.35,max(max(s.r,s.g),s.b));
+ s*=smoothstep(.46,1.35,max(max(s.r,s.g),s.b));
  return min(s,vec3(3.1));
+}
+vec3 sampleLight(vec2 q) {
+ if(prefilter<.5)return min(texture2D(src,q).rgb,vec3(3.1));
+ // The first target is one quarter of the source width and height.
+ // Cover all four rows and columns so a thin moving light cannot fall
+ // between taps. Apply the threshold before combining the samples.
+ vec2 d=1./vec2(textureSize(src,0));
+ vec2 e=vec2(d.x,-d.y);
+ return .25*(highlight(q-d)+highlight(q+d)+highlight(q-e)+highlight(q+e));
 }
 void main(){
  vec3 s=sampleLight(v)*.216;
