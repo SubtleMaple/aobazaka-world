@@ -331,9 +331,11 @@ function gangway(ctx,p){
     n.block(x,z,.719,.748,-.17,.741)
   }
   const plaque=badge('水ノ宮漁港','MIZUNOMIYA   /   FISHING PORT',blue,white,{ratio:3.729})
-  board(p,1.823,.497,u-2.193,2.001,-4.031,plaque,0,.488,true,navy)
-  cyl(p,.067,2.443,u-2.193,1.163,-4.09,navy,9)
-  n.rail(-2.193,-4.09,-2.193,-4.09,.084,.92,4.255)
+  // A bottom socket leaves both faces readable from the boardwalk.
+  board(p,1.823,.497,u-2.193,2.3,-4.031,plaque,0,.488,true,navy)
+  cyl(p,.067,2.085,u-2.193,1,-4.031,navy,9)
+  cyl(p,.084,.044,u-2.193,2.01,-4.031,steel,12)
+  n.rail(-2.193,-4.031,-2.193,-4.031,.067,-y-.043,2.043-y)
   lifeRing(p,u+2.687,1.077,-4.109)
   ctx.lamp(u,1.411,-5.721,'#ffe6bc',1.364,5.837,1.518)
 }
