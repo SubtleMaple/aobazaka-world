@@ -3,7 +3,7 @@ import * as T from 'three'
 import assert from 'node:assert/strict'
 import {Navigation} from '../src/player/navigation.js'
 import {inside} from '../src/world/plan.js'
-import {strand} from '../src/places/shore/plan.js'
+import {strand,beachY,WATER} from '../src/places/shore/plan.js'
 import {terrain} from '../src/places/shore/terrain.js'
 import {town} from '../src/districts/seven-rain/town.js'
 import {bus} from '../src/places/bus.js'
@@ -25,7 +25,19 @@ const ctx={root,nav,garden:scenery,land:scenery,climate:{state:{}},stone:noop,sc
 terrain(ctx)
 const rocks=[]
 const seats=[],doors=[],riverSurfaces=[]
+const rings=[
+  {x:7.778,z:28.711,y:.463,r:1.718,n:26,start:0,parts:[]},
+  {x:-7.246,z:48.978,y:.089,r:1.977,n:14,start:Math.PI/2,parts:[]},
+  {x:-7.246,z:48.978,y:.188,r:1.977,n:14,start:Math.PI/2,parts:[]}
+]
 function collect(node){
+  if(node.isMesh&&node.geometry.type==='BoxGeometry'){
+    const m=node.matrixWorld.elements
+    for(const ring of rings){
+      if(Math.abs(m[13]-ring.y)<.0001&&Math.abs(Math.hypot(m[12]-ring.x,m[14]-ring.z)-ring.r)<.0001)
+        ring.parts.push(node)
+    }
+  }
   if(node.name==='木製ベンチ')seats.push(node)
   if(node.name==='二丁目・通用口')doors.push(node)
 }
@@ -125,16 +137,48 @@ for(const x of [38.641,39.27,40.084])for(let z=-4.809;z<22.96;z+=.199){
   check(tops.length===1,'riverside surface count '+tops.length,new T.Vector3(x,y,z))
   tiles++
 }
+// Probe both the inner and outer ends of every joint. An untapered
+// block overlaps its neighbour on the inside and leaves a gap outside.
+const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,1)
+let joints=0
+for(const {x,y,z,r,n,start,parts} of rings){
+  assert.equal(parts.length,n)
+  for(let i=0;i<n;i++){
+    const angle=start+(i+.5)*2*Math.PI/n
+    const u=Math.sin(angle),v=Math.cos(angle)
+    for(const edge of [-.1,.1])for(const offset of [-.01,0,.01]){
+      const radius=(r+edge)/Math.cos(Math.PI/n)
+      down.ray.origin.set(x+radius*u+offset*v,y+.25,z+radius*v-offset*u)
+      const hits=down.intersectObjects(parts,false)
+      check(hits.length===(offset===0?0:1),'overlap or gap in the curb',down.ray.origin)
+    }
+    joints++
+  }
+}
 // The wave grid must transition from the raised strand to open water
 // inside the wet footing. A wider grid cell makes an exposed water ramp.
 const sea=root.getObjectByName('水ノ宮海岸 ・ 潮の満ち引き')
 const pos=sea.geometry.attributes.position
 const stride=sea.geometry.parameters.widthSegments+1
+const sand=root.getObjectByName('水ノ宮 ・ 白砂の浜')
 const walls=nav.blocks.filter(b=>b.label==='離岸堤')
 assert.equal(walls.length,2)
 for(const edge of strand){
   const wall=walls.find(w=>w.x0<edge&&edge<w.x1)
   assert.ok(wall)
+  // Beyond the wall, look horizontally through gaps in the armour at
+  // low tide. The sand must turn down into the sea, not end in mid-air.
+  const side=edge===strand[0]?-1:1
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(-side,0,0),.01,1.5)
+  let checks=0
+  for(let z=wall.z0-.073;z>wall.z0-9;z-=.19){
+    const shore=beachY(edge,z)
+    if(shore<WATER-.108)continue
+    ray.ray.origin.set(edge+side*1.15,(shore+WATER-.135)/2,z)
+    assert.ok(ray.intersectObject(sand,false).length,'Open sand edge at '+edge+', '+z)
+    checks++
+  }
+  assert.ok(checks>4)
   for(let i=0;i<pos.count;i+=stride){
     let last=-Infinity,covered=false
     for(let j=0;j<stride;j++){
@@ -157,7 +201,7 @@ for(const [x,z] of [[160.747,-19.717],[219.098,-18.491]]){
   const y=nav.level(x,z,-2.7,.33)
   check(Number.isFinite(y)&&nav.canFit(x,z,y,nav.radius,false),'blocked beach',new T.Vector3(x,y,z))
 }
-console.log({benches:seats.length,feet,bikes:bikes.length,doors:entrances.length,pavement:tiles,armour:armour.length})
+console.log({benches:seats.length,feet,bikes:bikes.length,doors:entrances.length,pavement:tiles,armour:armour.length,joints})
 assert.equal(rocks.length,52)
 assert.equal(armour.length,rocks.length)
 assert.equal(seats.length,40)

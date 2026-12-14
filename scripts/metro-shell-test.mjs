@@ -13,6 +13,23 @@ const ctx={
 metro(ctx)
 ctx.subway.updateMatrixWorld()
 
+// In both street shaders the open rectangle is also the navigation cut.
+// At the top tread a few millimetres of overlap used to put the pavement
+// at the same depth as the stairs. Check both sides across the clear width.
+assert.equal(nav.holes.length,3)
+for(const [x,z,dx,dz] of [[4.72,16.20,0,1],[27.90,22.25,-1,0],[COAST,10.225,0,1]]){
+  for(const side of [-.68,0,.68]){
+    const u=x-dz*side,v=z+dx*side
+    assert.ok(nav.ground(u-dx*.001,v-dz*.001),'Pavement ends too soon')
+    assert.ok(!nav.ground(u+dx*.001,v+dz*.001),'Pavement covers the first tread')
+    for(const t of [-.16,.01,.18]){
+      const X=u+t*dx,Z=v+t*dz,y=nav.level(X,Z,0)
+      assert.ok(Math.abs(y+Math.max(0,t)*1.565/2.79)<.002,'Incorrect threshold height')
+      assert.ok(nav.canFit(X,Z,y),'Obstructed threshold')
+    }
+  }
+}
+
 // Test with the train absent so it cannot hide an opening into the sky.
 // Skip decorative triangles smaller than 5 cm² and the extra distant LOD.
 const faces=[]
