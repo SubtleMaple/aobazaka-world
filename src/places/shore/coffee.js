@@ -95,7 +95,8 @@ function building(ctx,p,root,n){
       }
     }
     box(p,w,1.064,.182,u,3.212,0,beige)
-    for(const h of [.693,2.353,2.714,3.271])box(p,w,.079,.237,u,h,.021,h===2.353?jade:cacao)
+    // Return each trim into the jamb so the exposed end clears the masonry.
+    for(const h of [.693,2.353,2.714,3.271])box(p,w-.032,.079,.237,u,h,.021,h===2.353?jade:cacao)
     box(p,w,.12,.577,u,.693,-.081,walnut)
     mesh(p,new T.PlaneGeometry(w,1.987),u,1.693,-.013,pane)
     const count=Math.round(w/1.842)

@@ -206,11 +206,15 @@ function kiosk(ctx,p,n){
     cyl(q,.171,.021,0,.137,0,brass,14)
     cyl(q,.161,.022,0,.149,0,white,14)
     for(let j=0;j<10;j++){
-      const a=j*2.396,d=.029+.106*j/10
-      const slice=group(q,.878*d*Math.sin(a),.171+.004*r(),d*.826*Math.cos(a))
-      slice.rotation.y=a+.131
-      box(slice,.053,.03,.088,0,0,0,j%3===0?'#c54237':'#ef935c')
-      for(const u of [-1,1])box(slice,.057,.005,.005,0,.017,u*.017,beige).rotation.y=.28
+      // Place eight slices around the rim and a pair on the rice at the
+      // centre. The radial cut leaves room for the stripes on each slice.
+      const a=j*Math.PI/4+.21*i,rim=j<8
+      const u=rim?.106*Math.sin(a):(j===8?-.025:.025)
+      const v=rim?.106*Math.cos(a):0
+      const slice=group(q,u,.172+.003*r(),v)
+      slice.rotation.y=rim?a:0
+      box(slice,.047,.03,rim?.088:.069,0,0,0,j%3===0?'#c54237':'#ef935c')
+      for(const k of [-1,1])box(slice,.046,.005,.005,0,.017,k*.017,beige).rotation.y=.28
     }
   }
   for(const side of [-1,1]){
