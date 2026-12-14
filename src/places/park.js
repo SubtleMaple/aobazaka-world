@@ -293,6 +293,7 @@ function fountain(ctx,p){
 }
 export function bench(p,x,y,z,w=2.34,rotation=0){
   const g=group(p,x,y,z);g.rotation.y=rotation
+  g.name='木製ベンチ'
   // Seat faces +Z. Keep one end frame just inside each end of the boards.
   // The rear stiles run behind the sloped slats, never through their faces.
   const frameX=w/2-.105,lean=.037/.123
@@ -393,7 +394,7 @@ export function park(ctx){
   sandBox(ctx,p)
   springRide(ctx,p,-21.111,42.781,.316,teal,true)
   springRide(ctx,p,-22.761,43.055,-.781,ochre,false)
-  for(const [x,z,a] of [[-23.046,40.239,0],[-6.138,45.949,-HALF],[-7.746,51.973,Math.PI],[-25.168,46.75,HALF]]){
+  for(const [x,z,a] of [[-23.046,40.239,0],[-6.138,45.949,-HALF],[-7.746,51.973,Math.PI],[-25.342,45.926,HALF]]){
     bench(p,x,0,z,2.194,a)
     ctx.nav.block(x,z,Math.abs(a)===HALF?.594:2.253,Math.abs(a)===HALF?2.253:.594,-.131,1.064,'公園のベンチ')
   }
