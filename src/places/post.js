@@ -84,9 +84,9 @@ function vestibule(p,n){
   for(const x of [-2.429,0,2.429]){
     box(p,.639,.066,.264,x,2.837,1.111,light)
   }
-  box(p,8.191,1.119,.124,0,3.703,1.851,red)
-  panel(p,7.672,.873,0,3.756,1.916,emblem,0,0,.717)
-  box(p,8.419,.127,2.258,0,4.289,.868,charcoal)
+  box(p,8.191,1.119,.311,0,3.703,1.9595,red)
+  panel(p,7.672,.873,0,3.756,2.118,emblem,0,0,.717)
+  box(p,8.419,.127,2.442,0,4.289,.937,charcoal)
   box(p,8.368,.118,2.17,0,3.198,.796,white)
   box(p,2.233,2.748,.193,-.123,1.497,.064,charcoal)
   for(const s of [-1,1]){
@@ -182,8 +182,12 @@ export function postOffice(ctx){
   for(const u of [-2.394,.024,2.531]){
     const [a,b]=n.at(u,1.177);ctx.lamp(a,2.373,b,'#ffe1a5',1.21,3.83)
   }
-  for(const y of [4.219,5.122])box(p,.082,.094,1.945,-3.963,y,.925,charcoal)
-  board(p,1.107,1.191,-3.963,4.694,2.389,badge('〒','JP',red,white,{ratio:.926}),-HALF,.769,true)
+  // Carry the double-sided sign past the cornice on a pair of outriggers.
+  const bladeX=-3.697
+  box(p,.151,.863,.087,bladeX,4.828,.039,charcoal)
+  box(p,.102,.842,.108,bladeX,4.75,2.038,charcoal)
+  for(const y of [4.514,5.144])box(p,.082,.094,2.277,bladeX,y,1.151,charcoal)
+  board(p,1.107,1.191,bladeX,4.694,2.82,badge('〒','JP',red,white,{ratio:.926}),-HALF,.769,true)
   const [a,b]=n.at(x,z)
   ctx.actions.push({id:'post',x:a,z:b,y:.075,radius:2.05,hint:'制作风景明信片',tip:'青葉坂郵便局',run(){ctx.events.push({id:'post',x:a,y:1.167,z:b})}})
   freeze(p)
