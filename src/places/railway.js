@@ -21,6 +21,9 @@ function crossing(ctx,p,a,b,index){
   for(const s of [-1,1]){
     box(g,span-.012,.086,.134,0,6.482,2.207*s,shadow)
     box(g,span,.221,.302,0,6.553,2.207*s,old)
+    // Keep the rail sections in the same visibility batches as the deck.
+    box(g,span,.142,.122,0,railY-.123,s*railOffset,steel)
+    box(g,span,.052,head,0,railY-.026,s*railOffset,chrome)
     for(let k=0;k<4;k++){
       const x=span*((k+.5)/4-.5)
       box(g,span/4-.039,.662,.063,x,5.946,s*2.152,index%3===1?stone:mortar)
@@ -276,12 +279,6 @@ function local(ctx){
 }
 export function railway(ctx){
   const p=group(ctx.root);p.name='山手電鉄 ・ 翡翠川橋梁'
-  const length=piers.at(-1)-piers[0],middle=piers[0]+length*.5
-  for(const s of [-1,1]){
-    const z=zRail+s*railOffset
-    box(p,length,.151,.122,middle,6.703,z,steel)
-    box(p,length-.012,.052,head,middle,railY-.026,z,chrome)
-  }
   for(let i=0;i<piers.length;i++){
     const x=piers[i],next=piers[i+1]
     pier(p,x,i)
