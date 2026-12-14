@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {noiseGL} from './ground.js'
 import {random} from '../kit.js'
+import {atlasGL} from './depth.js'
 import {skyGL} from './lighting.js'
 
 export function wetGlass(grain,time,wet){
@@ -89,6 +90,7 @@ export function weather(scene,uniforms,covers){
   const curtain=new T.LineSegments(geo,new T.ShaderMaterial({
     uniforms,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
     vertexShader:`
+    ${atlasGL}
     attribute vec4 drop;uniform float worldTime,rain,daylight,umbrellaOpen;
     uniform sampler2D roofMap;uniform mat4 roofProject;
     varying float intensity;varying vec3 hue;
@@ -102,8 +104,8 @@ export function weather(scene,uniforms,covers){
         if((p.x>38.&&p.x<48.)||(p.x>96.&&p.z<5.))p.y=p.y*1.2-3.1;
       }else p.y=(1.-(1.-t)*(1.-t))*drop.w;
       float dist=distance(p,cameraPosition);
-      vec3 uv=(roofProject*vec4(p,1.)).xyz*.5+.5;
-      float openSky=float(uv.z-.00008<texture2D(roofMap,uv.xy).r);
+      vec3 uv=atlasCoords(roofProject,p);
+      float openSky=float(uv.z-.00008<atlasDepth(roofMap,uv.xy));
       if(drop.z>.5)openSky=1.;
       intensity=(.058+.121*d)*(1.-.76*drop.y)*smoothstep(.28,2.5,dist)*(1.-smoothstep(6.,19.8,dist));
       intensity*=mix(1.,.48,drop.z)*rain*openSky*(1.+.69*daylight);

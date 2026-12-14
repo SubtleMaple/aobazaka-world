@@ -21,7 +21,11 @@ uniform vec2 texel;
 uniform float nearPlane,farPlane;
 float distAt(vec2 q){
  float d=texture2D(depth,q).x;
- return nearPlane*farPlane/(farPlane-(farPlane-nearPlane)*d);
+ #ifdef USE_REVERSED_DEPTH_BUFFER
+   return nearPlane*farPlane/(nearPlane+(farPlane-nearPlane)*d);
+ #else
+   return nearPlane*farPlane/(farPlane-(farPlane-nearPlane)*d);
+ #endif
 }
 float occ(float d,float bias){
  return smoothstep(bias,bias+.034,d)*(1.-smoothstep(.045,.51,d));
@@ -55,13 +59,33 @@ void main(){
  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5;
  gl_FragColor.rgb+=grain*.013;
 }`
+export function createView(canvas,scene,climate){
+  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false,reversedDepthBuffer:true})
+  // On D24 a near plane of 10 cm preserves more distant detail and stays
+  // inside the player's 20.7 cm collision radius. With reversed D32F we
+  // can also keep the original close-up distance.
+  const near=renderer.capabilities.reversedDepthBuffer ? .039 : .10
+  const camera=new T.PerspectiveCamera(57,1,near,340)
+  return {renderer,camera,pass:pipeline(renderer,scene,camera,climate)}
+}
+
 export function pipeline(renderer,scene,camera,climate,quality=1) {
   const hdr=renderer.extensions.has('EXT_color_buffer_float')
   const fmt=hdr?T.HalfFloatType:T.UnsignedByteType
-  const depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
-  const base=new T.WebGLRenderTarget(1,1,{type:fmt,depthTexture,samples:quality>0?4:0})
-  const mirror=new T.WebGLRenderTarget(1,1,{type:fmt,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
-  const river=new T.WebGLRenderTarget(1,1,{type:fmt,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+  // Integer depth has uniform spacing, so reversing it alone cannot
+  // improve distant precision. Use D32F for each perspective view when
+  // EXT_clip_control is available. Keep conventional D24 on older devices.
+  const reverse=renderer.capabilities.reversedDepthBuffer
+  const depth=()=>new T.DepthTexture(1,1,reverse?T.FloatType:T.UnsignedIntType)
+  const gl=renderer.getContext()
+  const counts=type=>gl.getInternalformatParameter(gl.RENDERBUFFER,type,gl.SAMPLES)
+  const colors=counts(hdr?gl.RGBA16F:gl.RGBA8)
+  const depths=counts(reverse?gl.DEPTH_COMPONENT32F:gl.DEPTH_COMPONENT24)
+  const samples=quality>0 ? [4,2].find(n=>depths.includes(n)&&colors.includes(n))||0 : 0
+  const depthTexture=depth()
+  const base=new T.WebGLRenderTarget(1,1,{type:fmt,depthTexture,samples})
+  const reflection=()=>new T.WebGLRenderTarget(1,1,{type:fmt,depthTexture:depth(),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+  const mirror=reflection(),river=reflection()
   const eye=camera.clone()
   const waterEye=camera.clone()
   waterEye.layers.enable(2)

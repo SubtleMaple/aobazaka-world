@@ -1,6 +1,7 @@
 // Read the actual roof texture with the same depth equation as the rain
 // vertex shader. Compare the result with every named walk target and its
 // acoustic shelter, and sample light levels across districts and hours.
+import {atlasGL} from '../src/render/depth.js'
 import {open} from './session.mjs'
 import {writeFile} from 'node:fs/promises'
 import {places} from '../src/player/places.js'
@@ -10,7 +11,7 @@ const {page,browser,network,errors}=await open({width:752,height:423})
 try{
  const targets=places.flatMap(p=>p.points.map(([label,pt],i)=>[p.id+i,label,...pt]))
  const scenes=['first','yamada','glass','hill','metro','shrine','canal','seaStation','seaMetro','waveRock','dock','tramSide'].map(k=>[k,views[k]])
- const result=await page.evaluate(({targets,scenes})=>{
+ const result=await page.evaluate(({targets,scenes,atlasGL})=>{
    const q=window.qa,{world,sky,scene,camera,renderer}=q,{nav,ctx}=world
    const gl=renderer.getContext()
    const bad=[]
@@ -25,11 +26,12 @@ try{
    const shader=new curtain.material.constructor({
      uniforms:{roofProject,roofMap,mark:{value:marks}},side:2,depthWrite:false,depthTest:false,
      vertexShader:'void main(){gl_Position=vec4(uv*2.-1.,0.,1.);}',
-     fragmentShader:`uniform mat4 roofProject;uniform sampler2D roofMap;uniform vec3 mark[${count}];
+     fragmentShader:`${atlasGL}
+       uniform mat4 roofProject;uniform sampler2D roofMap;uniform vec3 mark[${count}];
        void main(){
          int i=int(mod(gl_FragCoord.x,${count}.));
-         vec3 uv=(roofProject*vec4(mark[i],1.)).xyz*.5+.5;
-         float openSky=float(uv.z-.00008<texture2D(roofMap,uv.xy).r);
+         vec3 uv=atlasCoords(roofProject,mark[i]);
+         float openSky=float(uv.z-.00008<atlasDepth(roofMap,uv.xy));
          gl_FragColor=vec4(openSky,1.,1.-openSky,1.);
        }`
    })
@@ -104,7 +106,7 @@ try{
    check(after.rain>after.wet&&after.wet>.15,'Wetting transition')
    check(gl.getError()===gl.NO_ERROR,'WebGL errors')
    return {roofs,exposed:outdoors.length,samples,transition,after,bad}
- },{targets,scenes})
+ },{targets,scenes,atlasGL})
  console.log('Roof points',result.roofs.length,'exposed',result.exposed,'readbacks',result.samples.length*scenes.length,result.bad)
  console.table(result.samples.map(o=>({hour:o.hour,weather:o.weather,...o.sites})))
  await writeFile('work/tests/weather.json',JSON.stringify({...result,errors,network},null,2))

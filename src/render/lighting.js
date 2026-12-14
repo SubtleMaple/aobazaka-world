@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {atlasGL} from './depth.js'
 import {COAST} from '../world/plan.js'
 
 export const skyGL=`
@@ -8,7 +9,7 @@ float sqr(float x){return x*x;}
 float lampFalloff(vec3 d){return 1./(1.+dot(d,d));}
 float fogAmount(float d){return 1.-exp(-sqr(d*fogDensity));}
 `
-export const lightGL=skyGL+`
+export const lightGL=skyGL+atlasGL+`
 uniform highp sampler3D lightField;
 uniform sampler2D roofMap,shadowMap;
 uniform mat4 shadowProject,roofProject;
@@ -18,17 +19,17 @@ vec3 pools(vec3 p){
   return texture(lightField,clamp(a,0.,1.)).rgb*(4.05-3.64*daylight);
 }
 float sheltered(vec3 p){
-  vec3 q=(roofProject*vec4(p,1.)).xyz*.5+.5;
-  return float(q.z-.00035>texture2D(roofMap,q.xy).x);
+  vec3 q=atlasCoords(roofProject,p);
+  return float(q.z-.00035>atlasDepth(roofMap,q.xy));
 }
 float shadeAt(vec3 p){
-  vec3 uv=(shadowProject*vec4(p,1.)).xyz*.5+.5;
+  vec3 uv=atlasCoords(shadowProject,p);
   vec2 f=fract(uv.xy/shadowPixel-.5);
   vec2 a=uv.xy-f*shadowPixel;
   vec2 u=vec2(shadowPixel.x,0.);
   float d=uv.z-.00021;
-  vec4 b=step(vec4(d),vec4(texture2D(shadowMap,a).r,texture2D(shadowMap,a+u).r,
-    texture2D(shadowMap,a+vec2(0.,shadowPixel.y)).r,texture2D(shadowMap,a+shadowPixel).r));
+  vec4 b=step(vec4(d),vec4(atlasDepth(shadowMap,a),atlasDepth(shadowMap,a+u),
+    atlasDepth(shadowMap,a+vec2(0.,shadowPixel.y)),atlasDepth(shadowMap,a+shadowPixel)));
   return mix(mix(b.x,b.y,f.x),mix(b.z,b.w,f.x),f.y);
 }
 float boxRegion(vec3 p,vec3 a,vec3 b,float fade){
@@ -129,7 +130,7 @@ vec3 lightSurface(vec3 albedo){
 }
 `
 
-export function lighting(uniforms){
+export function lighting(uniforms,reversedDepth=false){
   const cache=[new Map(),new Map(),new Map()]
   const glows=[]
   function convert(old,station){
@@ -141,6 +142,12 @@ export function lighting(uniforms){
       opacity:old.opacity,depthWrite:old.depthWrite,alphaTest:old.alphaTest,polygonOffset:old.polygonOffset,
       polygonOffsetFactor:old.polygonOffsetFactor,polygonOffsetUnits:old.polygonOffsetUnits,fog:false
     })
+    // On D24 two millimetres can quantise away on distant signboards.
+    // Bias only the printed layer, leaving its frame and glass untouched.
+    if(old.userData.decal&&!reversedDepth){
+      m.polygonOffset=true
+      m.polygonOffsetUnits=-2
+    }
     m.forceSinglePass=true
     const bright=old.emissive.getHex()!==0
     const warm=old.userData.night||old.isMeshLambertMaterial||old.userData.practical

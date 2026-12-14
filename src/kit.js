@@ -129,7 +129,7 @@ const decals=new Map()
 export function panel(p,w,h,x,y,z,t,ry=0,rx=0,emission=0) {
   const key=t.uuid+'-'+emission
   if(!decals.has(key))decals.set(key,new T.MeshStandardMaterial({
-    map:t,roughness:.46,metalness:.045,alphaTest:.38,
+    map:t,roughness:.46,metalness:.045,alphaTest:.38,userData:{decal:true},
     emissive:emission?0xffffff:0, emissiveMap:emission?t:null,emissiveIntensity:emission
   }))
   const m=mesh(p,new T.PlaneGeometry(w,h),x,y,z,decals.get(key))

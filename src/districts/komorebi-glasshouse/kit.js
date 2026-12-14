@@ -1,11 +1,10 @@
 import * as THREE from 'three'
+import {offsetOutline} from '../../render/depth.js'
 export {freeze as batch} from '../../render/bake.js'
 
 const solids = new Map()
 const ink = new THREE.LineBasicMaterial({color:0x3c3042, transparent:true, opacity:0.24, depthWrite:false})
-ink.onBeforeCompile = shader => {
-  shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n gl_Position.z -= 0.0000008 * gl_Position.w;')
-}
+ink.onBeforeCompile = offsetOutline
 
 export function group(parent, x=0, y=0, z=0) {
   const g = new THREE.Group()

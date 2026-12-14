@@ -116,7 +116,7 @@ export async function createModel(renderer,scene,pass,climate,progress){
   Object.assign(uni,atlas.uni,{lightField:{value:field.bake()}})
   // Moving birds are deliberately absent from the baked shadow atlas.
   gulls(ctx)
-  const light=lighting(uni)
+  const light=lighting(uni,renderer.capabilities.reversedDepthBuffer)
   light.apply(root);light.apply(subway,true)
   subway.traverse(o=>o.layers.set(1))
   floor(scene,pass.reflection,nav,uni,parkingLines)

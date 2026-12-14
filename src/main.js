@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {createModel} from './model.js'
 import {climate} from './world/climate.js'
-import {pipeline} from './render/pipeline.js'
+import {createView} from './render/pipeline.js'
 import {lookup} from './player/places.js'
 import {trip} from './player/trip.js'
 import {route} from './player/guide.js'
@@ -21,12 +21,10 @@ async function progress(p,label){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
 }
 async function start(){
-  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false})
   const scene=new T.Scene()
   scene.background=new T.Color('#263d70');scene.fog=new T.FogExp2('#354f85',.021)
-  const camera=new T.PerspectiveCamera(57,1,.039,340)
   const sky=climate()
-  const pass=pipeline(renderer,scene,camera,sky)
+  const {renderer,camera,pass}=createView(canvas,scene,sky)
   const world=await createModel(renderer,scene,pass,sky,progress)
   const handlers={}
   const travel=trip(world.nav,handlers,world.ctx)
