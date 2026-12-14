@@ -220,7 +220,7 @@ function hall(ctx,parent){
   const n=ctx.nav
   const p=group(parent,61,terrace,-33.496)
   box(p,9.436,.747,8.35,0,-.407,0,cedar)
-  box(p,10.117,.218,8.778,0,-.156,0,cedar)
+  box(p,10.061,.218,8.748,0,-.156,0,cedar)
   n.floor(61,-33.496,10.116,8.778,terrace,'wood')
   n.cover(61,-33.496,12.131,9.55,terrace+3.74,high-.11,'shrine')
   for(let i=0;i<34;i++){
@@ -312,16 +312,25 @@ function hall(ctx,parent){
   }
   for(const x of [-4.38,-2.33,0,2.33,4.38])ctx.lamp(61+x,terrace+2.17,-30.193,'#ffc175',1.22,3.83,1.22)
   // A physically separate set of timber steps leads to the offering box.
-  const a=-29.108,d=1.468
+  const a=-29.108,d=1.468,run=d/5,rise=terrace-high,z0=a+33.496
   for(let j=0;j<5;j++){
-    const h=(5-j)*.1484
-    box(p,4.297,h,.303,0,h/2-.742,a+33.496+d*(j+.5)/5,cedar)
-    box(p,4.375,.049,.302,0,h-.754,a+33.496+d*(j+.5)/5,deck)
+    const h=(5-j)*rise/5,z=z0+run*(j+.5)
+    box(p,4.297,h-.047,run,0,(h-.047)/2-rise,z,cedar)
+    box(p,4.375,.049,run+.017,0,h-rise-.0245,z+.007,deck)
   }
-  n.floor(61,a+d/2,4.39,d+.062,(x,z)=>high+.742*clamp(1.-(z-a)/d),'wood')
+  n.floor(61,a+d/2,4.39,d+.062,(x,z)=>high+rise*clamp(1.-(z-a)/d),'wood')
   for(const s of [-1,1]){
+    // Connect the landing post, intermediate tread and stone-footed
+    // newel. Both rails previously ended in the air at both ends.
+    const x=s*2.093
+    for(const [z,y,cap] of [[z0+d/2,-rise*2/5,.866-rise/2],[z0+d,-rise,.873-rise]]){
+      box(p,.116,cap-y,.116,x,(cap+y)/2,z,altar)
+      box(p,.146,.057,.143,x,cap,z,shade)
+      box(p,.158,.103,.155,x,y+.051,z,ink)
+    }
     for(const y of [.481,.804]){
-      rod(p,[s*2.093,y,a+33.496],[s*2.093,y-.73,a+33.496+d],.042,red,10)
+      rod(p,[x,y,4.191],[x,y,z0+.012],.042,red,10)
+      rod(p,[x,y,z0],[x,y-rise,z0+d],.042,red,10)
       box(p,2.769,.086,.087,3.465*s,y,4.191,red)
       box(p,.089,.083,8.246,4.81*s,y,.043,red)
     }
@@ -332,7 +341,7 @@ function hall(ctx,parent){
     n.block(61+s*4.93,-33.496,.303,8.68,high-.12,terrace+1,'社殿')
   }
   n.block(61,-37.745,10.111,.314,high-.132,terrace+1,'社殿')
-  for(const s of [-1,1])box(p,5.71,.111,.125,s*2.14,.75,-4.103,altar)
+  box(p,9.99,.111,.125,0,.75,-4.103,altar)
 }
 
 function stairYard(ctx,parent){
@@ -353,18 +362,21 @@ function stairYard(ctx,parent){
   for(let j=0;j<count;j++){
     const h=high*(count-j)/count
     const z=a+(j+.5)*tread
-    box(p,7.147,h,tread+.003,61,h*.5,z,j%2?aged:stone)
-    for(let k=-3;k<=3;k++)box(p,1.014,.064,tread+.008,61+k*1.02,h-.022,z+.005,tileColors[Math.floor(r()*6)])
+    box(p,6.678,h-.041,tread,61,(h-.041)*.5,z,j%2?aged:stone)
+    for(let k=-3;k<=3;k++){
+      const end=Math.abs(k)===3
+      box(p,end?.782:1.014,.064,tread+.008,61+(end?Math.sign(k)*2.944:k*1.02),h-.022,z+.005,tileColors[Math.floor(r()*6)])
+    }
   }
   n.floor(61,mid,7.19,run+.068,(x,z)=>high*clamp((b-z)/run),'stone')
   for(const s of [-1,1]){
     for(let j=0;j<12;j++){
       const h=high*(12-j)/12
       const z=a+(j+.5)*tread
-      box(p,.408,h+.093,tread+.004,61+s*3.543,(h+.093)/2,z,aged)
+      box(p,.408,h+.093,tread,61+s*3.543,(h+.093)/2,z,aged)
     }
     for(const [u,v] of [[.163,grey],[.219,stone]]){
-      beam(p,[61+s*3.52,high+u,a],[61+s*3.52,u,b],.411,.111,v)
+      beam(p,[61+s*3.52,high+u,a],[61+s*3.52,u,b],v===grey?.394:.431,.097,v)
     }
     n.rail(61+s*3.535,a,61+s*3.535,b,.205,-.16,high+.636,'参道の石段')
     for(let i=0;i<7;i++){
@@ -437,7 +449,10 @@ function basin(ctx,p){
   for(const s of [-1,1]){
     box(b,2.251,.236,.128,0,.881,-.183+s*.523,stone,.019)
     box(b,.119,.243,1.161,s*1.061,.881,-.183,stone,.02)
-    for(const u of [-.04,.202])rod(b,[-1.15,1.027,u],[1.15,1.027,u],.024,'#908c4e',8)
+  }
+  for(const u of [-.04,.202]){
+    rod(b,[-1.15,1.021,u],[1.15,1.021,u],.024,'#908c4e',8)
+    for(const s of [-1,1])box(b,.06,.039,.073,s*1.059,.999,u,stain)
   }
   panel(b,.74,.226,0,.866,.409,badge('手 水 舎','','#5c645b','#e7dcb1',{mincho:true}),0,0,.22)
   box(b,2.018,.035,.918,0,.912,-.185,metal('#629b9e',.12,.36))
@@ -504,14 +519,17 @@ function grove(ctx){
   for(const [x,z,h,name] of [
     [65.42,-5.676,8.45,'sakura'],[56.45,-8.484,6.49,'maple'],[55.27,-14.941,6.98,'green'],
     [51.914,-22.614,8.197,'sakura'],[70.946,-18.694,7.369,'maple'],[69.443,-10.317,8.734,'green'],
-    [68.526,-3.8,9.224,'green'],[57.848,-2.139,7.89,'green'],[71.89,-15.77,9.215,'green'],
+    [70.694,-6.753,6.84,'green'],[57.848,-2.139,7.89,'green'],[71.89,-15.77,9.215,'green'],
     [53.81,-24.128,7.06,'maple'],[68.514,-23.125,7.242,'sakura'],[66.998,-10.313,5.575,'green']
   ]){
     g.tree(x,z,h,name,0,2)
     ctx.land.disk(x,z,1.84,'garden')
     for(let i=0;i<10;i++){
       const t=i*2.4,d=1.89*r()
-      g.shrub(x+d*Math.cos(t),z+d*Math.sin(t),.516+r()*.651,.44+r()*.574)
+      const u=x+d*Math.cos(t),v=z+d*Math.sin(t)
+      // Maintain a clear strip along the house and its rear service door.
+      const atHouse=u>64.84&&u<73&&v> -4.415
+      g.shrub(u,atHouse?-4.415:v,.516+r()*.651,.44+r()*.574)
     }
   }
   for(let j=0;j<13;j++){
