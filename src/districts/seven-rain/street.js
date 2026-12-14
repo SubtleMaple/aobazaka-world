@@ -5,6 +5,9 @@ import {basic,luminous} from './store.js'
 const pi=Math.PI,metallic=metal('#a8b3c4',.39,.56),wire='#151524',white='#e1e5dc',black='#272637'
 const amber=basic('#ffa037',.81),lamp=basic('#c4faff',4),trafficYellow='#ffb823'
 
+// These three poles stand on level ground outside the bridge cheeks.
+// Share their anchors with the light field and the suspended spans.
+export const bridgePoles=[[28.69,4.785],[36.91,4.026],[35,14.973]]
 export function infrastructure(p,block,extra=null){
   const rng=random(585)
   const poleId=extra?.label||notice('青 葉 坂　2−16','#007363','#fff','Aobazaka   2-chome')
@@ -50,8 +53,8 @@ export function infrastructure(p,block,extra=null){
     }
   }
   const rows=extra?.rows||[
-    [[-41,5.38],[-24,5.38],[-9.23,5.38],[10.54,5.38],[29,5.38],[37,5.38]],
-    [[-40,13.67],[-15.521,13.67],[1.23,13.67],[19.46,13.67],[35,13.67]],
+    [[-41,5.38],[-24,5.38],[-9.23,5.38],[10.54,5.38],bridgePoles[0],bridgePoles[1]],
+    [[-40,13.67],[-15.521,13.67],[1.23,13.67],[19.46,13.67],bridgePoles[2]],
     [[10.54,-32.2],[10.54,-24],[10.54,-10.5],[10.54,5.38],[10.54,23],[10.54,44]],
     [[17.62,-33.7],[17.62,-21.7],[17.62,-.85],[17.62,17],[17.62,38]]
   ]
@@ -69,11 +72,13 @@ export function infrastructure(p,block,extra=null){
       // Tension the cross-street runs above the longer north-south spans.
       const span=Math.hypot(a-x,b-z)
       for(const [n,y] of heights.entries()){
+        const onPins=streetArm||(!extra&&bridgePoles.includes(row[j]))
         const sag=streetArm ? span*(flat ? .026 : .048)+rng()*.07 : .35+rng()*.56
         const offset=[.16,-.81,-.48,.81,-.81,-.48,.48,.81][n]
-        const dx=streetArm?pins[n%4]*Math.sin(ry)-.16*Math.cos(ry):flat?0:offset
-        const dz=streetArm?pins[n%4]*Math.cos(ry)+.16*Math.sin(ry):flat?offset:0
-        const pts=Array.from({length:6},(_,i)=>[a+dx+(x-a)*i/5,y-sag*(1-((i-2.5)/2.5)**2),b+dz+(z-b)*i/5])
+        const dx=onPins?pins[n%4]*Math.sin(ry)-.16*Math.cos(ry):flat?0:offset
+        const dz=onPins?pins[n%4]*Math.cos(ry)+.16*Math.sin(ry):flat?offset:0
+        const height=onPins?(n<4?6.17:7.85):y
+        const pts=Array.from({length:6},(_,i)=>[a+dx+(x-a)*i/5,height-sag*(1-((i-2.5)/2.5)**2),b+dz+(z-b)*i/5])
         cable(p,pts,n===0?.032:n===1?.021:.012,wire,10)
       }
     })
