@@ -31,17 +31,21 @@ function sector(p,inner,outer,a,b,h,d,color,n=3){
   return mesh(p,piece,0,h-d,0,color)
 }
 function fence(p,n,r,h,lo,hi,count,color,base=h-.19,thick=.04){
+  const post=a=>{
+    cyl(p,.048,1.159,...pt(a,r,h+.529),color,8)
+    cyl(p,.086,.104,...pt(a,r,h+.094),steel,8)
+  }
   for(let j=0;j<count;j++){
     const a=lo+(hi-lo)*j/count,b=lo+(hi-lo)*(j+1)/count
     for(const v of [.176,.561,1.041])rod(p,pt(a,r,h+v),pt(b,r,h+v),v>1?.047:.023,color,7)
-    cyl(p,.048,1.159,...pt(a,r,h+.529),color,8)
-    cyl(p,.086,.104,...pt(a,r,h+.094),steel,8)
+    post(a)
     n.rail(...xz(a,r),...xz(b,r),thick,base,h+1.1)
   }
+  if(hi-lo<tau-.001)post(hi)
 }
 function pier(ctx,p,n){
   const d=-4.39-z-4.604,v=4.604+d*.5
-  box(p,4.533,3.399,d,0,-1.751,v,'#697072')
+  box(p,4.533,3.399,d-.022,0,-1.751,v,'#697072')
   box(p,4.569,.271,d,0,-.157,v,cement)
   n.floor(0,v,4.52,d,0,'stone')
   for(let j=0;j<26;j++){
@@ -65,8 +69,8 @@ function pier(ctx,p,n){
         if(s===1&&i!==7)lifeRing(p,u-.236,1.192,b,-1,false)
       }
     }
-    for(const h of [.514,1.029])rod(p,[2.134*s,h,5.508],[2.134*s,h,v+d*.5],.041,brassBlue,8)
-    n.rail(2.134*s,5.503,2.134*s,v+d*.5,.089,-.49,1.16)
+    for(const h of [.514,1.029])rod(p,[2.134*s,h,5.381],[2.134*s,h,v+d*.5],.041,brassBlue,8)
+    n.rail(2.134*s,5.382,2.134*s,v+d*.5,.089,-.49,1.16)
     for(let j=0;j<17;j++){
       const b=6.11+j*1.805
       const o=mesh(p,new T.TorusGeometry(.39,.128,7,12),s*2.364,-1.326,b,M.rubber);o.rotation.y=HALF
@@ -85,7 +89,7 @@ function pier(ctx,p,n){
     text(c,'MIZUNOMIYA  LIGHTHOUSE',562,192,35,'#f5be73',574)
     text(c,'展 望 回 廊   ま で   64 段',563,282,38,white,591)
   })
-  for(const u of [1.16,2.172])cyl(p,.046,2.457,u,1.213,v+d*.5+.686,brassBlue,9)
+  for(const u of [1.16,2.172])cyl(p,.046,2.558,u,1.161,v+d*.5+.686,brassBlue,9)
   board(p,1.491,.578,1.666,2.247,v+d*.5+.732,sign,0,.513)
   n.block(1.656,v+d*.5+.699,1.132,.116,-.362,2.395)
   streetlamp(ctx,ctx.root,x-2.894,-3.852,2,1,3.217)
@@ -96,17 +100,21 @@ function drum(ctx,p,n){
     const t=j*A,g=group(p)
     g.rotation.y=t
     const entry=j<2||j===N-1
-    const slice=(from,to,m,d=.328,r=3.535)=>box(g,w+.097,to-from,d,0,(to+from)/2,r,m)
+    const openings=[]
+    const slice=(from,to,m,d=.328,r=3.535)=>box(g,w+(d<.3?.112:.097),to-from,d,0,(to+from)/2,r,m)
     const band=(u,v)=>{
-      for(const [h,H,tint] of [[-.188,.21,cement],[.21,3.72,white],[3.72,6.96,red],[6.96,9.421,white],[9.421,10.287,red]]){
-        const start=Math.max(u,h),end=Math.min(v,H)
+      for(const [h,cap,tint] of [[-.188,.21,cement],[.21,3.72,white],[3.72,6.96,red],[6.96,9.421,white],[9.421,H-.267,red]]){
+        const start=Math.max(u,h),end=Math.min(v,cap)
         if(end>start+.001)slice(start,end,tint)
       }
     }
     if([4,8,12,16,20,24,28].includes(j)){
-      let bottom=0
+      let bottom=-.062
       for(let k=0;k<2;k++){
         const h=.815+dy*(j+k*N)
+        // Windows and stair lights need the full height of their mounting wall.
+        if(h+1.398>H-.272)break
+        openings.push([h-.063,h+1.398])
         band(bottom,h)
         box(g,.762,.126,.521,0,h,3.582,pumice)
         box(g,.682,.112,.416,0,h+1.342,3.558,brassBlue)
@@ -122,15 +130,18 @@ function drum(ctx,p,n){
       slice(.063,.315,cement,.26,3.685)
       slice(.552,.653,pumice,.135,3.699)
     }
-    for(const high of [3.654,6.996,9.437])slice(high,high+.087,high===6.996?cherry:white,.109,3.739)
+    for(const high of [3.654,6.996,9.437]){
+      if(!openings.some(([a,b])=>a<high+.087&&b>high))slice(high,high+.087,high===6.996?cherry:white,.109,3.739)
+    }
     if(j%2===1){
       box(g,.17,.874,.119,0,9.764,3.741,cherry)
-      box(g,.227,.916,.153,0,9.737,4.079,cherry).rotation.x=.753
-      box(g,.217,.899,.105,0,9.792,4.027,red).rotation.x=.753
+      box(g,.227,1.257,.153,0,9.875,4.153,cherry).rotation.x=.753
+      box(g,.217,1.206,.105,0,9.948,4.084,red).rotation.x=.753
     }
     if(j%4===2){
       const h=dy*j+2.033
       for(const b of [h,h+H/2]){
+        if(b+.256>H-.272)continue
         cyl(g,.118,.428,0,b,3.217,warm,10)
         for(const q of [-1,1])cyl(g,.149,.063,0,b+q*.21,3.217,brassBlue,10)
         box(g,.09,.512,.144,0,b,3.337,brassBlue)
@@ -143,15 +154,16 @@ function drum(ctx,p,n){
   for(const s of [-1,1]){
     box(p,.113,2.923,.482,s*.989,1.47,3.498,red)
     box(p,.21,3.097,.131,s*1.091,1.532,3.679,cherry)
-    box(p,.223,.43,.19,s*1.085,2.198,3.811,warm,.021)
+    box(p,.218,.43,.19,s*1.085,2.198,3.811,warm,.021)
     for(let k=0;k<4;k++)box(p,.227,.031,.201,s*1.085,2.014+k*.126,3.826,ink)
     n.block(s*1.048,3.462,.189,.465,-.25,2.977)
     ctx.lamp(x+s*1.23,y+2.175,z+4.121,'#ffd09b',.914,4.384,1.137)
   }
   box(p,2.644,.142,1.067,0,2.881,3.914,brassBlue)
-  box(p,2.697,.046,1.112,0,2.987,3.911,red)
+  box(p,2.697,.055,1.112,0,2.977,3.911,red)
+  for(const u of [-.669,.669])box(p,.068,.326,.251,u,3.321,3.682,brassBlue)
   board(p,1.962,.534,0,3.342,3.817,badge('水ノ宮灯台','MIZUNOMIYA   /   1958',ink,'#ecbd69',{mincho:true,ratio:3.71}),0,.592,false,brass,.057)
-  board(p,1.397,.462,0,1.521,1.545,badge('展望回廊  →','OBSERVATION DECK',turquoise,white,{ratio:3.1}),0,.639)
+  board(p,1.397,.462,0,1.692,1.545,badge('展望回廊  →','OBSERVATION DECK',turquoise,white,{ratio:3.1}),0,.639)
   ctx.lamp(x,2.146,z+2.532,'#ffe0af',.86,4.533)
   n.cover(0,0,6.75,6.75,H-.16,-.287,'tower')
 }
@@ -171,21 +183,27 @@ function helix(ctx,p,n){
     n.rail(...xz(t,1.617),...xz(t+A,1.617),.048,-.1,H+1.9)
     if(j%4===0){
       cyl(p,.074,H,...pt(t,1.511,H*.5),brassBlue,8)
-      for(let l=0;l<2;l++)cyl(p,.098,.134,...pt(t,1.514,dy*(j+l*N)+2.678),brass,10)
+      for(let l=0;l<2;l++){
+        const h=dy*(j+l*N)+2.678
+        if(h+.067<H)cyl(p,.098,.134,...pt(t,1.514,h),brass,10)
+      }
     }
   }
   for(let i=0;i<64;i++){
     const t=i*A,h=(i+1)*dy
-    sector(p,1.49,3.426,t,t+A+.0003,h,.216,i%2?'#aba99e':'#bdb8a8')
-    sector(p,1.643,3.345,t,t+.023,h+.005,.032,i%8?white:'#f6b342',1)
-    for(const r of [1.766,3.19])sector(p,r,r+.033,t,t+A,h+.005,.015,brassBlue,2)
-    if(i%2===0)cyl(p,.041,.985,...pt(t+.046,1.668,h+.392),brassBlue,8)
+    sector(p,1.49,i===63?3.345:3.426,t,t+A,h,.216,i%2?'#aba99e':'#bdb8a8')
+    // Project the nosing over the riser and stop the side inlays at its rear.
+    sector(p,1.643,3.345,t-.004,t+.023,h+.007,.032,i%8?white:'#f6b342',1)
+    for(const r of [1.766,3.19])sector(p,r,r+.033,t+.023,t+A-.001,h+.005,.015,brassBlue,2)
+    if(i%2===0)cyl(p,.041,.943,...pt(t+.046,1.668,h+.368),brassBlue,8)
     rod(p,pt(t,1.671,h+.804),pt(t+A,1.671,h+.804+dy),.041,brass,8)
     if(i%8===4){
       const g=group(p);g.rotation.y=t
-      board(g,.517,.529,0,h+1.573,1.566,badge(String(i).padStart(2,'0'),'/ 64',brassBlue,white,{ratio:1}),0,.326,false,brass,.033)
+      box(g,.182,.337,.166,0,h+1.573,1.52,brassBlue)
+      board(g,.517,.529,0,h+1.573,1.608,badge(String(i).padStart(2,'0'),'/ 64',brassBlue,white,{ratio:1}),0,.326,false,brass,.033)
     }
   }
+  cyl(p,.041,.995,0,H+.482,1.671,brassBlue,8)
   const start=-.569
   n.rail(...xz(start,1.583),...xz(start,3.437),.064,-.155,2.443)
   const no=group(p);no.rotation.y=start
@@ -206,7 +224,7 @@ function platform(ctx,p,n){
     sector(p,5.504,5.557,t,t+A-.018,.006,.021,red,3)
     if(j%6!==4)continue
     cyl(p,.085,1.322,...pt(t,5.691,.659),ink,8)
-    cyl(p,.166,.401,...pt(t,5.691,1.527),warm,10)
+    cyl(p,.166,.425,...pt(t,5.691,1.527),warm,10)
     cyl(p,.19,.043,...pt(t,5.691,1.756),ink,10)
     const [u,v]=xz(t,5.461)
     ctx.lamp(x+u,y+1.552,z+v,'#ffdfac',1.22,5.16,1.367)
@@ -215,7 +233,7 @@ function platform(ctx,p,n){
   // opening above the last half turn is kept clear for headroom.
   sector(p,3.334,4.831,0,tau,H,.272,red,64)
   sector(p,3.345,4.719,0,tau,H+.004,.137,pumice,64)
-  sector(p,1.481,3.35,0,pi,H,.237,pumice,36)
+  sector(p,1.481,3.345,0,pi,H+.004,.237,pumice,32)
   n.floor(0,0,9.851,9.851,(u,v)=>{
     const r=Math.hypot(u,v)
     return r<4.84&&(r>=3.334||u>=0)?H:-Infinity
@@ -225,7 +243,7 @@ function platform(ctx,p,n){
   const rail=group(p);rail.rotation.y=pi
   for(const h of [.208,.601,1.033])rod(rail,[0,H+h,1.51],[0,H+h,3.334],.038,red,8)
   n.rail(0,-1.51,0,-3.333,.063,H-.184,H+1.132)
-  for(const r of [1.684,2.514,3.341])cyl(p,.047,1.101,0,H+.55,-r,red,8)
+  for(const r of [1.684,2.514])cyl(p,.047,1.101,0,H+.55,-r,red,8)
   for(let j=0;j<12;j++){
     const a=j*tau/12,[u,v]=xz(a,4.626)
     cyl(p,.066,.726,u,H+.36,v,red,7)
