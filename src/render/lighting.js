@@ -22,14 +22,16 @@ float sheltered(vec3 p){
   vec3 q=atlasCoords(roofProject,p);
   return float(q.z-.00035>atlasDepth(roofMap,q.xy));
 }
-float shadeAt(vec3 p){
-  vec3 uv=atlasCoords(shadowProject,p);
-  vec2 f=fract(uv.xy/shadowPixel-.5);
-  vec2 a=uv.xy-f*shadowPixel;
-  vec2 u=vec2(shadowPixel.x,0.);
-  float d=uv.z-.00021;
-  vec4 b=step(vec4(d),vec4(atlasDepth(shadowMap,a),atlasDepth(shadowMap,a+u),
-    atlasDepth(shadowMap,a+vec2(0.,shadowPixel.y)),atlasDepth(shadowMap,a+shadowPixel)));
+// Interpolate visibility after the depth comparisons. A single nearest
+// roof sample draws a sawtooth across sloping walls and boulders. Rain
+// still uses the hard roof boundary in sheltered() above.
+float visibilityAt(sampler2D field,vec3 uv,vec2 texel,float bias,float feather){
+  vec2 f=fract(uv.xy/texel-.5);
+  vec2 a=uv.xy-f*texel;
+  vec4 layers=vec4(atlasDepth(field,a),atlasDepth(field,a+vec2(texel.x,0.)),
+    atlasDepth(field,a+vec2(0.,texel.y)),atlasDepth(field,a+texel));
+  float d=uv.z-bias;
+  vec4 b=smoothstep(vec4(d-feather),vec4(d+feather),layers);
   return mix(mix(b.x,b.y,f.x),mix(b.z,b.w,f.x),f.y);
 }
 float boxRegion(vec3 p,vec3 a,vec3 b,float fade){
@@ -39,10 +41,11 @@ float boxRegion(vec3 p,vec3 a,vec3 b,float fade){
 vec3 sunlight(vec3 p,vec3 n){
   float facing=dot(n,normalize(vec3(-.56,.88,.505)));
   float stepLight=.45*smoothstep(-.085,.065,facing)+.35*smoothstep(.41,.48,facing)+.2*max(0.,facing);
-  float s=shadeAt(p+.025*n);
+  float s=visibilityAt(shadowMap,atlasCoords(shadowProject,p+.025*n),shadowPixel,.00021,.000065);
   float up=clamp(.42+.56*n.y,0.,1.);
   vec3 ambient=mix(groundFill,skyFill,up)*(.68+.32*up);
-  ambient*=1.-.39*sheltered(p+.05*n);
+  float openSky=visibilityAt(roofMap,atlasCoords(roofProject,p+.05*n),1./vec2(textureSize(roofMap,0)),.00035,.00033);
+  ambient*=.61+.39*openSky;
   ambient+=vec3(.038,.035,.023)*daylight*clamp(1.-p.y/5.,0.,1.);
   ambient+=sunHue*(.055+.83*daylight)*(1.-clouds*.74)*stepLight*s;
   ambient+=sunHue*(.025+.26*daylight)*(.12+.88*max(0.,dot(n,vec3(.39,.71,.56))));
