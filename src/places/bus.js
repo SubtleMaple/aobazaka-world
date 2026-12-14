@@ -242,26 +242,36 @@ function furnishings(ctx,p,n){
     n.block((a+b)/2,s*.743,b-a+.55,.628,.288,1.741)
   }
   n.block(-2.983,-.691,1.724,.813,.193,2.327)
-  box(p,1.54,.149,.837,-3.049,.428,-.674,ink,.049)
-  seat(p,-2.862,.502,-.693)
-  box(p,.537,.617,.742,-3.632,.808,-.632,ink,.047)
-  box(p,.493,.216,.547,-3.656,1.236,-.536,rim,.018)
-  const steering=group(p,-3.372,1.398,-.537);steering.rotation.set(HALF,-.534,0)
+  // Overhang the dash from the bulkhead, leaving a footwell and a clear
+  // centre line from the driver's seat to the wheel and pedals.
+  const axis=-.684
+  box(p,1.54,.149,.694,-3.049,.428,-.696,ink,.037)
+  seat(p,-2.77,.502,axis)
+  box(p,.188,.644,.706,-3.782,.817,axis,ink,.033)
+  box(p,.404,.227,.708,-3.681,1.208,axis,rim,.029)
+  box(p,.031,.156,.431,-3.478,1.223,axis,ink,.012)
+  for(const i of [-1,1]){
+    const z=axis+i*.108
+    rod(p,[-3.694,.737,z],[-3.532,.606,z],.018,rim,7)
+    box(p,.038,.138,i<0?.083:.123,-3.52,.602,z,rubber,.009).rotation.z=.473
+    for(const y of [-.041,0,.041])box(p,.012,.01,i<0?.074:.114,-3.5-y*.511,.609+y,z,rim).rotation.z=.473
+  }
+  const steering=group(p,-3.28,1.416,axis);steering.rotation.set(-HALF,.713,0)
   mesh(steering,new T.TorusGeometry(.201,.024,7,25),0,0,0,dark)
   for(let k=0;k<3;k++)rod(steering,[0,0,0],[.196*Math.cos(k*2.094),.196*Math.sin(k*2.094),0],.012,ink,6)
   cyl(steering,.059,.029,0,0,0,rim).rotation.x=HALF
-  for(let i=0;i<3;i++)box(p,.034,.027,.043,-3.61,1.356,-.411-i*.061,i===1?tail:blink)
-  rod(p,[-3.669,1.092,-.522],[-3.372,1.398,-.537],.039,dark)
+  for(let i=0;i<3;i++)box(p,.034,.027,.043,-3.61,1.331,-.411-i*.061,i===1?tail:blink)
+  rod(p,[-3.565,1.086,axis],[-3.28,1.416,axis],.039,dark)
   box(p,.051,1.496,1.023,-2.139,1.181,-.594,rim)
   box(p,.021,.611,1.004,-2.135,2.189,-.595,glassColor)
   rod(p,[-2.128,.479,-.109],[-2.128,2.473,-.109],.031,chrome)
-  const c=group(p,-2.832,.362,-.184)
-  box(c,.562,.866,.332,0,.414,0,'#576674',.041)
-  box(c,.588,.148,.392,0,.914,0,green,.027)
-  box(c,.217,.032,.272,-.144,1.001,0,ink)
-  box(c,.149,.051,.141,.133,1.001,0,yellow)
-  board(c,.259,.219,.111,.743,.198,badge('IC','タッチ',blue,ivory,{ratio:1.429}),0,.427)
-  n.block(-2.83,-.184,.603,.404,.36,1.484)
+  const c=group(p,-2.648,.362,-.151)
+  box(c,.451,.855,.27,0,.426,0,'#576674',.031)
+  box(c,.494,.148,.317,0,.914,0,green,.022)
+  box(c,.192,.032,.228,-.112,1.001,0,ink)
+  box(c,.139,.051,.131,.105,1.001,0,yellow)
+  board(c,.259,.219,.065,.708,.171,badge('IC','タッチ',blue,ivory,{ratio:1.429}),0,.427)
+  n.block(-2.648,-.125,.505,.393,.36,1.408)
   // Guard rails, straps with separate loops, route board and rear adverts.
   for(const s of [-1,1]){
     rod(p,[-2.141,2.464,.522*s],[3.601,2.464,.522*s],.026,chrome,10)
