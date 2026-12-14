@@ -432,12 +432,18 @@ function signs(ctx,p,n){
   }
   for(const x of [-.112,1.962])box(p,.046,.055,.549,x,2.63,.276,stile)
   for(const x of [-3.565,.105])box(p,.044,.06,.454,x,2.671,.229,stile)
-  box(p,6.888,.085,.121,0,2.795,.804,cedar)
+  const railY=2.795
+  box(p,6.888,.085,.121,0,railY,.804,cedar)
   noren(p,doorX,2.571,.51,1.987,.668,4,clothArt('らぁ麺','麺　処　月 見 屋','#96291d','#ffe4b5',false))
   noren(p,-1.728,2.612,.419,3.584,.478,6,clothArt('中華そば','青 葉 坂','#79241d','#ffedc2'))
-  chochin(p,-3.264,1.97,.837,.617,'中華そば',false,.362)
-  chochin(p,3.291,2.044,.838,.487,'餃子',true,.384)
-  for(let j=0;j<5;j++)chochin(p,-2.579+.576*j,2.023,.762,.256,['麺','月','見','屋','酒'][j],j%2,.579)
+  // The pavement is open right up to the planters. Keep every lantern
+  // above 1.92 m and take its cord back to the same timber rail.
+  function hang(x,y,z,size,word,pale){
+    chochin(p,x,y,z,size,word,pale,railY-y-.753*size)
+  }
+  hang(-3.264,2.306,.837,.518,'中華そば',false)
+  hang(3.291,2.311,.838,.487,'餃子',true)
+  for(let j=0;j<5;j++)hang(-2.579+.576*j,2.153,.762,.256,['麺','月','見','屋','酒'][j],j%2)
   const board0=group(p,-.518,0,1.063);board0.rotation.y=-.183
   for(const f of [-1,1]){
     for(const s of [-1,1])box(board0,.046,1.141,.06,(s>0?.473:.421)*f,.556,.126*s,cedar).rotation.x=-s*.197
@@ -465,7 +471,7 @@ export function ramen(ctx){
   order(inner,n);kitchen(inner,n);seating(inner,n)
   for(const v of [-2.054,-2.999])steam(ctx,inner,-3.32,1.559,v,.612)
   for(const v of [-2.788,-5.23])steam(ctx,inner,-.945,1.173,v,.279)
-  for(const [u,h,v,k,r] of [[0,1.295,-1.281,1.83,5.026],[-.43,1.879,-4.113,2.33,5.095],[-.29,1.862,-6.756,1.716,3.549],[2.652,1.859,-1.419,1.12,3.806],[2.652,1.859,-4.797,1.573,4.221],[-3.417,2.002,-3.076,1.313,3.824],[-2.777,1.803,.938,2.29,4.385],[1.826,1.856,1.012,1.92,4.38],[-.773,3.898,1.781,1.61,3.449]]){
+  for(const [u,h,v,k,r] of [[0,1.295,-1.281,1.83,5.026],[-.43,1.879,-4.113,2.33,5.095],[-.29,1.862,-6.756,1.716,3.549],[2.652,1.859,-1.419,1.12,3.806],[2.652,1.859,-4.797,1.573,4.221],[-3.417,2.002,-3.076,1.313,3.824],[-2.777,2.113,.938,2.29,4.385],[1.826,2.104,1.012,1.92,4.38],[-.773,3.898,1.781,1.61,3.449]]){
     ctx.lamp(x+u,h,z+v,v>0?'#ffab51':'#ffda98',k*(v>0?.706:.66),r,1.36)
   }
   freeze(p);freeze(inner)
