@@ -123,7 +123,21 @@ function foreshore(ctx){
   },'sand')
 }
 function ocean(ctx){
-  const sea=mesh(ctx.root,new T.PlaneGeometry(316,219,224,165),246,WATER,-104.951,new T.ShaderMaterial({
+  // Put one column of the wave mesh on each side of both sand edges.
+  // The change in water height then happens under the breakwaters, not
+  // across a whole ocean cell (1.41 m) on the open-water side.
+  const cx=246,width=316,cols=224,rows=165
+  const surface=new T.PlaneGeometry(width,219,cols,rows)
+  const [lo,hi]=strand
+  for(const [edge,left,right] of [[lo,lo-.04,lo+.245],[hi,hi-.22,hi+.04]]){
+    const col=Math.floor(((edge-cx)/width+.5)*cols)
+    for(let row=0;row<=rows;row++){
+      const k=row*(cols+1)+col
+      surface.attributes.position.setX(k,left-cx)
+      surface.attributes.position.setX(k+1,right-cx)
+    }
+  }
+  const sea=mesh(ctx.root,surface,cx,WATER,-104.951,new T.ShaderMaterial({
     uniforms:ctx.uni,
     vertexShader:`varying vec3 world;varying vec4 clip;uniform float worldTime;
       void main(){
@@ -136,8 +150,11 @@ function ocean(ctx){
         // against the same run-up function as the dark wet band below.
         float line=22.71+2.061*cos(p.x*.176)+1.317*sin(p.x*.329);
         float sand=-1.896+1.084*(p.y+4.5)/(line-4.5);
-        float shore=smoothstep(155.,157.,p.x)*(1.-smoothstep(223.,225.,p.x));
-        world.y=mix(world.y,max(world.y,sand+.018),shore);
+        // Run-up extends at most 1.59 m inland. Leave another two grid
+        // rows for interpolation without lifting the sea up to the road.
+        float onSand=step(${lo}.,p.x)*(1.-step(${hi}.,p.x));
+        float crest=onSand*(1.-smoothstep(4.,6.,p.y+line));
+        world.y=mix(world.y,max(world.y,sand+.018),crest);
         clip=projectionMatrix*viewMatrix*vec4(world,1.);
         gl_Position=clip;
       }`,
@@ -145,7 +162,7 @@ function ocean(ctx){
       void main(){
         vec2 p=world.xz;
         float d=distance(cameraPosition,world);
-        float strand=smoothstep(157.86,158.28,p.x)*(1.-smoothstep(221.71,222.091,p.x));
+        float strand=smoothstep(${lo}.,${lo+.28},p.x)*(1.-smoothstep(${hi-.28},${hi}.,p.x));
         float reach=foamZ(p.x);
         float surf=reach-p.y;
         vec2 q=p+vec2(.291*worldTime,-.742*worldTime);
@@ -167,7 +184,7 @@ function ocean(ctx){
         water*=sky*(1.+.551*froth+.13*Sw.b);
         vec2 scale=vec2(.09,.17)*(.294+.764*clamp(11./d,.04,1.));
         float mip=reflectionMip(reflectMap,screen()+waves*scale,.43+.73*fres+.76*rain);
-        if(p.x<89.||p.y>edge(p.x)+.097||(strand>.1&&rim<0.))discard;
+        if(p.x<89.||p.y>edge(p.x)+.097||(p.x>${lo}.&&p.x<${hi}.&&rim<0.))discard;
         vec3 reflected=textureLod(reflectMap,clamp(screen()+shift*scale,.002,.998),mip).rgb;
         float show=(1.-smoothstep(14.,19.,cameraPosition.z))*smoothstep(91.,100.,cameraPosition.x);
         vec3 hue=mix(horizon,zenith,.16);
