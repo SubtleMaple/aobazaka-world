@@ -5,6 +5,20 @@ import {board,practical,rectangle,text,line,arrow} from './graphics.js'
 const charcoal='#31383a',lead=metal('#68797c',.431,.386),green='#325952'
 const granite='#8f8e87',ivory='#dedbc9',black='#282e37',yellow='#e4b032'
 const signal=practical('#ffd266',1.096),lit=practical('#fff6d8',1.51),cool=practical('#dbf0fc',1.221)
+// Each block meets the next on a radial joint of constant width. A ring
+// made of rectangles leaves triangular gaps or overlapping horizontal faces.
+export function curbBlock(count,radius,height,depth,joint){
+  const geo=new T.BoxGeometry(1,height,depth)
+  const pos=geo.attributes.position
+  const angle=Math.PI/count,slope=Math.tan(angle),gap=joint/Math.cos(angle)
+  for(let i=0;i<pos.count;i++){
+    const width=2*(radius+pos.getZ(i))*slope-gap
+    pos.setX(i,pos.getX(i)*width)
+  }
+  geo.computeVertexNormals()
+  return geo
+}
+
 const grilles=new Map()
 function chain(h,w,color){
   const key=h+'|'+w+'|'+color

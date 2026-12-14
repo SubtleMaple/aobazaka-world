@@ -2,7 +2,7 @@ import * as T from 'three'
 import {box,group,cyl,mesh,rod,paint,panel,cable,freeze,random,HALF,metal} from '../kit.js'
 import {glass,board,badge,text,circle,rectangle,line,practical,travelPrint} from '../world/graphics.js'
 import {clockFace} from '../world/clocks.js'
-import {streetlamp,directions} from '../world/streetkit.js'
+import {streetlamp,directions,curbBlock} from '../world/streetkit.js'
 import {wood,oldGold,brass,beam} from '../world/joinery.js'
 import {pot} from '../world/shopkit.js'
 import {geography,mapFace} from '../world/mapart.js'
@@ -168,9 +168,10 @@ function fountain(ctx,p){
   cyl(g,1.614,.021,0,.487,0,'#45939b',39)
   const lens=glass('#b6dddd',.294)
   cyl(g,1.602,.012,0,.508,0,lens,40)
-  for(let i=0;i<26;i++){
-    const e=group(g);e.rotation.y=i*Math.PI*2/26
-    box(e,.429,.089,.252,0,.463,1.718,i%3?tile:stone)
+  const count=26,radius=1.718,curb=curbBlock(count,radius,.089,.252,.006)
+  for(let i=0;i<count;i++){
+    const e=group(g);e.rotation.y=i*Math.PI*2/count
+    mesh(e,curb,0,.463,radius,i%3?tile:stone)
   }
   for(let i=0;i<3;i++)cyl(g,.556-i*.114,.274,0,.588+.267*i,0,i%2?stone:slate,11)
   cyl(g,.477,.103,0,1.291,0,stone,12)

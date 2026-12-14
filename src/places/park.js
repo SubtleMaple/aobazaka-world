@@ -3,6 +3,7 @@ import {box,group,cyl,mesh,rod,cable,paint,freeze,random,HALF,metal} from '../ki
 import {beam,wood,quilt} from '../world/joinery.js'
 import {text,circle,rectangle,board,practical} from '../world/graphics.js'
 import {clockFace} from '../world/clocks.js'
+import {curbBlock} from '../world/streetkit.js'
 import {smooth,clamp} from '../world/plan.js'
 
 const red='#d95332',ochre='#ed9a32',cream='#fae6b8',yellow='#efbb3f',teal='#268989'
@@ -229,12 +230,13 @@ function sandBox(ctx,p){
   const x=-7.246,z=48.978,r=1.977
   const g=group(p,x,0,z)
   const n=14
+  const curb=curbBlock(n,r,.191,.244,.005),cap=curbBlock(n,r,.028,.258,.012)
   for(let k=0;k<n;k++){
     const a=k*Math.PI*2/n
     const u=r*Math.cos(a),v=r*Math.sin(a)
     const edge=group(g,u,.089,v);edge.rotation.y=HALF-a
-    box(edge,.891,.191,.244,0,0,0,k%2?granite:'#b8b0a1')
-    box(edge,.841,.028,.258,0,.099,0,k%2?teal:ochre)
+    mesh(edge,curb,0,0,0,k%2?granite:'#b8b0a1')
+    mesh(edge,cap,0,.099,0,k%2?teal:ochre)
   }
   ctx.land.disk(x,z,2.066,'sand')
   cyl(g,r,.073,0,.052,0,sand,14)
