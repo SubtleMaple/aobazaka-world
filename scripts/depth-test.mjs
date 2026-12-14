@@ -1,0 +1,73 @@
+// A sign in front of a wall must stay legible regardless of submission
+// order. Exercise the actual renderer, MSAA resolve and postprocessing.
+// This fixture needs neither the full district nor a prebuilt HTML file.
+import assert from 'node:assert/strict'
+import {build} from 'esbuild'
+import {chromium} from 'playwright'
+
+const {outputFiles}=await build({
+  stdin:{contents:`
+    export {Scene,Mesh,PlaneGeometry,MeshBasicMaterial} from 'three'
+    export {createView} from './src/render/pipeline.js'
+  `,resolveDir:process.cwd()},
+  bundle:true,write:false,format:'iife',globalName:'probe',minify:true
+})
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',args:['--enable-webgl','--ignore-gpu-blocklist']})
+try{
+  for(const fallback of [false,true]){
+    const page=await browser.newPage({offline:true})
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+    await page.addScriptTag({content:outputFiles[0].text})
+    const result=await page.evaluate(fallback=>{
+      // Simulate a browser without EXT_clip_control on this test page only.
+      if(fallback){
+        const proto=WebGL2RenderingContext.prototype,get=proto.getExtension
+        proto.getExtension=function(name){return name==='EXT_clip_control'?null:get.call(this,name)}
+      }
+      const {Scene,Mesh,PlaneGeometry,MeshBasicMaterial,createView}=probe
+      const scene=new Scene()
+      const {renderer,camera,pass}=createView(document.createElement('canvas'),scene,{state:{wet:0}})
+      const gl=renderer.getContext()
+      const supported=gl.getSupportedExtensions().includes('EXT_clip_control')
+      const reverse=renderer.capabilities.reversedDepthBuffer
+      const plane=new PlaneGeometry()
+      const sign=new Mesh(plane,new MeshBasicMaterial({color:0x00ff00}))
+      const wall=new Mesh(plane,new MeshBasicMaterial({color:0xff0000}))
+      scene.add(sign,wall)
+      camera.position.y=1.585
+      const bad=[],pixels=new Uint8Array(16*16*4)
+      let checks=0
+      for(const size of [160,257]){
+        pass.resize(size,size)
+        for(const d of [.125,.207,1.5,9,22,60,120,240,310]){
+          // 2 mm overlays everywhere on reversed float. The D24 path
+          // allows larger gaps as its quantisation grows with distance.
+          const gap=reverse ? .002 : Math.max(.002,d*d*.000002)
+          for(const order of [-1,1]){
+            sign.renderOrder=order
+            sign.position.set(0,1.585,-d)
+            wall.position.set(0,1.585,-d-gap)
+            sign.scale.setScalar(d*.4)
+            wall.scale.setScalar(d*.8)
+            pass.render()
+            const offset=(size>>1)-8
+            gl.readPixels(offset,offset,16,16,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+            let wrong=0
+            for(let i=0;i<pixels.length;i+=4)if(pixels[i+1]<pixels[i]+90)wrong++
+            if(wrong)bad.push({d,order,gap,size,wrong})
+            checks++
+          }
+        }
+      }
+      return {supported,reverse,checks,bad,error:gl.getError()}
+    },fallback)
+    await page.close()
+    console.log(fallback?'Without clip control':'Native',result)
+    assert.deepEqual(errors,[])
+    assert.equal(result.reverse,!fallback&&result.supported)
+    assert.equal(result.error,0)
+    assert.deepEqual(result.bad,[])
+  }
+}finally{await browser.close()}
