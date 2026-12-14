@@ -301,9 +301,11 @@ function gangway(ctx,p){
   }
   // Walk around the T once, sharing the corner posts with adjoining spans.
   const edge=[[-dockX,dockEnd],[-6.22,dockEnd],[-6.22,-32.131],[6.978,-32.131],[6.978,dockEnd],[dockX,dockEnd]]
+  // The outer run has seven bays. A gull perches on its fifth post.
+  const bays=[2,1,7,1,2]
   post(-dockX,dockEnd)
   for(let j=1;j<edge.length;j++){
-    const [a,b]=edge[j-1],[c,d]=edge[j],k=Math.ceil(Math.hypot(c-a,d-b)/2.377)
+    const [a,b]=edge[j-1],[c,d]=edge[j],k=bays[j-1]
     for(let i=1;i<=k;i++)post(a+(c-a)*i/k,b+(d-b)*i/k,(j===2||j===3)&&i===k)
     for(const h of [.363,.811])rod(g,[a,h,b],[c,h,d],.037,ink,7)
     n.rail(a,b,c,d,.1,-.446,1.121)
