@@ -31,7 +31,8 @@ const homes=[
   [249.147,36.344,2,8.481,7.189,0,'森 口','tile',2.24]
 ]
 const buildings=[
-  {site:[206.779,0,17.243,-1],w:9.328,d:5.298,floors:2,name:'海辺の家',v:3},
+  // Leave a pedestrian passage between the rear stoop and the station planter.
+  {site:[206.012,0,17.243,-1],w:9.328,d:4.371,floors:2,name:'海辺の家',v:3},
   {site:[230.227,0,35.448,2],w:9.639,d:8.412,floors:3,name:'しおかぜ荘',v:6}
 ]
 function rim(ctx){
@@ -94,7 +95,7 @@ function drains(p,x,z,w,rot=0){
     const u=w*((i+.5)/n-.5)
     box(q,w/n-.018,.091,.177,u,.022,0,i%3?'#978f7f':'#a39e91')
     if(i%4===1){
-      box(q,.726,.012,.267,u,.013,.268,navy)
+      box(q,.726,.022,.277,u,.007,.268,navy)
       for(let j=-6;j<=6;j++)box(q,.033,.009,.266,u+j*.054,.021,.268,steel)
       box(q,.741,.01,.027,u,.024,.267,steel)
     }
@@ -148,6 +149,9 @@ function street(ctx){
       ctx.garden.tuft(x+.362*k,z-.413,.414,.311,.269)
     }
   }
+  const stopPlate=new T.Shape()
+  stopPlate.moveTo(-.336,.291);stopPlate.lineTo(.336,.291);stopPlate.lineTo(0,-.298);stopPlate.closePath()
+  const stopBack=new T.ExtrudeGeometry(stopPlate,{depth:.024,bevelEnabled:false})
   for(const [x,z,ry] of [[195.514,2.136,-HALF],[205.391,9.952,HALF],[197.081,25.327,0],[203.891,32.739,pi]]){
     const s=group(p,x,0,z);s.rotation.y=ry
     cyl(s,.054,2.441,0,1.197,0,slate,9)
@@ -156,6 +160,7 @@ function street(ctx){
       text(c,'止まれ',151,84,61,'#fff6d9',178)
       text(c,'STOP',151,149,33,'#fff6db',108)
     })
+    mesh(s,stopBack,0,2.406,.037,steel)
     panel(s,.676,.65,0,2.406,.064,stop,0,0,.273)
     n.rail(x,z,x,z,.076,-.22,2.741,'止まれ')
   }
@@ -190,7 +195,7 @@ function anchor(ctx,p,x,z){
   }
   for(let j=0;j<21;j++){
     const a=j/20
-    const o=mesh(mast,new T.TorusGeometry(.101,.024,6,9),.102+Math.sin(a*6.31)*.222,3.165-a*2.814,.115+.177*a,oldGold)
+    const o=mesh(mast,new T.TorusGeometry(.101,.024,6,9),.176-.074*a+Math.sin(a*tau)*.222,3.202-a*2.951,.072+.216*a+.117*Math.sin(pi*a),oldGold)
     o.rotation.y=HALF*(j%2)
     o.scale.set(.773,1.224,.91)
   }
@@ -214,21 +219,21 @@ function stationSquare(ctx){
     box(art,.181,.718,.111,1.688*s,1.232,0,brass)
   }
   box(art,3.876,.136,.947,0,2.828,0,teal)
-  box(art,3.942,.076,.989,0,2.937,0,navy)
+  box(art,3.942,.076,.989,0,2.931,0,navy)
   for(const v of [-1,1])box(art,2.713,.044,.128,0,2.742,.336*v,pale)
   board(art,3.297,.856,0,2.131,0,seaMosaic(),0,.396,true,navy)
-  const guide=paint(1196,326,(c,w,h)=>{
+  const guide=reverse=>paint(1196,326,(c,w,h)=>{
     rectangle(c,0,0,w,h,navy);rectangle(c,8,8,w-16,h-16,cream)
     rectangle(c,16,16,w-32,60,teal)
     text(c,'水 ノ 宮  駅 前 案 内　　•　　MIZUNOMIYA',w/2,47,34,ivory,w-85)
     for(const [i,[jp,en,arrowAngle]] of [['漁港・灯台','LIGHTHOUSE',pi],['白砂浜','BEACH',0],['八幡隧道','HACHIMAN',0]].entries()){
       const x=202+395*i
-      arrow(c,x,142,arrowAngle,red,79);text(c,jp,x,218,59,teal,305)
+      arrow(c,x,142,reverse?pi-arrowAngle:arrowAngle,red,79);text(c,jp,x,218,59,teal,305)
       text(c,en,x,271,28,navy,282)
       if(i)rectangle(c,x-192,101,3,181,'#aac1b8')
     }
   })
-  board(art,3.295,.86,0,1.158,0,guide,0,.225,true,navy)
+  board(art,3.295,.86,0,1.158,0,guide(false),0,.225,guide(true),navy)
   n.block(223.317,13.535,3.614,.246,-.245,2.89,'駅前案内')
   n.cover(223.317,13.535,3.899,.984,2.931)
   ctx.lamp(223.317,2.536,12.935,'#e1f4ff',.712,4.39)
@@ -237,7 +242,8 @@ function stationSquare(ctx){
   board(p,2.016,.39,218,1.582,17.611,badge('水 ノ 宮 駅','MIZUNOMIYA   /   Q 15',teal,cream,{ratio:5.2}),0,.448,false,teal)
   for(const s of [-1,1])box(p,.091,2.901,.098,218+s*1.291,1.452,17.613,teal)
   bikePort(ctx,p,[222.613,0,23.249,2],6)
-  for(const [x,z,h] of [[212.526,14.436,6.262],[222.981,17.385,6.766],[214.719,23.598,5.887]]){
+  const westTree=213.391
+  for(const [x,z,h] of [[westTree,14.436,6.262],[222.981,17.385,6.766],[214.719,23.598,5.887]]){
     const b=group(p,x,0,z)
     cyl(b,1.26,.326,0,.163,0,concrete,12)
     cyl(b,1.332,.131,0,.371,0,'#aca594',12)
@@ -246,9 +252,9 @@ function stationSquare(ctx){
     g.tree(x,z,h,x>220?'sakura':'green',.432,1,false)
     for(let i=0;i<9;i++)g.shrub(x+.811*Math.cos(i*tau/9),z+.803*Math.sin(i*tau/9),.563,.573+.088*Math.sin(i*1.71),.417)
   }
-  for(const [x,z,q] of [[212.592,12.549,2],[214.382,14.461,1],[221.137,17.239,-1],[222.953,19.133,0],[216.561,23.641,1]]){
+  for(const [x,z,q] of [[westTree,12.549,2],[westTree+1.846,14.461,1],[221.137,17.239,-1],[222.953,19.237,0],[216.561,23.641,1]]){
     bench(p,x,0,z,2.109,HALF*q)
-    n.local([x,0,z,q],'駅前ベンチ').block(0,0,2.133,.634,-.117,1.038)
+    n.local([x,0,z,q],'駅前ベンチ').block(0,-.064,2.133,.666,-.117,1.038)
   }
   anchor(ctx,p,215.214,19.774)
   for(const [x,z] of [[214.368,16.138],[220.786,14.721],[220.198,21.644],[211.514,22.587],[225.876,16.141]])streetlamp(ctx,p,x,z,2,1,3.535)
@@ -256,13 +262,13 @@ function stationSquare(ctx){
     for(let j=0;j<7;j++){
       const z=10.516+j*1.285
       box(p,.152,.022,1.241,218+s*2.246,.006,z,teal)
-      box(p,.131,.024,.246,218+s*2.246,.007,z,pale)
+      box(p,.131,.017,.246,218+s*2.246,.014,z,pale)
     }
   }
   for(let j=0;j<7;j++){
     const x=217.56+j*.131
-    box(p,.042,.022,2.041,x,.016,1.812,yellow)
-    box(p,.042,.023,.993,x,.012,9.753,yellow)
+    box(p,.042,.029,2.041,x,.012,1.812,yellow)
+    box(p,.042,.026,.993,x,.011,9.753,yellow)
   }
   freeze(p)
 }
