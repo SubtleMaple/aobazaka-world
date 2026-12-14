@@ -217,8 +217,9 @@ function fountain(ctx,p){
 }
 function planters(ctx,p,x,z,w,d){
   box(p,w,.399,d,x,.189,z,pebble)
-  box(p,w+.057,.106,d+.057,x,.407,z,stone,.014)
-  box(p,w-.146,.08,d-.155,x,.437,z,'#524139')
+  const rim=box(p,w+.057,.106,d+.057,x,.407,z,stone,.014)
+  const soil=box(p,w-.146,.08,d-.155,x,.437,z,'#524139')
+  ctx.garden.catchPetals(rim,soil)
   ctx.nav.block(x,z,w+.041,d+.041,-.16,.816,'花壇')
   const rng=random(334+x*991|0)
   const n=Math.ceil(w*d/.157)

@@ -248,8 +248,9 @@ function stationSquare(ctx){
   for(const [x,z,h] of [[westTree,14.436,6.262],[222.981,17.385,6.766],[214.719,23.598,5.887]]){
     const b=group(p,x,0,z)
     cyl(b,1.26,.326,0,.163,0,concrete,12)
-    cyl(b,1.332,.131,0,.371,0,'#aca594',12)
-    cyl(b,1.171,.045,0,.447,0,'#584638',12)
+    const rim=cyl(b,1.332,.131,0,.371,0,'#aca594',12)
+    const soil=cyl(b,1.171,.045,0,.447,0,'#584638',12)
+    g.catchPetals(rim,soil)
     n.rail(x,z,x,z,1.251,-.164,.503,'駅の植樹桝')
     g.tree(x,z,h,x>220?'sakura':'green',.432,1,false)
     for(let i=0;i<9;i++)g.shrub(x+.811*Math.cos(i*tau/9),z+.803*Math.sin(i*tau/9),.563,.573+.088*Math.sin(i*1.71),.417)

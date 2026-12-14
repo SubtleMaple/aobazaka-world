@@ -5,6 +5,7 @@ import {freeze} from '../src/render/bake.js'
 import {sight} from '../src/render/sight.js'
 import {Navigation} from '../src/player/navigation.js'
 import {inside} from '../src/world/plan.js'
+import {garden as makeGarden} from '../src/world/trees.js'
 import {strand,beachY,WATER} from '../src/places/shore/plan.js'
 import {terrain} from '../src/places/shore/terrain.js'
 import {shop} from '../src/districts/seven-rain/store.js'
@@ -22,7 +23,18 @@ import {terrace} from '../src/places/shore/terrace.js'
 import {village} from '../src/places/shore/village.js'
 
 const nav=new Navigation(),root=new T.Group()
-const noop=()=>{},scenery=new Proxy({},{get:()=>noop})
+const noop=()=>{},petals=[],planterMeshes=[]
+const plantings=makeGarden({nav,root:new T.Group(),dry:noop})
+const scenery=new Proxy({},{get:()=>noop})
+const stationGarden=new Proxy({
+  tree(x,z,h,species,y,detail,solid){
+    if(species==='sakura'&&solid===false)plantings.tree(x,z,h,species,y,detail,solid)
+  },
+  catchPetals(...parts){
+    planterMeshes.push(...parts)
+    plantings.catchPetals(...parts)
+  }
+},{get:(t,k)=>t[k]??noop})
 const ctx={root,nav,garden:scenery,land:scenery,climate:{state:{}},stone:noop,scope:noop,
   lamp:noop,dry:noop,range:noop,uni:{},update:[],actions:[],events:[]}
 terrain(ctx)
@@ -51,6 +63,9 @@ const clear=T.Group.prototype.clear
 try{
   T.Group.prototype.clear=function(){
     this.traverse(collect)
+    if(this.name.startsWith('木立 ')){
+      for(const o of this.children)if(o.scale.y===.004)petals.push(o.position.clone())
+    }
     if(this.name==='川辺の遊歩道'){
       this.traverse(o=>{
         if(o.isMesh&&o.geometry.type==='BoxGeometry')riverSurfaces.push(new T.Box3().setFromObject(o,true))
@@ -59,12 +74,27 @@ try{
     return clear.call(this)
   }
   riverside(ctx,{})
-  for(const make of [quarters,park,edges,square,bus,shrine,terrace,village,motors])make(ctx)
+  for(const make of [quarters,park,edges,square,bus,shrine,terrace,village,motors]){
+    make(make===square||make===village?{...ctx,garden:stationGarden}:ctx)
+  }
+  plantings.finish()
   const garden=new Proxy({stone:(...args)=>rocks.push(args)},{get:(t,k)=>t[k]??noop})
   seafront({...ctx,garden})
 }finally{
   delete T.Group.prototype.clear
 }
+// Check the four raised cherry trees at both stations. Fallen petals
+// must rest on the actual planter surface or on the pavement beside it.
+const drop=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
+const counts=[0,0,0,0]
+for(const {x,y,z} of petals){
+  drop.ray.origin.set(x,1,z)
+  const top=drop.intersectObjects(planterMeshes,false)[0]?.point.y??0
+  assert.ok(y>=top&&y-top<.004,'Unsupported petal at '+[x,y,z])
+  counts[(x>200?2:0)+(top>0?1:0)]++
+}
+assert.ok(counts.every(n=>n>0),'Missing pavement or planter petals at a station')
+console.log(petals.length,'supported station petals',counts)
 const blocks=(x,z,w,d,top=8)=>nav.block(x,z,w,d,-.3,top,'二丁目')
 const district=new T.Group()
 town(district,blocks,noop)

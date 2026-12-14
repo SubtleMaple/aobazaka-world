@@ -66,6 +66,38 @@ function leafy(palette,i,conifer){
 
 export function garden(ctx){
   const tiles=new Map(),r=random(5931)
+  const petals=[],beds=[]
+  // Capture the actual rim and soil meshes before the street is batched.
+  function catchPetals(...surfaces){
+    for(const o of surfaces){
+      o.updateWorldMatrix(true,false)
+      beds.push(o)
+    }
+  }
+  function settlePetals(){
+    const {nav}=ctx,kind=nav.lastKind
+    const ray=new T.Raycaster(),hits=[]
+    ray.ray.direction.set(0,-1,0)
+    function surface(x,z,root){
+      // Query each landing point after the whole town has been built.
+      // Include raised terraces but not the subway underneath the street.
+      const floor=nav.level(x,z,root/2,root/2+.04)
+      hits.length=0
+      ray.ray.origin.set(x,root+1,z)
+      ray.intersectObjects(beds,false,hits)
+      return hits.length?Math.max(floor,hits[0].point.y):floor
+    }
+    for(const o of petals){
+      const {x,y,z}=o.position,top=surface(x,z,y)
+      // Leave edges clear instead of bridging a gap or a change of level.
+      if(!Number.isFinite(top)||[[.044,0],[-.044,0],[0,.044],[0,-.044]].some(
+        ([u,v])=>Math.abs(surface(x+u,z+v,y)-top)>.002)){
+        o.removeFromParent()
+      }else o.position.y=top+.003
+    }
+    nav.lastKind=kind
+    petals.length=beds.length=0
+  }
   const tint=list=>list[Math.floor(r()*list.length)]
   function bed(x,z){
     const k=Math.floor(x/24)+':'+Math.floor(z/24)
@@ -115,7 +147,8 @@ export function garden(ctx){
     puff(p,x,y+.796*h,z,h*.231,h*.242,pal,detail)
     if(variant==='sakura')for(let j=0;j<42;j++){
       const a=j*2.399,d=h*r()*.467
-      const o=mesh(p,lump,x+d*Math.cos(a),y+.012,z+d*Math.sin(a),tint(cherry))
+      const o=mesh(p,lump,x+d*Math.cos(a),y,z+d*Math.sin(a),tint(cherry))
+      petals.push(o)
       o.scale.set(.02,.004,.046);o.rotation.y=a
     }
   }
@@ -207,6 +240,7 @@ export function garden(ctx){
     }
   }
   function finish(){
+    settlePetals()
     for(const g of tiles.values()){
       freeze(g)
       for(const o of g.children){
@@ -214,6 +248,6 @@ export function garden(ctx){
       }
     }
   }
-  return {tree,pine,shrub,stone,bed,tuft,tips,bamboo,finish}
+  return {tree,pine,shrub,stone,bed,tuft,tips,bamboo,catchPetals,finish}
 }
 function clampIndex(x,n){return Math.min(n-1,Math.max(0,Math.floor(x*n)))}
