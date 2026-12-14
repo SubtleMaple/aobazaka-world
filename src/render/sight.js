@@ -14,6 +14,10 @@ function blocked(x,y,z,tx,ty,tz,w){
 }
 function hidden(p,eye,b,w){
   const {min:m,max:M}=b,x=p.x,z=p.z
+  // Walking obstacles extend beyond the cladding. A mesh touching or
+  // intersecting its occluder may be the facade itself, even if all eight
+  // sight lines enter the padded box just before reaching the corners.
+  if(m.x<=w.x1&&M.x>=w.x0&&m.z<=w.z1&&M.z>=w.z0&&m.y<=w.top&&M.y>=w.bottom)return false
   // A convex box hides a target only when every corner is behind it.
   return blocked(x,eye,z,m.x,M.y,m.z,w)&&blocked(x,eye,z,M.x,M.y,M.z,w)
     &&blocked(x,eye,z,M.x,M.y,m.z,w)&&blocked(x,eye,z,m.x,M.y,M.z,w)

@@ -1,6 +1,8 @@
 import './geometry-canvas.mjs'
 import * as T from 'three'
 import assert from 'node:assert/strict'
+import {freeze} from '../src/render/bake.js'
+import {sight} from '../src/render/sight.js'
 import {Navigation} from '../src/player/navigation.js'
 import {inside} from '../src/world/plan.js'
 import {strand,beachY,WATER} from '../src/places/shore/plan.js'
@@ -227,3 +229,35 @@ assert.equal(seats.length,40)
 assert.equal(entrances.length,32)
 assert.ok(bikes.length>=17)
 assert.deepEqual(failures,[])
+
+// The corner flats by the bookstore have a separate cladding batch.
+// Their padded walking obstacle used to cull the walls beyond 4.5 m,
+// even though the windows, sills and pipes were still rendered.
+freeze(district)
+const facades=district.children.filter(o=>o.material?.userData.period)
+const behind=new T.Mesh(new T.BoxGeometry(.3,.3,.3))
+behind.position.set(-2,3,49)
+district.add(behind)
+const cull=sight({root:district,nav,noMirror:new WeakSet()})
+const lens=new T.Raycaster()
+lens.layers.enable(1)
+let probes=0
+for(const [dx,dz] of [[.74,-.673],[1,0],[0,-1]]){
+  for(const d of [3.5,4.4,4.7,5,7,9,14]){
+    const feet=new T.Vector3(8.94+d*dx,0,38.48+d*dz)
+    cull(feet)
+    if(dx&&dz)assert.equal(behind.layers.mask,0,'A building must still hide objects behind it')
+    for(const y of [2.8,5.8,8.6,11.5]){
+      if(dx)checkWall([8.94,y,43.04],[-1,0,0])
+      if(dz)checkWall([4,y,38.48],[0,0,1])
+    }
+    function checkWall(point,normal){
+      const vector=new T.Vector3(...normal)
+      lens.set(new T.Vector3(...point).addScaledVector(vector,-1),vector)
+      const hit=lens.intersectObjects(facades,false)[0]
+      assert.ok(hit&&Math.abs(hit.distance-1)<.001,'Missing wall at '+point+' from '+feet.toArray())
+      probes++
+    }
+  }
+}
+console.log(probes,'corner facade visibility probes passed')
