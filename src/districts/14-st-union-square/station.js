@@ -41,7 +41,7 @@ function architecture(g) {
       for(const [y,height,mat] of [[1.38,.056,grey],[4.217,.026,bronze],[4.289,.07,red],[4.457,.164,red],[4.58,.041,bronze],[4.694,.094,red],[5.931,.054,red]]){
         if(y>lo&&y<hi)box(wall,len,height,.046,x,y,.023,mat)
       }
-      if(hi>6)box(wall,len,.088,.315,x,5.999,-.09,grey)
+      if(hi>6)box(wall,len-.01,.088,.315,x,5.999,-.09,grey)
     }
     const n=i?4:11
     for(let k=0;k<n;k++) {

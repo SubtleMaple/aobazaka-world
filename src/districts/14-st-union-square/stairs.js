@@ -108,8 +108,8 @@ function flight(p,z0,width,datum,dir,mat) {
     beam(p,edge(0,.008),edge(11,.008),.029,.103,M.black)
     beam(p,edge(start,-.289),edge(11,-.289),.027,.091,M.black)
     if(dir<0){
-      // Lower anchor ends flush with the platform surface.
-      box(p,run,.159,.052,x(.5),bottom+.08,face,mat.paintBlack)
+      // The steel toe extends beyond the concrete face of the bottom riser.
+      box(p,run+.008,.159,.052,x(.5),bottom+.08,face,mat.paintBlack)
       box(p,.401,.026,.124,x(.47),bottom+.014,face,M.black)
     }
     for(let k=1;k<=10;k++){
@@ -135,8 +135,9 @@ function landing(p,x0,x1,z0,z1,y,mat) {
   box(p,w,.224,d,cx,y-.112,cz,M.floor,.009)
   for(const sz of [-1,1]){
     const z=cz+sz*(d/2-.043)
-    box(p,w,.275,.053,cx,y-.128,z,mat.paintBlack)
-    for(const sy of [0,-.253])box(p,w,.026,.1,cx,y+sy,z,M.black)
+    // Step the channel and its top and bottom flanges at each exposed end.
+    box(p,w+.012,.275,.053,cx,y-.128,z,mat.paintBlack)
+    for(const sy of [0,-.253])box(p,w+.02,.026,.1,cx,y+sy,z,M.black)
     for(let j=0;j<3;j++){
       const x=x0+.106+(w-.212)*j/2
       box(p,.125,.221,.014,x,y-.126,z+.032*sz,mat.paintBlack)
