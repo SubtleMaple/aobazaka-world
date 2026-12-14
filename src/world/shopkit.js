@@ -156,7 +156,7 @@ export function awning(p,w,d,x,y,z,options={}){
       if(full)cyl(sloped,.064,.081,a,.108,length*.5+.068,tile,10).rotation.x=HALF
     }
     if(i%2===0&&rafters){
-      box(sloped,.073,.077,length,a,-.076,0,frame)
+      box(sloped,.073,.084,length,a,-.073,0,frame)
       box(sloped,.082,.076,.019,a,-.076,length*.5,'#a57b51')
     }
   }
@@ -178,13 +178,15 @@ export function gable(p,w,d,x,y,z,opts={}){
     const len=d/2+run
     awning(slope,w+.539,len,0,rise/2,len/2,{pitch:Math.atan2(rise,len),color,full,gutter:true})
     const geo=new T.BufferGeometry()
-    const verts=[s*w/2,-.23,-d/2,s*w/2,rise,0,s*w/2,-.23,d/2]
+    // Close the ends at the actual slope over the wall, inside the fascia.
+    const X=s*(w/2-.021),edge=rise*run/len
+    const verts=[X,-.036,-d/2, X,edge,-d/2, X,rise,0, X,edge,d/2, X,-.036,d/2]
     geo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
-    geo.setIndex(s>0?[0,1,2]:[0,2,1]);geo.computeVertexNormals()
+    geo.setIndex(s>0?[0,1,2,0,2,4,4,2,3]:[0,2,1,0,4,2,4,3,2]);geo.computeVertexNormals()
     mesh(g,geo,0,0,0,fill)
     box(g,.128,rise,.123,s*(w*.5+.036),rise/2,0,frame)
     box(g,.132,.148,d+.265,s*(w*.5+.026),.087,0,old)
-    for(const f of [-1,1])beam(g,[s*w*.5,rise-.044,0],[s*w*.5,.058,f*d*.51],.144,.132,old)
+    for(const f of [-1,1])beam(g,[s*w*.5,rise-.044,0],[s*w*.5,edge-.056,f*d*.51],.144,.132,old)
     box(g,.101,.416,.283,s*(w/2+.193),rise+.178,0,color)
   }
   box(g,w+.62,.202,.281,0,rise+.137,0,tile)
@@ -231,7 +233,7 @@ export function lattice(p,w,h,x,y,z,lit=1,style=0,open=false){
   for(let i=1;i<count;i++)box(g,i===count/2?.047:.021,h,.036,(i/count-.5)*w,0,.052,ash)
   if(style!==1){
     const count=Math.max(2,Math.round(h/(style===2?.468:.376)))
-    for(let i=1;i<count;i++)box(g,w,.033,.05,0,(i/count-.5)*h,.056,ash)
+    for(let i=1;i<count;i++)box(g,w-.031,.033,.05,0,(i/count-.5)*h,.051,ash)
   }
   return g
 }
@@ -244,11 +246,25 @@ export function ac(p,x,y,z,k=1){
     const b=group(a,-.107,.011,.205);b.rotation.z=i*HALF+.47
     box(b,.106,.169,.013,0,.101,0,'#6d7071',.01).rotation.z=-.36
   }
+  cyl(a,.049,.078,-.107,.011,.179,'#646562',10).rotation.x=HALF
+  for(const x of [-.381,.284])box(a,.022,.416,.057,x,.016,.188,'#a6a89f')
   for(let i=-6;i<=6;i++)box(a,.684,.011,.024,-.043,.016+i*.031,.216,'#bfbfb7')
   box(a,.204,.507,.062,.276,.017,.176,'#c6c3b7')
   box(a,.111,.036,.022,.295,.217,.209,'#376b99')
-  for(const u of [-.257,.257])box(a,.115,.069,.391,u,-.344,.017,'#69676a')
+  for(const u of [-.257,.257])box(a,.115,.073,.391,u,-.342,.017,'#69676a')
   rod(a,[.389,-.036,.095],[.535,-.036,.095],.026,'#a19d8e',7)
+  return a
+}
+// z is measured outwards from the wall. Support both isolation strips
+// on steel angles instead of leaving the indoor-facing feet in midair.
+export function wallAC(p,x,y,z,k=1){
+  const a=ac(p,x,y,z,k),back=-z/k
+  for(const u of [-.257,.257]){
+    box(a,.08,.594,.053,u,-.316,back+.021,'#676965')
+    box(a,.089,.052,.203-back,u,-.403,(back+.203)*.5,'#80827e')
+    rod(a,[u,-.571,back+.037],[u,-.421,.111],.019,ash,6)
+  }
+  rod(a,[.535,-.036,.095],[.535,-.036,back-.01],.026,'#a19d8e',7)
   return a
 }
 export function utilities(p,w,d,h,variant=0){
@@ -256,35 +272,46 @@ export function utilities(p,w,d,h,variant=0){
   const x=w/2,z=d/2
   for(const u of [-1,1]){
     const a=group(g,x*u,0,0);a.rotation.y=u*HALF
-    const pos=u>0?-.62:.62
+    // The two side walls look in opposite directions. Stagger their
+    // condensers along the alley so facing service panels remain clear.
+    const bay=u>0?-.62:.62,pos=bay-.535
     for(const j of [-1,1]){
       const f=(z-.117)*j
       cyl(a,.049,h+.022,f,h*.5,.093,'#544842',8)
-      for(let k=0;k<h;k+=1.46)cyl(a,.064,.039,f,.51+k,.093,'#8d806f',8)
+      for(let y=.51;y<h-.06;y+=1.46){
+        cyl(a,.064,.039,f,y,.093,'#8d806f',8)
+        box(a,.058,.041,.093,f,y,.04,ash)
+      }
     }
-    if(h>4.3)lattice(a,1.297,1.01,pos,4.43,.039,(variant+(u>0?1:3))%5,2)
-    lattice(a,.898,.734,-pos*1.73,1.779,.039,variant%2?3:0,2)
-    box(a,1.243,.091,.304,-pos*1.73,2.222,.126,ash)
-    ac(a,pos,2.627,.236,.82)
-    cyl(a,.027,2.96,pos+.488,1.443,.108,'#9c9586',8)
-    rod(a,[pos+.488,.41,.108],[pos+.976,.41,.108],.035,'#a59f8f',8)
-    box(a,.308,.397,.171,pos+.878,1.455,.128,'#6d7070')
-    box(a,.238,.123,.021,pos+.878,1.511,.227,'#393c3e')
+    if(h>4.3)lattice(a,1.297,1.01,bay,4.43,.023,(variant+(u>0?1:3))%5,2)
+    lattice(a,.898,.734,-bay*1.73,1.779,.023,variant%2?3:0,2)
+    box(a,1.243,.091,.304,-bay*1.73,2.222,.126,ash)
+    wallAC(a,pos,2.627,.236,.82)
+    const line=pos+.535*.82
+    cyl(a,.027,2.611,line,1.294,.108,'#9c9586',8)
+    rod(a,[line,1.455,.108],[pos+.878,1.455,.108],.023,'#a59f8f',8)
+    for(const y of [.411,1.942])box(a,.077,.035,.129,line,y,.061,'#88857f')
+    box(a,.308,.397,.218,pos+.878,1.455,.103,'#6d7070')
+    box(a,.238,.123,.024,pos+.878,1.511,.221,'#393c3e')
     if(d>6.45){
-      const fx=-Math.sign(pos)*(z-1.29)
-      box(a,.739,.249,.173,fx,2.373,.113,ink)
-      for(let j=0;j<5;j++)box(a,.699,.012,.038,fx,2.258+.054*j,.218,'#99928c')
+      const fx=-Math.sign(bay)*(z-1.29)
+      box(a,.739,.249,.218,fx,2.373,.094,ink)
+      for(let j=0;j<5;j++)box(a,.699,.012,.038,fx,2.269+.054*j,.215,'#99928c')
     }
   }
   const back=group(g,0,0,-z-.014);back.rotation.y=Math.PI
   if(w>3.6){
     box(back,.999,2.16,.111,-w*.21,1.131,0,'#64564d')
     box(back,.903,1.985,.091,-w*.21,1.151,.044,'#8d7d65')
-    box(back,.083,.051,.089,-w*.21+.323,1.021,.139,brass)
+    box(back,.083,.051,.089,-w*.21+.323,1.021,.126,brass)
     awning(back,1.41,.608,-w*.21,2.299,.261,{full:false,gutter:false})
+    box(back,w*.311-.025,.869,.107,w*.206,1.739,.026,shadow)
     lattice(back,w*.311,.893,w*.206,1.739,.077,1,0)
-    ac(back,w*.234,.463,.224,.94)
+    ac(back,w*.234,.3785*.94,.224,.94)
+    const port=w*.234+.535*.94
+    rod(back,[port,.322,.315],[port,.322,-.025],.025,'#a19d8e',7)
     if(h>4.9){
+      for(const t of [-.228,.24])box(back,w*.277-.02,1.149,.092,w*t,4.45,.02,shadow)
       lattice(back,w*.277,1.162,-w*.228,4.45,.066,variant%3,2)
       lattice(back,w*.278,1.162,w*.24,4.45,.066,variant%3===1?4:0,1)
     }
@@ -300,12 +327,13 @@ export function levelTwo(p,w,d,y=3.407,options={}){
     box(g,.119,h,.108,x,h/2,z+.056,frame)
   }
   for(const s of [-1,1]){
-    box(g,w+.117,.121,d+.086,0,1.304+s*1.245,0,cedar)
-    for(const t of [-1,1])box(g,.139,h,.141,(w/2-.063)*s,h/2,(z-.034)*t,frame)
+    box(g,w+.117,.121,d+.086,0,1.305+s*1.252,0,cedar)
+    for(const t of [-1,1])box(g,.139,h-.039,.141,(w/2-.063)*s,h/2,(z-.034)*t,frame)
+    box(g,w*.339-.02,1.251,.086,s*w*.235,1.353,z+.02,shadow)
     lattice(g,w*.339,1.271,s*w*.235,1.353,z+.063,(variant+(s>0?1:0))%5,variant%3)
     box(g,w*.399,.089,.299,s*w*.235,2.089,z+.126,ash)
   }
-  for(let j=0;j<5;j++)box(g,w,.011,.016,0,.082+j*.107,z+.019,'#90755e')
+  for(let j=0;j<5;j++)box(g,w-.024,.011,.036,0,.082+j*.107,z+.013,'#90755e')
   if(balcony){
     box(g,w*.878,.17,.737,0,.19,z+.362,ash)
     for(const h of [.378,1.065])box(g,w*.907,.068,.067,0,h,z+.736,cedar)
@@ -314,7 +342,10 @@ export function levelTwo(p,w,d,y=3.407,options={}){
       const a=(j/count-.5)*w*.862
       box(g,.032,.866,.036,a,.671,z+.736,frame)
     }
-    for(const s of [-1,1])for(let i=0;i<5;i++)box(g,.035,.868,.032,w*.438*s,.671,z+.175*i,ash)
+    for(const s of [-1,1]){
+      for(let i=0;i<5;i++)box(g,.035,.868,.032,w*.433*s,.671,z+.175*i,ash)
+      box(g,.063,.066,.756,w*.433*s,1.065,z+.359,cedar)
+    }
   }
   gable(g,w,d,0,h,0,{rise:1.311+(variant%5)*.141,fill:wall,color:['#343e49','#63524c','#4a5257','#4b494b','#8b5546'][variant%5]})
   return g
@@ -323,7 +354,7 @@ const inks=['#b54b30','#e17a41','#718244','#8a934a','#508268','#627049']
 export function pot(p,x,y,z,size=.68,i=1){
   const g=group(p,x,y,z);g.scale.setScalar(size)
   const color=['#b56349','#ce8763','#868983','#3b696c'][i%4]
-  mesh(g,new T.CylinderGeometry(.337,.241,.551,10),0,.279,0,color)
+  mesh(g,new T.CylinderGeometry(.337,.241,.551,10),0,.2755,0,color)
   cyl(g,.361,.094,0,.557,0,color,10)
   cyl(g,.309,.021,0,.601,0,'#413833',12)
   for(let j=0;j<11;j++){
