@@ -180,10 +180,13 @@ function endBoards(ctx,p){
 function east(ctx,p){
   const r=random(881),g=ctx.garden
   const site=[74.609,0,13.271,-1]
-  const barrier=wall(ctx,p,site,6.193,2.184,1171)
-  chainFence(ctx,p,[74.732,2.162,13.253,-1],6.217,1.422,iron,0)
-  wall(ctx,p,[74.609,0,4.334,-1],4.317,2.19,456)
-  chainFence(ctx,p,[74.718,2.162,4.337,-1],4.336,1.389,iron,0)
+  // Finish both retaining walls at the same course, below the projecting
+  // spring stones of the arch. Embed the fence posts in the coping.
+  const course=2.166,postBase=course-.025
+  const barrier=wall(ctx,p,site,6.193,course,1171)
+  chainFence(ctx,p,[74.732,postBase,13.253,-1],6.217,1.422,iron,0)
+  wall(ctx,p,[74.609,0,4.334,-1],4.317,course,456)
+  chainFence(ctx,p,[74.718,postBase,4.337,-1],4.336,1.389,iron,0)
   for(let i=0;i<11;i++){
     const z=3.188+1.219*i
       if(z>5.06&&z<11.74)continue

@@ -138,8 +138,10 @@ function crossing(p) {
   const housing='#464356'
   shade(post,.57,.61,0,.006,0)
   cyl(post,.131,.109,0,.056,0,'#87808c')
-  cyl(post,.071,3.047,0,1.536,0,'#b4b1ba')
-  for(const y of [.366,1.309,2.142,2.852,3.035])cyl(post,.084,.049,0,y,0,'#736977',10,false)
+  // The cap sleeves over the pole. Its top is the only visible disc.
+  const cap=3.035
+  cyl(post,.071,cap,0,cap/2,0,'#b4b1ba')
+  for(const y of [.366,1.309,2.142,2.852,cap])cyl(post,.084,.049,0,y,0,'#736977',10,false)
   const signal=group(post,.127,2.516,-.021)
   signal.rotation.y=half
   box(signal,.523,1,.282,0,0,.048,housing)
