@@ -45,6 +45,7 @@
    select.selectedIndex=idx
    q.travel.cancel()
    q.walk.stop()
+   q.sky.state.flow=false
    q.sky.hour(p.h,true)
    q.sky.weather(p.w,true)
    if(p.lens)q.walk.fly(p.lens)
@@ -81,7 +82,9 @@
  grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=()=>{grab=null}
  button('hide').onclick=()=>{bar.hidden=true;window.qa.handlers.notice('定位栏已隐藏 · F8 恢复')}
  addEventListener('resize',fit)
- new MutationObserver(fit).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']})
+ // Only re-fit on visibility changes. Many game HUD children update every frame.
+ const visibility=new MutationObserver(fit)
+ visibility.observe(bar,{attributeFilter:['hidden']})
  select.addEventListener('change',()=>{choose(select.selectedIndex);select.blur()})
  button('prev').onclick=()=>choose(idx-1)
  button('next').onclick=()=>choose(idx+1)
@@ -109,6 +112,8 @@
    if(!document.getElementById('failure').hidden)return
    if(!window.qa||!document.getElementById('world').dataset.ready)return requestAnimationFrame(ready)
    const q=window.qa
+   visibility.observe(document.getElementById('ui'),{attributeFilter:['hidden','class']})
+   visibility.observe(document.getElementById('hud'),{attributeFilter:['hidden']})
    if(innerWidth*innerHeight* Math.min(1.6,devicePixelRatio)**2>4000000)q.display.set('fine')
    bar.hidden=false
    choose(Math.max(0,points.findIndex(v=>v.id===window.firstVisit)))

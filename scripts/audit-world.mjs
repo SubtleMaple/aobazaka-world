@@ -8,7 +8,8 @@ import {createSupportAudit} from './support-audit.mjs'
 import {auditClearance} from './clearance-audit.mjs'
 import {inspectView,inspectionHtml,inspectionGame} from './inspection.mjs'
 
-const output='work/inspection'
+const flightViews=process.argv.includes('--flight')
+const output=flightViews?'work/inspection-flight':'work/inspection'
 const digest=async()=>createHash('sha256').update(await readFile('dist/index.html')).digest('hex')
 function revision(){
   try{
@@ -22,7 +23,7 @@ const start=performance.now()
 const support=createSupportAudit()
 const input=await geometryWorld({onGroup:support.onGroup})
 // Air-only scenery stays outside the ordinary street-level release gate.
-input.flightViews=process.argv.includes('--flight')
+input.flightViews=flightViews
 const {nav}=input.world
 report.stats.navigation={blocks:nav.blocks.length,floors:nav.floors.length}
 console.log('Built the town in '+((performance.now()-start)/1000).toFixed(1)+' s')
