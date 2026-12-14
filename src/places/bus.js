@@ -275,7 +275,7 @@ function furnishings(ctx,p,n){
   n.block(-2.648,-.125,.505,.393,.36,1.408)
   // Guard rails, straps with separate loops, route board and rear adverts.
   for(const s of [-1,1]){
-    rod(p,[-2.141,2.464,.522*s],[3.601,2.464,.522*s],.026,chrome,10)
+    rod(p,[-2.038,2.464,.522*s],[3.601,2.464,.522*s],.026,chrome,10)
     const poles=s<0?[-1.981,-.341,1.341,3.276]:[-1.932,-.341,1.596,3.25]
     for(const u of poles){
       const foot=u>1.71?.574:.36
@@ -296,16 +296,19 @@ function furnishings(ctx,p,n){
       }
     }
   }
-  board(p,1.742,.368,-2.123,2.302,0,sign,HALF,.836,false,ink)
+  // The route display fits below the ceiling light and above the aisle.
+  // Show stop requests on the same screen, without a second, lower box.
+  const width=1.524,height=.31,screenX=-2.123,screenY=2.442
+  board(p,width,height,screenX,screenY,0,sign,HALF,.836,false,ink)
   board(p,1.678,.341,3.814,2.424,0,transit,-HALF,.482)
-  for(const x of [-2.123,3.814])for(const s of [-1,1])box(p,.062,.28,.062,x,2.588,s*.621,dark)
+  for(const x of [screenX,3.814])for(const s of [-1,1])box(p,.062,.28,.062,x,2.588,s*.621,dark)
   board(p,1.668,.333,.381,2.418,-1.003,transit,0,.266)
   board(p,.342,.506,-2.096,1.538,-.619,travelPrint(1),HALF,.291)
-  box(p,.061,.15,.081,-2.108,2.105,0,ink)
   panel(p,.691,.189,.516,1.178,-1.047,badge('優 先 席','PRIORITY SEATS',seatColors[2],ivory,{ratio:3.74}),0,0,.231)
   let called=-30
-  const call=group(ctx.root,X-2.067,2.017,Z)
-  board(call,.691,.158,0,0,0,badge('つぎ とまります','','#e65229',ivory,{ratio:4.591}),HALF,1.63,false,ink)
+  const requested=badge('つぎ とまります','','#e65229',ivory,{ratio:width/height})
+  const call=panel(ctx.root,width+.004,height+.004,X+screenX+.054,screenY,Z,requested,HALF,0,1.063)
+  call.visible=false
   ctx.actions.push({id:'bus',x:X+.134,z:Z-.347,y:.361,radius:1.431,hint:'按下停车铃',tip:'次、止まります',run(){
     called=ctx.climate.state.elapsed
     ctx.events.push({id:'bus',x:X-1.36,y:2.13,z:Z})
