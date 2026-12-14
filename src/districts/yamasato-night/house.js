@@ -226,6 +226,7 @@ export function makeHouse(root) {
   downpipe(near,-2.684,.171,5.92,.388)
   meter(near,1.774)
   condenser(near,1.56,.609,.447)
+  box(near,.216,.343,.1,2.548,1.581,.04,dark)
   box(near,.277,.426,.172,2.548,1.581,.168,terracottaRed(),.011)
   box(near,.29,.035,.188,2.548,1.62,.209,dark)
   box(near,.186,.079,.012,2.548,1.552,.257,plaster)
