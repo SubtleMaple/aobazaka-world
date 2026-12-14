@@ -7,6 +7,7 @@ import {trip} from './player/trip.js'
 import {route} from './player/guide.js'
 import {umbrella} from './player/umbrella.js'
 import {walker} from './player/walk.js'
+import {smooth} from './world/plan.js'
 import {ambience} from './sound/index.js'
 import {journal} from './ui/journal.js'
 
@@ -32,6 +33,7 @@ async function start(){
   const walk=walker(canvas,camera,world.nav,{
     trip:travel,reset:()=>handlers.reset?.(),start:()=>handlers.start?.(),
     touch:p=>handlers.thumb?.(p),steady:()=>handlers.steady?.(),
+    changed:()=>handlers.viewChanged?.(),
     step:(p,kind,index,pace)=>audio.step(p,kind,index,pace)
   })
   function snapshot(){
@@ -79,6 +81,11 @@ async function start(){
   let focus=0,arc=0,rise=0,calm=0
   function lens(dt){
     const scope=world.ctx.scope
+    if(walk.flying){
+      scope.active=false
+      if(focus){focus=0;camera.zoom=1;camera.updateProjectionMatrix()}
+      return
+    }
     const old=focus,goal=scope.active?1:0
     if(goal===focus)return
     const {x,y,z}=camera.position
@@ -97,12 +104,13 @@ async function start(){
     sky.update(dt)
     walk.frame(dt)
     const riding=!!world.nav.ride
-    world.frame(sky.state.elapsed,dt,walk.feet)
-    if(riding)camera.position.x=walk.feet.x
+    world.frame(sky.state.elapsed,dt,walk.observer,walk.feet)
+    if(riding&&!walk.flying)camera.position.x=walk.feet.x
     lens(dt)
     parasol(dt,walk,ui.steady)
-    if(focus){
-      sky.uni.fogDensity.value*=1-.398*focus
+    if(focus||walk.flying){
+      const lift=walk.flying?smooth(8,57,camera.position.y):0
+      sky.uni.fogDensity.value*=1-.398*focus-.52*lift
       scene.fog.density=sky.uni.fogDensity.value
     }
     audio.tick(walk,dt)
@@ -146,7 +154,7 @@ async function start(){
     step(dt){const n=Math.max(1,Math.ceil(dt*60));for(let j=0;j<n;j++)step(dt/n)},
     stop(b=true){pause=b},
     render(){pass.render()},
-    state:()=>({xyz:camera.position.toArray(),feet:walk.feet.toArray(),angles:camera.rotation.toArray(),opening:world.ctx.opening,
+    state:()=>({xyz:camera.position.toArray(),feet:walk.feet.toArray(),flying:walk.flying,angles:camera.rotation.toArray(),opening:world.ctx.opening,
       t:sky.state.elapsed,climate:{...sky.state},count,avg,stats:{...pass.stats},memory:renderer.info.memory,
       fit:world.nav.canFit(walk.feet.x,walk.feet.z,walk.feet.y)})
   }

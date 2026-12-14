@@ -107,7 +107,7 @@ function sliding(ctx,site){
     ctx.nav.openAt(...n.at(center.x+(axis==='x'?amount:0),center.z+(axis==='x'?-.021:amount)),w,d,.1,2.571)
     leaves.push({leaf,axis,amount,center,door,progress:0})
   }
-  ctx.update.push((t,dt,p)=>{
+  ctx.update.push((t,dt,view,p=view)=>{
     const [x,z]=n.back(p.x,p.z)
     for(const l of leaves){
       const {leaf,axis,amount,center,door}=l

@@ -133,10 +133,12 @@ export async function createModel(renderer,scene,pass,climate,progress){
   ctx.trimmedPixels=develop(scene)
   const cull=sight(ctx)
   await progress(93,'空と雨音')
-  function frame(t,dt,p){
+  // Visibility follows the lens. Only the physical visitor can trip door
+  // sensors, board trains or hold open the platform gates.
+  function frame(t,dt,p,visitor=p){
     const {x,z,y}=p
     cull(p)
-    for(const task of update)task(t,dt,p)
+    for(const task of update)task(t,dt,p,visitor)
     for(const o of ranges)o.node.visible=Math.hypot(x-o.x,z-o.z)<o.far
     scene.fog.color.copy(uni.fogTint.value);scene.fog.density=uni.fogDensity.value
     light.update(uni.streetLamps.value)

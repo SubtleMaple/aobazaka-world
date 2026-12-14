@@ -38,7 +38,7 @@ export function seven(ctx){
   nav.cover(8.5,-3.08,1.05,6.16,3.04)
   for(const [x,z] of [[-41,5.64],[-24,5.64],[-9.23,5.64],[10.54,5.64],[1.23,13.39],[19.46,13.39],[17.6,-.85],[10.8,-10.5],[10.8,-24],[10.8,23],[-15.521,13.3],[17.6,17]])lamp(x,4.88,z,'#a4dcff',2.2,8.4,1.29)
   for(const [i,[x,z]] of bridgePoles.entries())lamp(x,4.88,z+(i===2?-1.03:1.03),'#a4dcff',2.2,8.4,1.29)
-  update.push((t,dt,{x,y,z})=>{
+  update.push((t,dt,view,{x,y,z}=view)=>{
     const s=door(t,dt,x,y<-.5?90:z)
     ctx.opening=s
     leaves[0].move(1.084-s,.083);leaves[1].move(2.116+s,.083)

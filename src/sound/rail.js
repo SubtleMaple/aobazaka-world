@@ -1,4 +1,4 @@
-import {smooth,clamp} from '../world/plan.js'
+import {smooth,clamp,COAST} from '../world/plan.js'
 
 export function railSound(kit,fx){
   const {band,drone,hall,room,bus,rustle,tone}=kit
@@ -17,10 +17,10 @@ export function railSound(kit,fx){
   function frame(t,ctx,ear,slow){
     const {x,y,z,azimuth,interior,level}=ear
     const train=ctx.train,east=ctx.localTrain
-    const station=(ctx.nav.ride?1:smooth(.25,.98,level))*(.38+.62*smooth(20,31,z))
+    const station=(ctx.nav.ride&&!ear.flying?1:smooth(.25,.98,level))*(.38+.62*smooth(20,31,z))
     const direct=smooth(-5.71,-7.21,y)*smooth(26.8,32.7,z)
-    const inCar=train.boarded||train.holding
-    const center=train.stops[train.side].x
+    const inCar=!ear.flying&&(train.boarded||train.holding)
+    const center=train.stops[ear.flying?Number(x>COAST/2):train.side].x
     const side=azimuth(clamp(x,center-11,center+11),36.3)
     const rolling=train.mode==='departing'||train.mode==='arriving'
     const m=rolling?clamp(train.velocity/10.71):0

@@ -174,6 +174,12 @@ export function umbrella(scene,camera,world){
   }
   ctx.actions.push(state)
   return (dt,walk,steady)=>{
+    if(walk.flying){
+      open=outside=0;last=false
+      ctx.uni.umbrellaOpen.value=0
+      root.visible=false
+      return
+    }
     if(!enabled&&!open){outside=0;return}
     const {x,y,z}=walk.feet,t=ctx.climate.state.elapsed
     const outdoor=nav.shelter(x,y+1.465,z)==='open'&&!nav.ride&&!ctx.scope.active
