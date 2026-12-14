@@ -2,6 +2,7 @@ import {box,group,rod,cyl,paint,freeze,M,metal,HALF,panel,lamp,random} from '../
 import {COAST} from '../../world/plan.js'
 import {board,badge,text,rectangle,circle,poly,line,arrow,serif,travelPrint} from '../../world/graphics.js'
 import {tube,ceilingSign,sign} from './art.js'
+import {tunnelMouth} from './bore.js'
 import {upperWells,streetPortal,landing,flight,sides,tactile,baseRoof} from './access.js'
 import {brickwork} from '../../districts/14-st-union-square/station.js'
 
@@ -137,6 +138,7 @@ function platform(ctx,p){
       box(g,12.511,size,.069,x,h,-6.371,tint)
     }
     const end=13.71*s
+    tunnelMouth(g,s,5.599)
     box(g,.244,4.563,8.608,end,3.36,-2.294,porcelain)
     block(end,-2.36,.205,8.638)
     for(const h of [1.352,4.737,5.102])box(g,.086,.173,8.471,end-s*.163,h,-2.282,teal)

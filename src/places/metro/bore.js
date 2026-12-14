@@ -5,6 +5,18 @@ import {trackZ} from '../../districts/14-st-union-square/track.js'
 
 const tunnel='#292f34',steel='#484e51',wall='#464849',black='#151922'
 const aqua=lamp('#97edff',1.77),orange=lamp('#ffbe72',1.173)
+// The running tunnel has a lower roof than the two platform halls. Terminate
+// its opening with a steel lintel above the train's 3.74 m crown.
+export function tunnelMouth(parent,side,ceiling){
+  const x=side*13.728,base=4.17
+  box(parent,.293,ceiling-base+.063,4.732,x,(base+ceiling+.063)/2,4.018,wall)
+  for(const y of [base+.023,ceiling-.093]){
+    box(parent,.394,.095,4.675,x,y,4.024,steel)
+    for(let i=0;i<9;i++)box(parent,.035,.05,.054,x-side*.201,y,1.99+.501*i,black)
+  }
+  for(const z of [1.959,3.147,4.341,5.56,6.124])
+    box(parent,.092,ceiling-base-.151,.083,x-side*.164,(base+ceiling-.066)/2,z,steel)
+}
 function liner(){
   const r=random(791),p=group({add(){}})
   const w=10
@@ -35,7 +47,7 @@ function liner(){
     box(p,.457,.54,.19,.534,1.913,z-.205*s,'#373e4b')
     for(let k=0;k<5;k++)box(p,.353,.019,.017,.532,1.978+k*.042,z-.314*s,steel)
     box(p,.049,.036,.033,.384,1.721,z-.314*s,tint)
-    box(p,w+.01,.138,.077,0,-.071,trackZ+s*.754,M.steel)
+    box(p,w,.142,.077,0,-.071,trackZ+s*.72,M.steel)
   }
   box(p,w+.014,.21,4.701,0,4.487,4.029,tunnel)
   box(p,w+.014,.326,4.701,0,-.474,4.029,black)
@@ -67,22 +79,29 @@ export function bore(ctx){
   for(let i=2;i<=20;i++){
     const x=i*10
     const p=group(ctx.subway,x,-8.4,33)
+    // End the last lining behind the portal instead of projecting 80 cm
+    // into the platform and through its tactile strip.
+    if(i===20){
+      p.scale.x=(COAST-13.79-(x-5))/10
+      p.position.x=x-5+5*p.scale.x
+    }
     p.name='青葉線 ・ 構内 '+i
     p.add(repeat.clone())
     if(i%3===0)refuge(p,i)
     parts.push([x,p])
   }
   const collar=group(ctx.subway,0,-8.4,33)
-  for(const [x,w] of [[14.365,1.381],[COAST+24.27,21.131]]){
+  for(const [x,w] of [[14.397,1.206],[COAST+24.27,20.952]]){
     for(const z of [1.758,6.32])box(collar,w,5.16,.193,x,2.04,z,wall)
     for(const y of [-.47,4.478])box(collar,w,.287,4.691,x,y,4.026,steel)
-    for(const z of [trackZ-.754,trackZ+.754])box(collar,w,.139,.078,x,-.069,z,M.steel)
+    for(const z of [trackZ-.72,trackZ+.72])box(collar,w,.142,.077,x,-.071,z,M.steel)
+    for(let d=.298;d<w;d+=.625)box(collar,.22,.19,2.51,x-w/2+d,-.233,trackZ,tunnel)
   }
   box(collar,.307,5.275,4.913,COAST+34.373,1.911,4.07,black)
   for(const sign of [-1,1]){
     const x=COAST+19.672
-    box(collar,.437,1.039,.281,x,.441,trackZ+sign*.853,steel)
-    box(collar,.096,.248,.252,x-.241,.779,trackZ+sign*.853,lamp('#e7331f',1.225))
+    box(collar,.437,1.039,.281,x,.441,trackZ+sign*.72,steel)
+    box(collar,.096,.248,.252,x-.241,.779,trackZ+sign*.72,lamp('#e7331f',1.225))
   }
   freeze(collar)
   const distant=group(ctx.subway,0,-8.4,33)

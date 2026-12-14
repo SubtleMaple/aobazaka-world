@@ -8,7 +8,7 @@ import {makeStation,brickwork} from '../../districts/14-st-union-square/station.
 import {makeFare} from '../../districts/14-st-union-square/fare.js'
 import {access} from './access.js'
 import {service} from './service.js'
-import {bore} from './bore.js'
+import {bore,tunnelMouth} from './bore.js'
 import {coastStation} from './coast.js'
 import {sign,ceilingSign,stationName,tube} from './art.js'
 
@@ -92,6 +92,7 @@ function enclosure(p){
     for(const y of [.052,.794,1.34])box(p,.135,.092,.401,i*2,y,6.101,M.iron)
   }
   // Full-depth bores allow the complete consist to run past the platform.
+  tunnelMouth(p,1,6.032)
   for(const s of [-1,1]){
     const wall=group(p,13.793*s,0,0);wall.scale.x=s
     if(s>0)continue
@@ -108,8 +109,8 @@ function enclosure(p){
       box(wall,.236,.156,3.88,x,4.22,3.88,M.iron)
       if(i<10&&i%2===0)box(wall,.681,.079,.117,x,2.28,5.777,lamp('#ffd695',.58))
     }
-    for(let j=0;j<63;j++)box(wall,.251,.172,2.5,j*.626,-.248,trackZ,ink)
-    for(const dz of [-.755,.755])box(wall,62,.141,.072,31,-.073,trackZ+dz,M.steel)
+    for(let j=0;j<99;j++)box(wall,.251,.205,2.5,.265+j*.626,-.237,trackZ,ink)
+    for(const dz of [-.72,.72])box(wall,62,.142,.072,31,-.071,trackZ+dz,M.steel)
     for(const y of [.34,.48,.64,1.45,2.95,3.08])rod(wall,[0,y,5.75],[62,y,5.75],.059,M.rubber,8)
   }
 }

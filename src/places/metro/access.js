@@ -231,6 +231,12 @@ function passageB(ctx){
   flight(b,m,4.72,10,0,.316,1.85)
   sides(b,m,0,7.88,-2.23,2.94,2.3)
   baseRoof(b,0,7.88,2.86,2.3)
+  // The two passages meet at right angles with different ceiling heights.
+  // Carry the tiled return down to the lower soffit, not across the stairs.
+  const soffit=site[1]+2.83-datum
+  box(b,2.46,2.94-soffit,.182,0,(2.94+soffit)/2,7.88,tiled())
+  box(b,2.336,.095,.226,0,soffit+.036,7.88,M.iron)
+  for(const h of [soffit+.217,2.61])box(b,2.307,.069,.039,0,h,7.775,green)
   for(const z of [1.61,3.673,5.464,7.392])tube(b,0,2.66,z,1.51)
   for(const s of [-1,1]){
     box(b,.029,.14,4.71,s*1.143,.126,2.36,M.black)
