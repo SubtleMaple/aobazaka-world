@@ -120,6 +120,7 @@ GitHub Pages 使用 main 分支的 `docs/`。更新游戏时，构建并验证�
 | `npm run test:source` | 校验备份，若检测到同级原作也会逐文件比对。原工作区可用 `node scripts/originals.mjs --siblings` 强制检查五个同级目录 |
 | `npm test` | 重新构建，检查场景摆放、网格细节、离线键鼠、触屏、手帖和下载 |
 | `npm run test:depth` | 在真实 WebGL 画布中改变招牌、底板的画距和先后顺序，分别测试当前浏览器与禁用反向深度扩展的情况，无需构建 |
+| `npm run test:depth-walk` | 在离线成品中按键往返 12 段路，在每个取样点保持时间和机位不动，只改变相等深度时的绘制规则，检查大面积变色、碰撞和回程偏差 |
 | `npm run test:placement` | 在源模型上复核长椅、蓝门、自行车和桥下路面，在 A1、A2、B1 向各方向发射射线，检查地铁是否漏出站外。无需构建或启动浏览器 |
 | `npm run test:pairs` | 起点到 62 个分目标，加上 24 个主景点之间的 552 条有向步行路线 |
 | `npm run test:routes`、`npm run test:rail` | 五条导览、换乘，站台车门与两个方向的乘车测试 |
