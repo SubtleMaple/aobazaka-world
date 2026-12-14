@@ -65,7 +65,11 @@ const skipped=plane(blue)
 skipped.geometry.setDrawRange(0,0)
 check('empty draw range',0,[plane(red),skipped])
 const world={nav:new Navigation()}
-check('player eye',1,[plane(red),plane(blue)],{world})
+const first=check('player eye',1,[plane(red),plane(blue)],{world})
+assert.equal(Object.hasOwn(world.nav,'lastKind'),false)
+world.nav.lastKind='wood'
+assert.deepEqual(check('repeatable eye',1,[plane(red),plane(blue)],{world}),first)
+assert.equal(world.nav.lastKind,'wood')
 check('underground',0,[plane(red).rotateX(Math.PI/2),plane(blue).rotateX(Math.PI/2)],{world})
 check('inside solid',0,[plane(red),plane(blue),box(paint('green'),2,2,2,0,0,0)],{world})
 

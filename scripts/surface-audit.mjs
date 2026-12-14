@@ -340,17 +340,23 @@ function confirm(cluster,nav,clear){
 }
 
 export function auditSurfaces(input){
-  const stats={triangles:0,rays:0}
+  const stats={triangles:0,rays:0,minOverlapM2:minArea,maxSeparationMm:gap*1000}
   const index=indexScene(draws(input,stats),stats)
   const groups=clusters(overlaps(index,stats))
   stats.clusters=groups.length
   const clear=visibility(index,stats),findings=[],nav=input.world?.nav
-  const lastKind=nav?.lastKind
-  for(const c of groups){
-    const finding=confirm(c,nav,clear)
-    if(finding)findings.push(finding)
+  // Navigation.canFit queries the current floor and writes lastKind. Leave
+  // the navigation object unchanged for subsequent checks and retries.
+  const hadKind=nav&&Object.hasOwn(nav,'lastKind'),lastKind=nav?.lastKind
+  try{
+    for(const c of groups){
+      const finding=confirm(c,nav,clear)
+      if(finding)findings.push(finding)
+    }
+  }finally{
+    if(hadKind)nav.lastKind=lastKind
+    else if(nav)delete nav.lastKind
   }
-  if(nav)nav.lastKind=lastKind
   stats.visibleClusters=findings.length
   return {stats,findings}
 }
