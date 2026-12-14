@@ -19,34 +19,42 @@ export function lifeRing(p,x,y,z,q=0,post=true){
   const g=group(p,x,y,z)
   g.rotation.y=q*HALF
   if(post){
-    cyl(g,.047,1.433,0,-.364,-.22,navy,9)
+    cyl(g,.047,1.446,0,-.364,-.213,navy,9)
     box(g,.828,.819,.063,0,0,-.141,porcelain,.043)
     box(g,.822,.184,.062,0,.452,-.145,vermilion)
     panel(g,.738,.129,0,.458,-.111,badge('救 命 浮 環','',vermilion,'#fffff2',{ratio:5.72}),0,0,.38)
   }
+  // A cradle bridges the gap from the ring to its backboard or railing.
+  for(const s of [-1,1]){
+    rod(g,[0,-.238,post?-.146:-.238],[s*.155,-.239,-.047],.018,navy,7)
+  }
   for(let j=0;j<8;j++){
-    const a=j%2?.287:1.284
+    const a=j%2?.287:HALF-.287
     const m=mesh(g,new T.TorusGeometry(.287,.075,8,j%2?5:13,a),0,0,0,j%2?porcelain:vermilion)
-    m.rotation.z=Math.floor(j/2)*HALF+(j%2?1.14:-.1435)
+    m.rotation.z=Math.floor(j/2)*HALF+(j%2?HALF-.4305:-.1435)
   }
   for(let i=0;i<4;i++){
     const q=group(g);q.rotation.z=i*HALF
     cable(q,[[.303,0,.006],[.31,.268,0],[.199,.344,.008],[0,.313,0]],.012,brass,9)
   }
 }
-function edge(ctx,p,x1,z1,x2,z2,y=0,beach=false){
+function edge(ctx,p,x1,z1,x2,z2,y=0,beach=false,trim=0,sharedStart=false){
   const d=Math.hypot(x2-x1,z2-z1)
   const g=group(p,(x1+x2)/2,y,(z1+z2)/2)
   g.rotation.y=-Math.atan2(z2-z1,x2-x1)
   const n=Math.ceil(d/2.817)
   const color=beach?porcelain:iron
-  box(g,d,.164,.292,0,.044,0,concrete)
+  box(g,d-2*trim,.164,.292,0,.044,0,concrete)
   for(let i=0;i<=n;i++){
     const x=(i/n-.5)*d
-    box(g,.116,1.035,.125,x,.559,0,color)
-    box(g,.193,.109,.197,x,.143,0,slate)
-    box(g,.139,.071,.148,x,1.094,0,i%3?teal:gold)
-    if(i%3===0)box(g,.076,.078,.131,x,.879,0,lit)
+    // Share corner posts between contiguous spans instead of two coincident caps.
+    const shared=(trim>0&&(i===0||i===n))||(sharedStart&&i===0)
+    if(!shared){
+      box(g,.116,1.035,.125,x,.559,0,color)
+      box(g,.193,.109,.197,x,.143,0,slate)
+      box(g,.139,.071,.148,x,1.094,0,i%3?teal:gold)
+      if(i%3===0)box(g,.076,.078,.131,x,.879,0,lit)
+    }
     if(i===n)break
     if(!beach)box(g,.061,.731,.07,x+.5*d/n,.601,0,iron)
   }
@@ -61,8 +69,8 @@ function seawall(ctx,p,a,b){
   const g=group(p,(a+b)/2,0,(z0+z1)/2)
   g.rotation.y=-Math.atan2(z1-z0,b-a)
   // +Z faces land even on the angled section of the seawall.
-  box(g,d+.053,4.13,.68,0,-2.085,.317,wall)
-  box(g,d+.051,.241,.863,0,-.132,.318,concrete)
+  box(g,d,4.13,.68,0,-2.085,.317,wall)
+  box(g,d,.241,.863,0,-.132,.318,concrete)
   const n=Math.ceil(d/1.336)
   for(let j=0;j<n;j++){
     let x=((j+.5)/n-.5)*d
@@ -82,7 +90,7 @@ function descent(ctx,p,x,idx){
   for(let j=0;j<n;j++){
     const z=topZ-(j+.5)*len/n,y=-(j+1)*s
     box(p,w,2.53+y,len/n+.006,x,y*.5-1.265,z,j%2?'#918f87':'#9c998e')
-    box(p,w,.047,.054,x,y-.018,z-len/n*.5+.014,j===n-1||j===0?gold:porcelain)
+    box(p,w-.022,.047,.054,x,y-.018,z-len/n*.5+.014,j===n-1||j===0?gold:porcelain)
     for(const k of [-1,1])box(p,.043,.02,len/n-.008,x+k*(w/2-.242),y+.002,z,'#d7ddce')
   }
   ctx.nav.floor(x,(topZ+bottomZ)*.5,w+.041,len+.064,(u,v)=>beachY(u,bottomZ)*clamp((topZ-v)/len),'stone')
@@ -124,14 +132,16 @@ function viewpoint(ctx,p){
   for(const u of [a,b]){
     edge(ctx,p,u,z-d/2,u,z+d/2,y)
     const i=u===a?1:-1
-    bench(p,u+.839,y,1.237,2.441,i*HALF)
-    ctx.nav.block(u+.839,1.237,.662,2.445,0,1.119,'展望所・ベンチ')
+    // Inset both seats toward the centre of the deck, including their blockers.
+    const seatX=u+.839*i
+    bench(p,seatX,y,1.237,2.441,i*HALF)
+    ctx.nav.block(seatX,1.237,.682,2.445,y-.151,y+1.017,'展望所・ベンチ')
     cyl(p,.064,2.849,u,1.435,3.964,navy,8)
     cyl(p,.221,.511,u,2.941,3.964,lit,10)
     for(const h of [2.677,3.227])cyl(p,.273,.087,u,h,3.964,navy,10)
     ctx.lamp(u,2.752,3.681,'#ffd194',2.167,6.819,1.37)
   }
-  edge(ctx,p,a,z-d/2,b,z-d/2,y)
+  edge(ctx,p,a,z-d/2,b,z-d/2,y,false,.146)
   const g=group(ctx.root,x+1.556,y,-2.106)
   cyl(g,.2,.083,0,.043,0,navy)
   cyl(g,.083,1.158,0,.619,0,iron,12)
@@ -163,7 +173,7 @@ function viewpoint(ctx,p){
     view.hint=view.active?'放下望远镜':'使用望远镜'
     g.visible=!view.active
   })
-  lifeRing(p,a+.117,1.264,-1.629,1)
+  lifeRing(p,a+.239,y+1.066,-1.629,1)
   const sign=paint(996,353,(c,w,h)=>{
     rectangle(c,0,0,w,h,porcelain)
     rectangle(c,13,11,w-26,h-22,teal)
@@ -178,6 +188,11 @@ function viewpoint(ctx,p){
     text(c,'←  八 幡 隧 道　　　潮 見 台　　　水 ノ 宮 灯 台  →',w/2,245,43,porcelain,w-76)
     text(c,'HACHIMAN         •         SHIOMIDAI LOOKOUT         •         LIGHTHOUSE',w/2,303,23,gold,w-50)
   })
+  for(const dx of [-.872,.872]){
+    const u=x-2.289+dx
+    box(p,.062,.769,.067,u,.872,-3.202,iron)
+    for(const h of [.557,.996])box(p,.082,.052,.195,u,h+y,-3.273,navy)
+  }
   board(p,2.173,.761,x-2.289,1.13,-3.127,sign,0,.427,false,navy)
   ctx.lamp(x-.753,2.544,-2.523,'#ffeab5',1.206,4.144)
 }
@@ -190,7 +205,7 @@ export function seafront(ctx){
     const gaps=[deck,...beachStairs.map(x=>[x-gap,x+gap]),[227.16,231.54],[243.742,248.258]].filter(x=>x[0]>a&&x[1]<b)
     let from=a
     for(const [lo,hi] of [...gaps,[b,b]]){
-      edge(ctx,p,from,quay(from)+.134,lo,quay(lo)+.134,0,a>=158)
+      edge(ctx,p,from,quay(from)+.134,lo,quay(lo)+.134,0,a>=158,0,from===a&&a!==quayBands[0][0])
       from=hi
     }
     if(a===104)viewpoint(ctx,p)
