@@ -206,13 +206,15 @@ function storefront(ctx,site,p,n,w,d,h,i,sign,sub,small,bg,type){
     for(const s of [-1,1])box(p,.055,.067,.752,s*(a-.393),2.649,.516,trim)
     box(p,w-.557,.068,.132,0,2.644,.853,trim)
   }
+  // End each cord at the rail, keeping the lower cap above passing heads.
+  const hang=(x,y,z,d,word,pale)=>chochin(p,x,y,z,d,word,pale,2.644-y-.753*d)
   if(type==='grill'||type==='bistro'||type==='udon'){
     const side=i%2?1:-1
     for(let j=0;j<6;j++){
       const x=(j-2.5)*w*.134-side*.164
-      chochin(p,x,2.119,.861,.304,j%3===0?small:'',j%3===1,.296)
+      hang(x,2.203,.861,.304,j%3===0?small:'',j%3===1)
     }
-    chochin(p,side*(a-.436),1.761,.852,.524,small,i===4,.488)
+    hang(side*(a-.436),2.277,.852,.406,small,i===4)
     if(type==='bistro')kegs(p,n,w)
     else{
       const x=side*(a-.858)
@@ -225,7 +227,7 @@ function storefront(ctx,site,p,n,w,d,h,i,sign,sub,small,bg,type){
       n.block(x,.574,.754,.356)
     }
   }else if(!shutter&&!veg&&!bb){
-    chochin(p,a-.48,1.915,.855,.417,small,true,.415)
+    hang(a-.48,2.277,.855,.417,small,true)
   }
   if(veg)produce(p,n,w)
   if(bb)barber(ctx,p,site,w)

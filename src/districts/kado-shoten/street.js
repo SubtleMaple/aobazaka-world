@@ -138,9 +138,9 @@ function crossing(p) {
   const housing='#464356'
   shade(post,.57,.61,0,.006,0)
   cyl(post,.131,.109,0,.056,0,'#87808c')
-  cyl(post,.071,2.715,0,1.37,0,'#b4b1ba')
-  for(const y of [.366,1.309,1.81,2.52,2.703])cyl(post,.084,.049,0,y,0,'#736977',10,false)
-  const signal=group(post,.127,2.184,-.021)
+  cyl(post,.071,3.047,0,1.536,0,'#b4b1ba')
+  for(const y of [.366,1.309,2.142,2.852,3.035])cyl(post,.084,.049,0,y,0,'#736977',10,false)
+  const signal=group(post,.127,2.516,-.021)
   signal.rotation.y=half
   box(signal,.523,1,.282,0,0,.048,housing)
   box(signal,.461,.931,.047,0,0,.207,'#242437',false)
