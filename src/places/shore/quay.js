@@ -89,7 +89,7 @@ function descent(ctx,p,x,idx){
   const len=topZ-bottomZ,h=-beachY(x,bottomZ),s=h/n
   for(let j=0;j<n;j++){
     const z=topZ-(j+.5)*len/n,y=-(j+1)*s
-    box(p,w,2.53+y,len/n+.006,x,y*.5-1.265,z,j%2?'#918f87':'#9c998e')
+    box(p,w,2.53+y,len/n,x,y*.5-1.265,z,j%2?'#918f87':'#9c998e')
     box(p,w-.022,.047,.054,x,y-.018,z-len/n*.5+.014,j===n-1||j===0?gold:porcelain)
     for(const k of [-1,1])box(p,.043,.02,len/n-.008,x+k*(w/2-.242),y+.002,z,'#d7ddce')
   }

@@ -308,7 +308,7 @@ function seating(ctx,p,n){
     box(framed,.687,1.081,.041,1.33*j,2.133,-.054,walnut)
     board(framed,.831,1.251,1.33*j,2.133,0,travelPrint(j+2),0,.169,false,cacao)
   }
-  board(p,2.622,.674,4.417,2.312,-D+.193,seaMosaic(),0,.148,false,chestnut,.062)
+  board(p,2.622,.674,4.417,2.312,-D+.188,seaMosaic(),0,.148,false,chestnut,.062)
 }
 
 function display(p,n){
@@ -318,6 +318,7 @@ function display(p,n){
   box(g,w+.11,.088,1.103,0,.178,0,cacao)
   for(let i=0;i<17;i++)box(g,.048,.371,.041,(i-8)*.151,.454,.527,'#113832')
   for(const h of [.268,.659])box(g,w-.052,.028,.053,0,h,.537,brass)
+  box(g,1.201,.193,.073,0,.451,.544,walnut)
   board(g,1.293,.299,0,.451,.589,badge('手作りケーキ','PÂTISSERIE',jade,cream,{ratio:4.376,mincho:true}),0,.438,false,oldGold,.042)
   for(const s of [-1,1]){
     box(g,.032,.81,.917,s*(w/2-.027),1.209,0,glaze)
@@ -330,7 +331,7 @@ function display(p,n){
   for(let j=0;j<2;j++){
     const y=.829+j*.39
     box(g,w-.088,.045,.858,0,y-.0225,0,tile)
-    box(g,w-.089,.036,.044,0,y-.016,.427,oldGold)
+    box(g,w-.093,.036,.044,0,y-.016,.427,oldGold)
     box(g,w-.136,.026,.053,0,y+(j?.368:.334),.318,milk)
     for(let k=0;k<4;k++){
       const u=w*((k+.5)/4-.5),v=(k+2*j)%4
@@ -489,6 +490,7 @@ function service(ctx,root,p,n){
     cyl(order,.043,.071,x,.101,0,lamp('#55bcea',1.968),9)
     cyl(order,.071,.023,x,.126,0,brass,10)
   }
+  box(p,.984,.196,.101,-1.887,.781,-5.041,cacao)
   board(p,1.051,.279,-1.887,.781,-4.981,badge('サイフォン','SIPHON COFFEE',jade,cream,{ratio:3.78,mincho:true}),0,.33,false,oldGold,.046)
   const cloud=group(root,-1.93,1.769,-5.511)
   for(const x of [-.331,0,.331])steam(ctx,cloud,x,0,0,.443)

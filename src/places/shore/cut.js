@@ -30,6 +30,7 @@ function lintel(ctx,p,x,s){
     box(g,.54,.217,.346,2.111*v,2.096,.037,slate)
     box(g,.568,.851,.209,v*2.543,1.443,.081,damp)
     panel(g,.512,.792,v*2.543,1.44,.191,badge(v*s<0?'徐行':'遊歩道','',v*s<0?red:green,cream,{vertical:true,ratio:.652}),0,0,.314)
+    box(g,.157,.419,.171,v*2.54,2.371,.069,damp)
     box(g,.247,.432,.31,v*2.54,2.371,.217,lit,.031)
     for(const y of [2.167,2.59])box(g,.283,.054,.352,v*2.54,y,.217,damp)
     ctx.lamp(x+.46*s,2.371,z-2.54*s*v,'#ffdb9c',2.374,4.243)
@@ -41,6 +42,7 @@ function lintel(ctx,p,x,s){
     box(stone,.292,i===10?.669:.467,i===10?.377:.285,0,0,0,['#b8b098','#998f84','#a89d86'][i%3])
   }
   const label=badge('八 幡 隧 道',s<0?'水ノ宮海岸　・　MIZUNOMIYA':'青葉八幡宮　・　AOBAZAKA',green,cream,{ratio:4.782,mincho:true})
+  for(const u of [-.973,.973])box(g,.123,.357,.159,u,4.563,.067,damp)
   board(g,2.573,.54,0,4.563,.153,label,0,.476,false,damp)
   box(g,2.597,.056,.284,0,4.873,.147,slate)
 }
@@ -55,14 +57,14 @@ function inside(ctx,p){
   }
   for(const s of [-1,1]){
     const w=z+2.046*s
-    box(p,len,2.161,.198,middle,1.023,w,'#908b7b')
-    box(p,len,.213,.236,middle,.094,w,slate)
+    box(p,len-.019,2.181,.198,middle,1.013,w,'#908b7b')
+    box(p,len-.037,.213,.236,middle,.094,w,slate)
     for(let i=0;i<5;i++)box(p,len,.081,.018,middle,1.236+.089*i,z+s*1.937,[green,green,sea,cream,sand][i])
     for(let i=0;i<84;i++)box(p,.014,1.831,.016,lo+.346+i*.35,1.16,z+s*1.947,'#615f52')
     for(const h of [.342,.685,1.027,1.884])box(p,len,.014,.019,middle,h,z+s*1.945,'#716c5f')
     for(const h of [2.106,2.223,2.31])rod(p,[lo+.13,h,z+s*1.851],[hi-.14,h,z+s*1.851],.036,damp,8)
     for(let j=0;j<15;j++)box(p,.045,.48,.15,lo+1.123+j*1.983,2.192,z+s*1.924,iron)
-    box(p,len,.049,.153,middle,.074,z+s*1.649,damp)
+    box(p,len-.031,.049,.153,middle,.074,z+s*1.649,damp)
     for(let i=0;i<180;i++)box(p,.038,.018,.155,lo+.21+i*.1632,.105,z+s*1.649,iron)
     ctx.nav.block(middle,w,len,.283,-.26,4.617,'八幡隧道')
   }
