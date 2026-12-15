@@ -7,7 +7,8 @@ const {page,browser,errors,network}=await open({width:948,height:533})
 const cases=[
   [1/60,1,'on time'],[1/30,19,'missed'],[.132,101,'slow display'],
   [1/30,1,'pause boarding'],[.081,1,'pause at door'],[1/30,98,'pan in train'],
-  [1/30,103,'stop on board'],[1/30,45,'manual waiting'],[1/60,8,'pause on train']
+  [1/30,103,'stop on board'],[1/30,45,'manual waiting'],[1/60,8,'pause on train'],
+  [1/30,19,'skip wait']
 ]
 const logs=[]
 try{
@@ -25,6 +26,12 @@ try{
         const ride=!!nav.ride,ox=p.x,oz=p.z,oy=p.y
         const was=phase
         if(!used){
+          if(mode==='skip wait'&&s.transfer==='wait'&&t.stops[0].mode==='departing'){
+            q.ui.show();q.ui.frame(dt)
+            const button=document.querySelector('#next-train')
+            if(!button.offsetWidth)fail('no shortcut during guided wait')
+            button.click();used=true
+          }
           if(mode==='pause boarding'&&s.transfer==='board'&&p.z>34.163&&p.z<34.49||
              mode==='pause at door'&&s.transfer==='board'&&p.z>34.827||
              mode==='pause on train'&&ride&&t.velocity>8){
@@ -76,6 +83,7 @@ try{
       else assert.ok(result.pos[2]<33.15&&result.pos[0]>220)
     }
     if(mode==='missed')assert.ok(result.closed&&result.seconds>116)
+    if(mode==='skip wait')assert.ok(result.seconds<logs.find(x=>x.mode==='missed').seconds-40)
     if(!['on time','missed','slow display'].includes(mode))assert.ok(result.used)
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[])

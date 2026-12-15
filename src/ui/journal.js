@@ -315,6 +315,12 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     notice(object.tip)
   }
   on('use',trigger)
+  function nextTrain(){
+    if(view||walk.flying||$('next-train').hidden)return
+    world.ctx.train.summon()
+    $('next-train').hidden=true
+  }
+  on('next-train',nextTrain)
   addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return
     if(e.code==='Tab'){
@@ -338,6 +344,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     if(finder.key(e.code)){e.preventDefault();return}
     switch(e.code){
       case 'KeyE':trigger();break
+      case 'KeyT':nextTrain();break
       case 'KeyN':sky.nextTime();break
       case 'KeyU':{
         const u=world.ctx.umbrella
@@ -404,6 +411,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
     const {x,z,y}=walk.feet
     const train=world.ctx.train,ride=world.nav.ride
     const inStation=y< -4.271&&z>22.741&&(x<34||x>181)
+    $('next-train').hidden=!(inStation&&train.canSummon())
     const visible=!!ride||!guide.goal&&inStation
     const box=$('train-info')
     if(box.hidden===visible)box.hidden=!visible
@@ -449,7 +457,7 @@ export function journal({walk,travel,sky,world,audio,handlers,snapshot,qa,displa
       fade(true)
       object=near=null;standing=0
       world.ctx.scope.active=false
-      use.hidden=bearing.hidden=$('train-info').hidden=$('scope-view').hidden=true
+      use.hidden=bearing.hidden=$('train-info').hidden=$('next-train').hidden=$('scope-view').hidden=true
       $('walk-key').hidden=walk.flying
       finder.show()
     },

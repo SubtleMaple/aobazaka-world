@@ -103,6 +103,16 @@ export function service(ctx){
   }
   p.traverse(o=>o.userData.coach=true)
   const nav=ctx.nav
+  // Skip only the shuttle clock. The next simulation tick updates the train,
+  // platform barriers, boarding action and signs together before rendering.
+  train.canSummon=()=>{
+    const stop=stops[train.side]
+    return !nav.ride&&!train.boarded&&!train.holding&&!stop.ready
+  }
+  train.summon=()=>{
+    if(!train.canSummon())return
+    train.t=half*train.side+opened
+  }
   // Keep the track boundary in force even when there is no visible train.
   // Use the same sliding panels as walking. A flying visitor cannot hover
   // in the path of the incoming stock by rising above the panels.
@@ -176,6 +186,7 @@ export function service(ctx){
       info.mode=here&&phase<dwell+run*.5?train.mode:phase>cycle-run*.5?'arriving':'away'
       info.remaining=Math.ceil(phase<dwell?dwell-phase:cycle-phase)
       info.opening=here?opening:0
+      info.ready=info.mode==='dwell'&&info.opening>.996&&info.remaining>=6
       info.setDoors(info.opening)
     }
     action.enabled=!nav.ride&&inCoach&&z>=35.436&&hold&&opening>.992

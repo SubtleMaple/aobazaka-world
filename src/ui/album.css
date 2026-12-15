@@ -37,6 +37,8 @@
 #hud #auto .ico {width:18px}
 #hud #info {position:absolute;bottom:max(25px,env(safe-area-inset-bottom));width:100%;display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center}
 #hud #use {height:45px;padding:0 20px;background:#123f41e6;font-size:14px}
+#hud #next-train {height:45px;padding:0 18px;background:#114948ed;font-size:14px}
+@media(pointer:coarse){#next-train kbd {display:none}}
 #hud #notice {max-width:90%;opacity:0;transition:opacity .4s,transform .4s;transform:translateY(8px);background:#0b1e2ed1; padding:7px 16px;letter-spacing:.06em; border-radius:4px}
 #hud #notice.show {opacity:1;transform:translateY(0)}
 #hud #greeting {padding:8px 17px;gap:10px;letter-spacing:.04em;opacity:1; transition:opacity .7s}

@@ -44,7 +44,7 @@ export function connection(nav,ctx,guide,arrived,notify){
         else return walk(doorway,stopLine)
         return face(-pi)
       case 'wait':{
-        const available=stop.opening>.996&&stop.mode==='dwell'&&stop.remaining>=6
+        const available=stop.ready
         if(available&&elapsed>.682)phase('board')
         const late=stop.mode==='bell'||stop.mode==='closing'||stop.mode==='dwell'&&stop.remaining<6
         const seconds=stop.remaining+(late?85:0)
