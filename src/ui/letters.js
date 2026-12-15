@@ -60,6 +60,7 @@ export function letters(destinations){
     <div id="train-info" class="hud-item" hidden><span id="line-icon">Q</span><span class="lead"><b id="transit-title"></b><span id="transit-note"></span></span></div>
     <div id="info">
       <div id="notice" role="status"></div>
+      <button class="hud-item" id="next-train" hidden><kbd>T</kbd>让下一班车立即到站</button>
       <button class="hud-item" id="use" hidden><kbd>E</kbd><span></span></button>
       <div id="greeting" class="hud-item"><span class="keys">W A S D</span> 行走 <i></i> 拖动环顾 <i></i> <span class="keys">Tab</span> 地图</div>
     </div>
